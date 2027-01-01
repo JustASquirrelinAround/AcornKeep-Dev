@@ -8,7 +8,7 @@ Keep a command, a script or a group of configuration files with the steps for se
 
 ## Start on Linux
 
-Use Go 1.25 or newer and Git. The first build downloads Go modules. The resulting binary contains SQLite and the web assets. No Node.js, database service or internet connection is needed at runtime.
+Use Go 1.27.5 or newer and Git. The first build downloads Go modules. The resulting binary contains SQLite and the web assets. No Node.js, database service or internet connection is needed at runtime.
 
 ```sh
 git clone https://github.com/JustASquirrelinAround/AcornKeep-Dev.git

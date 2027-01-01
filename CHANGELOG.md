@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Security
+
+- Update golang.org/x/crypto to v0.62.0 and require Go 1.27.5 or newer. Rebuild existing binaries and Docker images to apply the fixes. See the [dependency review](docs/TESTING.md#milestone-1-dependency-review).
+
 ### Milestone 1
 
 - Set up one owner account with a one-time code. Sign in for seven days or reset the password on the host.
