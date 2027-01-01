@@ -127,3 +127,25 @@ export function restoreGroup(before, current) {
   const added = current.filter(hasText);
   return [...before, ...added];
 }
+export function validate(e) {
+  if (!content(e))
+    return {
+      step: 1,
+      id: "Purpose-entry",
+      message: "Fill in a blank or add a file.",
+    };
+  if (!filled(e.Title))
+    return { step: 2, id: "Title-entry", message: "Enter a name." };
+  for (const file of e.Files.filter(hasText)) {
+    const error = fileError(file.Contents ?? "");
+    if (!filled(file.Name) || error) {
+      const missing = !filled(file.Name);
+      return {
+        step: 3,
+        detail: file._id,
+        id: (missing ? "Name-" : "Contents-") + file._id,
+        message: missing ? "Enter a file name." : error,
+      };
+    }
+  }
+}

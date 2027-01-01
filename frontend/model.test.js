@@ -86,3 +86,12 @@ test("undo keeps subsequent edits", () => {
     later,
   ]);
 });
+test("validation targets the specific missing field", () => {
+  assert.equal(model.validate(empty).step, 1);
+  assert.equal(model.validate({ ...empty, Command: "x" }).step, 2);
+  const file = model.item({ Path: "abc" });
+  assert.equal(
+    model.validate({ ...empty, Title: "a", Files: [file] }).id,
+    "Name-" + file._id,
+  );
+});
