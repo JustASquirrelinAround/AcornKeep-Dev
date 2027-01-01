@@ -81,3 +81,7 @@ Regression checks for commit `61ca578` passed with Go 1.27.5. These included the
 ## Standalone development archives
 
 The Linux amd64 and arm64 archives on the dev-builds branch were built from f43cc55 with Go 1.27.5, CGO_ENABLED=0, -trimpath and stripped symbols. Both binaries passed the snapshot vulnerability scan. Setup, saving and restart were tested in unprivileged containers without Go. The amd64 test ran natively. The arm64 test used QEMU 10.0.13. Downloads from GitHub matched both local SHA-256 checksums.
+
+## Network listener
+
+With ACORNKEEP_LISTEN unset, the standalone binary answered the health check on loopback and both non-loopback IPv4 addresses on the test host. With ACORNKEEP_LISTEN=127.0.0.1:8787, only loopback answered. These checks used the same host and did not test a separate computer or the site's firewall.

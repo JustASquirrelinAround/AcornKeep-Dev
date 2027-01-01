@@ -8,6 +8,7 @@
 
 ### Milestone 1
 
+- Listen on every IPv4 interface by default. Set `ACORNKEEP_LISTEN=127.0.0.1:8787` for local access only.
 - Provide standalone Linux development archives for amd64 and arm64 with SHA-256 checksums.
 - Set up one owner account with a one-time code. Sign in for seven days or reset the password on the host.
 - Save a command with a title. Add purpose, type, platforms, files and ordered setup, check and undo steps as needed.

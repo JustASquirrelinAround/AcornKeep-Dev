@@ -6,6 +6,8 @@ Keep a command, a script or a group of configuration files with the steps for se
 
 **Milestone 1 is available for review.** Use fictional data while testing. This development build has no automatic backups, restore or secret detection. There is no published release. The proposed MIT license awaits owner approval.
 
+**Network access:** AcornKeep listens on all IPv4 interfaces on port 8787 by default. Before starting, restrict that port to trusted devices with your firewall. For local access only, run `ACORNKEEP_LISTEN=127.0.0.1:8787 ./acornkeep`. See [network settings](#use-another-computer) for Docker and HTTPS.
+
 ## Start on Linux without Go
 
 Download the [prebuilt development archive and checksums](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/dev-builds). Run `uname -m` to check which file you need.
@@ -46,7 +48,7 @@ Build from the project directory. Docker needs access to the Go base image and m
 
 ```sh
 docker build -t acornkeep:dev .
-docker run -d --name acornkeep -p 127.0.0.1:8787:8787 \
+docker run -d --name acornkeep -p 0.0.0.0:8787:8787 \
   -v acornkeep-data:/data -v acornkeep-backups:/backups acornkeep:dev
 docker logs acornkeep
 ```
@@ -55,7 +57,15 @@ Use the same setup page and the code from the container log. Run `docker stop ac
 
 ## Use another computer
 
-By default only the host can reach the app. For a trusted local network, set `ACORNKEEP_LISTEN=0.0.0.0:8787` when starting the binary. In Docker, change the port mapping to `-p 8787:8787` instead. Limit access to the local network with your firewall. Open the host's address in a browser, for example `http://192.0.2.10:8787`.
+Open the server's address in a browser, for example `http://192.0.2.10:8787`. Replace the example IP with your server's LAN address. The default `0.0.0.0:8787` includes every IPv4 interface, including any public interfaces. Keep the firewall rule limited to trusted devices.
+
+For access only from the host, start the standalone binary with:
+
+```sh
+ACORNKEEP_LISTEN=127.0.0.1:8787 ./acornkeep
+```
+
+Set this variable each time you start the app or in your service configuration. To listen on a single interface, substitute its IPv4 address. In Docker, leave the internal listener unchanged and replace the port mapping with `-p 127.0.0.1:8787:8787` when creating the container. Existing containers keep their original port mappings.
 
 Plain HTTP exposes passwords, session cookies and saved text to anyone who can intercept traffic. Use a VPN or an HTTPS reverse proxy for remote access. When terminating HTTPS at a proxy, preserve the original Host header, set `ACORNKEEP_HTTPS=1` on AcornKeep for Secure cookies and block direct HTTP access. Avoid logging search query strings at the proxy.
 

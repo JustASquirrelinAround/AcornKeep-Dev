@@ -146,7 +146,7 @@ One backup format is used for manual and automatic backups: a versioned, compres
 - Setup requires a one-time code shown in the container log, so nobody else on the network can claim a new install.
 - Stay signed in for seven days. Changing or resetting the password signs out other browsers.
 - Provide `acornkeep reset-password` for the host administrator.
-- Listen on the local computer by default. Document the one setting that allows LAN access. Explain that plain HTTP is unencrypted, and recommend a VPN or HTTPS proxy beyond the LAN.
+- Listen on all IPv4 interfaces at `0.0.0.0:8787` by default. Document how to restrict access to localhost. Explain that plain HTTP is unencrypted, and recommend a VPN or HTTPS proxy beyond the LAN.
 
 ## 4. Technical choices
 

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -19,6 +20,13 @@ type app struct {
 	code     string
 	mu       sync.Mutex
 	attempts map[string][]time.Time
+}
+
+func listenAddress() string {
+	if addr := os.Getenv("ACORNKEEP_LISTEN"); addr != "" {
+		return addr
+	}
+	return "0.0.0.0:8787"
 }
 
 func main() {
@@ -67,11 +75,17 @@ func main() {
 	} else if err != nil {
 		log.Fatal(err)
 	}
-	addr := os.Getenv("ACORNKEEP_LISTEN")
-	if addr == "" {
-		addr = "127.0.0.1:8787"
+	addr := listenAddress()
+	network := "tcp"
+	// Go can bind both address families for an IPv4 wildcard on dual-stack hosts.
+	if host, _, err := net.SplitHostPort(addr); err == nil && host == "0.0.0.0" {
+		network = "tcp4"
 	}
-	log.Print("Listening on ", addr)
+	listener, err := net.Listen(network, addr)
+	if err != nil {
+		log.Fatal(err)
+	}
+	log.Print("Listening on ", listener.Addr())
 	srv := http.Server{Addr: addr, Handler: http.NewCrossOriginProtection().Handler(a), ReadTimeout: 30 * time.Second, WriteTimeout: 45 * time.Second, IdleTimeout: 90 * time.Second}
-	log.Fatal(srv.ListenAndServe())
+	log.Fatal(srv.Serve(listener))
 }
