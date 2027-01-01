@@ -121,6 +121,7 @@ function edit(form) {
   function order(parent) {
     all("section", parent).forEach((row, i) => {
       if (!one(".up", row)) return;
+      one("h3",row).textContent = "Step "+(i+1);
       one(".up", row).disabled = !i;
       one(".down", row).disabled = !row.nextElementSibling;
     });
@@ -129,6 +130,7 @@ function edit(form) {
     const template = parent === files ? "#file" : "#step";
     const row = one(template).content.firstElementChild.cloneNode(true);
     for (const field of all("[name]", row)) load(field, data[field.name]);
+    if(parent===files && (data.Syntax || data.Owner || data.Mode)) one("details",row).open=true;
     parent.append(row);
     one(".remove", row).onclick = () => {
       if (

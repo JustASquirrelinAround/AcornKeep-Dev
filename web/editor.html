@@ -44,18 +44,22 @@
       <label>File name<input name="Name"></label>
       <label>Original path<input name="Path"></label>
     </div>
-    <label>Contents<textarea name="Contents" rows="5" spellcheck="false"></textarea></label>
-    <div class="pair">
+    <label>Contents<textarea name="Contents" rows="10" spellcheck="false"></textarea></label>
+    <label>Note<textarea name="Note" rows="1"></textarea></label>
+    <details>
+      <summary>More details</summary>
       <label>Syntax<input name="Syntax" placeholder="Plain text"></label>
-      <label>Note<textarea name="Note" rows="1"></textarea></label>
-      <label>Owner<input name="Owner"></label>
-      <label>Permission mode<input name="Mode" placeholder="0644"></label>
-    </div>
+      <div class="pair">
+        <label>Owner<input name="Owner"></label>
+        <label>Permission mode<input name="Mode" placeholder="0644"></label>
+      </div>
+    </details>
     <button type="button" class="remove">Remove file</button>
   </section>
 </template>
 <template id="step">
   <section>
+    <h3></h3>
     <label>Instruction<textarea name="Text" rows="2"></textarea></label>
     <label>Command<textarea name="Command" rows="2" spellcheck="false"></textarea></label>
     <div class="actions">

@@ -135,6 +135,12 @@ def test(browser, code):
                     "Purpose",
                     "Copy new photos to the studio archive every night at 2 am.",
                 )
+                assert not p.locator("[name=Owner]").is_visible()
+                click("More details")
+                fill("Owner","studio")
+                fill("Mode","0644")
+                fill("Syntax","INI")
+                fill("Note","Keep the timer with its service.")
                 click("Setup steps")
                 click("Add step")
                 fill("Text", "Enable the timer after saving the unit file.")
@@ -144,6 +150,7 @@ def test(browser, code):
                     "Save the timer in the system folder."
                 )
                 p.get_by_text("Move up", exact=True).last.click()
+                assert p.locator(".steps h3").all_inner_texts()==["Step 1","Step 2"]
                 for label, command in (
                     ("Check it works", "systemctl status photos.timer"),
                     ("Undo", "systemctl disable --now photos.timer"),
@@ -164,6 +171,9 @@ def test(browser, code):
             assert d.value.path().read_bytes()==b"one\nchanged\r\nthree\n"
         if i in (1, 2, 6):
             click("Edit")
+            if i==6:
+                assert p.locator("[name=Owner]").is_visible()
+                assert p.locator("[name=Contents]").get_attribute("rows")=="10"
             save()
             with p.expect_download() as d:
                 click("Download")
@@ -171,7 +181,7 @@ def test(browser, code):
             if i == 6:
                 assert p.locator("ol").first.bounding_box()["y"] < p.locator(".preview").bounding_box()["y"]
                 p.get_by_text("Show all",exact=True).press("Enter")
-                assert p.locator(".preview").inner_text().endswith("# End of timer\\n")
+                assert p.locator(".preview").text_content().endswith("# End of timer\n")
                 p.get_by_text("Show less",exact=True).press("Space")
             else:
                 assert not p.locator(".expand").is_visible()
