@@ -83,6 +83,15 @@ func TestAccess(t *testing.T) {
 	for _, path := range []string{"/", "/?q=example", "/entry?id=1", "/download?id=1&file=0", "/edit?id=1", "/export", "/new"} {
 		request(path, "", "", 303)
 	}
+	delete(cookies, "session")
+	for _, path := range []string{"/archive?id=1", "/login"} {
+		delete(cookies, "visitor")
+		page := request(path, "csrf=expired", "", 403)
+		csrf = digest("csrf" + cookies["visitor"].Value)
+		if !strings.Contains(page, csrf) || !strings.Contains(page, "Your session expired.") || !strings.Contains(page, "/login") {
+			t.Fatal("missing login")
+		}
+	}
 	for range 8 {
 		request("/login", "password=bad&csrf="+csrf, "", 200)
 	}

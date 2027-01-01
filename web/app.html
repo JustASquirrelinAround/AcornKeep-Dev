@@ -38,7 +38,7 @@
     </aside>
     <main>
       {{if not .Signed}}
-      <form method="post" class="access">{{template "csrf" .}}
+      <form method="post" class="access" {{if eq .Mode "login"}}{{if .Error}}action="/login"{{end}}{{end}}>{{template "csrf" .}}
         {{if eq .Mode "setup"}}
         <h1>Set up AcornKeep</h1>
         <p>Enter the one-time code from the server log and choose your password.</p>

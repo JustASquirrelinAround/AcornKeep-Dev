@@ -159,6 +159,16 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			csrf = r.PostForm.Get("csrf")
 		}
+		if !active && path != "/setup" && (path != "/login" || subtle.ConstantTimeCompare([]byte(csrf), []byte(p.CSRF)) != 1) {
+			if path == "/save" {
+				http.Error(w, "Session expired.", 403)
+				return
+			}
+			p.Mode = "login"
+			p.Error = "Your session expired. Sign in and try again."
+			renderStatus(w, p, http.StatusForbidden)
+			return
+		}
 		if subtle.ConstantTimeCompare([]byte(csrf), []byte(p.CSRF)) != 1 {
 			http.Error(w, "Session expired. Sign in again in another tab before reloading.", 403)
 			return
