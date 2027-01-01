@@ -126,3 +126,17 @@ func TestConcurrentAttempts(t *testing.T) {
 		t.Fatalf("allowed %d guesses", len(admitted))
 	}
 }
+
+func TestHealth(t *testing.T) {
+	a := app{db: database(t)}
+	for _, status := range []int{200, 503} {
+		for _, method := range []string{"HEAD", "GET"} {
+			w := httptest.NewRecorder()
+			a.ServeHTTP(w, httptest.NewRequest(method, "/health", nil))
+			if w.Code != status || ((method == "HEAD" || status == 503) && w.Body.Len() != 0) {
+				t.Fatal(w.Code, w.Body)
+			}
+		}
+		a.db.Close()
+	}
+}

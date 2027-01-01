@@ -108,12 +108,17 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Referrer-Policy", "same-origin")
 	w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
 	path := r.URL.Path
-	if r.Method != "GET" && r.Method != "POST" {
-		http.Error(w, "Method unavailable.", 405)
+	if path == "/health" && (r.Method == "GET" || r.Method == "HEAD") {
+		var ready int
+		if err := a.db.QueryRowContext(r.Context(), "SELECT EXISTS(SELECT 1 FROM owner)").Scan(&ready); err != nil {
+			w.WriteHeader(http.StatusServiceUnavailable)
+		} else if r.Method == "GET" {
+			fmt.Fprintln(w, "ok")
+		}
 		return
 	}
-	if path == "/health" {
-		fmt.Fprintln(w, "ok")
+	if r.Method != "GET" && r.Method != "POST" {
+		http.Error(w, "Method unavailable.", 405)
 		return
 	}
 	if path == "/app.css" || path == "/app.js" || path == "/theme.js" {
