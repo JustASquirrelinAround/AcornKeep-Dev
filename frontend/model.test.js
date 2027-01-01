@@ -91,7 +91,22 @@ test("validation targets the specific missing field", () => {
   assert.equal(model.validate({ ...empty, Command: "x" }).step, 2);
   const file = model.item({ Path: "abc" });
   assert.equal(
-    model.validate({ ...empty, Title: "a", Files: [file] }).id,
+    model.validate({ ...empty, Files: [file] }).id,
     "Name-" + file._id,
   );
+});
+
+test("suggest the first file name exactly, with purpose taking priority", () => {
+  const files = [
+    { Name: " " },
+    { Name: "backup.NAS.conf" },
+    { Name: "notes.txt" },
+  ];
+  assert.equal(model.suggest("", files), "backup.NAS.conf");
+  assert.equal(model.suggest("copy photos", files), "Copy photos");
+  assert.equal(
+    model.suggest("", [{ Name: "line\nname.txt" }]),
+    "line name.txt",
+  );
+  assert.equal(model.suggest("", []), "");
 });

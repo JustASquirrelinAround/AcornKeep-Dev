@@ -79,7 +79,11 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 2. Press Enter again. Keep the suggested name or change it, then choose **Save**. For a note, choose **No command, just a note** in the first step.
 3. Open **Entries**, search for `df -h` and choose **Copy**. Paste into a text editor to check the result.
 
-A name and one piece of content are enough. Skip either blank. Use **Start with a file or steps** to skip both. Use **Add details** for notes, files, steps, type, platform or a server name. Server names are labels. AcornKeep never connects to them.
+To save a file on its own, select **Choose a file** or **Write a file** in **New Entry**. AcornKeep suggests the first file name if you leave the purpose blank. Change the name if needed, then save. On phones, **Save** stays at the bottom as you scroll.
+
+When you paste several simple commands, choose **Split into steps** to edit them together. The earlier commands become setup steps, and the last becomes the main command. Add descriptions or change the order before saving. Choose **Keep together** for a single block of text.
+
+You can also **Start with setup steps**. Use **Add details** for notes, files, instructions, type, platform or a server name. Server names are labels. AcornKeep never connects to them.
 
 Ctrl+Enter continues from the sentence and saves from the other steps. Ctrl+S saves from anywhere. On macOS use Command instead of Ctrl. Shift+Enter inserts a line in an instruction or purpose. If a pasted command includes prompts or several simple commands, review any suggestions before applying them. Undo is available until the next removal or transformation, or until you save.
 

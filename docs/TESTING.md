@@ -44,6 +44,8 @@ Final runs of Go tests, the race detector, go vet and the browser suite passed. 
 
 The five Part 1 reproductions failed on aaba70a. Tests now cover retrying a draft with a renewed session, rejection of stale edits and invalid tokens, ranked paging, whole-file copies from collapsed previews, separate Command and Notes, and inspection of live database bytes after an edit and permanent deletion. The upgrade check started with aaba70a and retained the password, session and entry. The version 2 migration test also checks the original Notes and the snapshot.
 
+The browser suite checks file-only uploads and downloads, writing a file, saving from a short viewport, editing and reordering split commands, and undoing a split. The short viewport simulates reduced space without opening a device keyboard.
+
 The browser suite checks both themes at all three widths, including a long timer file and multiple steps. It checks input contrast, touch targets, hidden matches, error focus, clipboard contents, archive Undo and mixed line endings. Request tests cover local login destinations, status pages, concurrent login reservations and database failure on GET and HEAD health checks.
 
 ## Limits

@@ -8,6 +8,10 @@
 
 ### Milestone 1
 
+- Start with a file directly in New Entry. Use its name as the suggested title when the purpose is blank.
+- Edit setup steps and the main command together after splitting a paste. Group optional fields by purpose and show saved descriptions as written.
+- Keep Save visible while scrolling on phones.
+
 - Write a sentence, name the entry and add optional details. Copy, edit and duplicate entries with the same field values.
 - Offer to remove terminal prompts and split simple command lists. Support undo, keyboard shortcuts and file drops.
 - Save a searchable server name with schema version 3. Existing documents stay untouched.

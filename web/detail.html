@@ -13,7 +13,7 @@
 {{end}}
 {{if index .Steps 0}}<h2>Do this first</h2>{{template "stepList" (index .Steps 0)}}{{end}}
 {{$intro := and .Purpose (or (not (same .Title .Purpose)) (not (or .Command .Notes)))}}
-{{if $intro}}<p class="plain intro">To {{.Purpose}}{{if .Command}}, run:{{else if .Notes}}, remember:{{end}}</p>{{end}}
+{{if $intro}}<p class="plain intro">{{.Purpose}}</p>{{end}}
 {{if .Command}}
 <section class="code command" aria-label="Command">
   <pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}

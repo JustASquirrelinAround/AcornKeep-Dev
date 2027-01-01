@@ -34,10 +34,13 @@ const idFor = (key) =>
     : { where: "Server-entry", notes: "Notes-entry", type: "type" }[key];
 
 function Editor() {
-  const [e, setEntry] = useState(original);
+  const [entry, setEntry] = useState(original);
   const [step, setStep] = useState(initialStep(original, duplicate));
   const [note, setNote] = useState(!original.Command && !!original.Notes);
   const [named, setNamed] = useState(Boolean(original.ID || duplicate));
+  const e = named
+    ? entry
+    : { ...entry, Title: suggest(entry.Purpose, entry.Files) };
   const [detail, setDetail] = useState(null);
   const [used, setUsed] = useState(() => details(original, note));
   const [issue, setIssue] = useState(null);
@@ -132,7 +135,10 @@ function Editor() {
         setEntry((prev) => ({ ...prev, Files: prev.Files.concat(accepted) })),
       );
       setMessage("Added " + accepted.map((f) => f.Name).join(", ") + ".");
-      if (!dropped && !saving.current) show(accepted[0]._id);
+      if (!dropped && !saving.current) {
+        if (step === 1) go(2);
+        else show(accepted[0]._id);
+      }
     });
   }
   async function save(shortcut = false) {
@@ -143,7 +149,8 @@ function Editor() {
     try {
       await uploads.current;
       const value = { ...latest.current };
-      if (shortcut && !value.Title.trim()) value.Title = suggest(value.Purpose);
+      if (shortcut && !value.Title.trim())
+        value.Title = suggest(value.Purpose, value.Files);
       const problem = validate(value);
       if (problem) {
         fail(problem);
@@ -182,7 +189,7 @@ function Editor() {
       step === 1 ? next() : save();
       return;
     }
-    if (event.shiftKey || step === 3) return;
+    if (event.shiftKey || step === 3 || event.target.closest(".steps")) return;
     const action = enterAction(event.target.name, event.target.value);
     if (!action) return;
     event.preventDefault();
@@ -320,7 +327,7 @@ function Editor() {
         Steps: now.Steps.with(0, keep),
       };
     });
-    focus("undo-action");
+    focus(rows.length ? "Command-" + rows[0]._id : "undo-action");
   }
   const offer =
     !note && ((!original.ID && !duplicate) || e.Command !== original.Command);
@@ -428,14 +435,38 @@ function Editor() {
       )}
     </>
   );
+  // Keep the action row above mobile keyboards that resize only the visual viewport.
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    function adjust() {
+      const offset =
+        viewport.scale === 1
+          ? Math.max(
+              0,
+              window.innerHeight - viewport.height - viewport.offsetTop,
+            )
+          : 0;
+      root.style.setProperty("--keyboard", offset + "px");
+    }
+    adjust();
+    viewport.addEventListener("resize", adjust);
+    viewport.addEventListener("scroll", adjust);
+    return () => {
+      viewport.removeEventListener("resize", adjust);
+      viewport.removeEventListener("scroll", adjust);
+    };
+  }, []);
   function actions(children) {
     return (
       <>
         {status}
-        {error && <p role="alert">{error}</p>}
-        <div className="actions go">
-          {children}
-          <a href={root.dataset.cancel}>Cancel</a>
+        <div className="actionBar">
+          {error && <p role="alert">{error}</p>}
+          <div className="actions go">
+            {children}
+            <a href={root.dataset.cancel}>Cancel</a>
+          </div>
         </div>
       </>
     );
@@ -447,14 +478,15 @@ function Editor() {
   );
   const addFilesButtons = (
     <>
-      <Button onClick={addFile}>Write a file</Button>
       <Button onClick={() => picker.current.click()}>Choose a file</Button>
+      <Button onClick={addFile}>Write a file</Button>
     </>
   );
+  const withSetup = !note && e.Steps[0].length > 0;
   const description = (e.Purpose || e[second]) && (
     <>
-      {e.Purpose && <>To {short(e.Purpose)}</>}
-      {e.Purpose && e[second] && (note ? ", remember " : ", run ")}
+      {e.Purpose && <strong>{short(e.Purpose)}</strong>}
+      {e.Purpose && e[second] && <br />}
       {note ? short(e.Notes) : <code className="mono">{short(e.Command)}</code>}
     </>
   );
@@ -482,31 +514,33 @@ function Editor() {
             enabled
             open={() => go(1)}
           >
-            <div className="sentence">
+            <div className={withSetup ? "sequence" : "sentence"}>
               <Field
                 name="Purpose"
-                label="To"
+                label={note ? "Topic" : withSetup ? "Purpose" : "To"}
                 lines
                 row={e}
                 issue={issue}
-                change={(patch) =>
-                  change(
-                    named ? patch : { ...patch, Title: suggest(patch.Purpose) },
-                  )
+                change={change}
+                placeholder={
+                  note ? "such as router access" : "such as check disk space"
                 }
-                placeholder="such as check disk space"
               />
+              {withSetup && (
+                <section>
+                  <h3>Steps to do first</h3>
+                  {panel("setup")}
+                </section>
+              )}
               <Field
                 key={second}
                 name={second}
-                label={note ? "remember" : "run"}
+                label={note ? "Note" : withSetup ? "Main command" : "run"}
                 lines
                 mono={!note}
                 row={e}
                 change={change}
-                placeholder={
-                  note ? "such as the router uses port 8443" : "such as df -h"
-                }
+                placeholder={note ? "such as use port 8443" : "such as df -h"}
               />
             </div>
             {prompt ? (
@@ -526,14 +560,18 @@ function Editor() {
               </div>
             ) : split ? (
               <div className="offer" role="status">
-                This looks like {split.setup.length + 1} commands.
+                Move{" "}
+                {split.setup.length === 1
+                  ? "the first command"
+                  : "the first " + split.setup.length + " commands"}{" "}
+                to setup steps? The last command stays here.
                 <div className="actions">
                   <Button
                     onClick={() =>
                       applyOffer(split.last, split.setup.map(item))
                     }
                   >
-                    Run the last, do the rest first
+                    Split into steps
                   </Button>
                   <Button
                     className="link"
@@ -544,33 +582,36 @@ function Editor() {
                 </div>
               </div>
             ) : null}
+            {!e[note ? "Command" : "Notes"] && (
+              <Button
+                className="link"
+                onClick={() => {
+                  change(swap(e));
+                  setNote(!note);
+                  focus(note ? "Command-entry" : "Notes-entry");
+                }}
+              >
+                {note ? "I have a command" : "No command, just a note"}
+              </Button>
+            )}
+            {!content(e) && (
+              <div className="start">
+                <h3>Start with a file</h3>
+                <div className="actions">{addFilesButtons}</div>
+                <Button className="link" onClick={() => show("setup")}>
+                  Start with setup steps
+                </Button>
+              </div>
+            )}
             {actions(
               <>
                 <Button className="primary" onClick={next}>
                   Next
                 </Button>
-                {!e[note ? "Command" : "Notes"] && (
-                  <Button
-                    className="link"
-                    onClick={() => {
-                      change(swap(e));
-                      setNote(!note);
-                      focus(note ? "Command-entry" : "Notes-entry");
-                    }}
-                  >
-                    {note ? "I have a command" : "No command, just a note"}
-                  </Button>
-                )}
+                <Button className="quickSave" onClick={() => save()}>
+                  {busy ? "Saving…" : "Save"}
+                </Button>
               </>,
-            )}
-            {!content(e) && (
-              <details className="start">
-                <summary>Start with a file or steps</summary>
-                <div className="actions">
-                  {addFilesButtons}
-                  <Button onClick={() => show("setup")}>{names.setup}</Button>
-                </div>
-              </details>
             )}
           </Stage>
           <Stage
@@ -606,7 +647,12 @@ function Editor() {
               }}
             />
             {!named && e.Title && (
-              <small>Taken from your sentence. Change it if you like.</small>
+              <small>
+                {e.Purpose.trim()
+                  ? "Suggested from the purpose."
+                  : "Suggested from the file name."}{" "}
+                Change it if you like.
+              </small>
             )}
             {actions(
               <>
@@ -666,21 +712,29 @@ function Editor() {
                   </section>
                 );
               })}
-              <p>
-                {keys.length
-                  ? "Add more, or save."
-                  : "All optional. Add only what you will want later."}
-              </p>
-              <div className="actions">
-                {available
-                  .filter((k) => !keys.includes(k))
-                  .map((k) => (
-                    <Button key={k} onClick={() => show(k)}>
-                      {names[k]}
-                    </Button>
-                  ))}
-                {addFilesButtons}
-              </div>
+              {[
+                ["Entry details", ["where", "notes", "type"]],
+                ["Instructions", groups],
+                ["Files", []],
+              ].map(([label, options]) => {
+                const choices = options.filter(
+                  (k) => available.includes(k) && !keys.includes(k),
+                );
+                if (options.length && !choices.length) return null;
+                return (
+                  <div className="choices" key={label}>
+                    <h3>{label}</h3>
+                    <div className="actions">
+                      {choices.map((k) => (
+                        <Button key={k} onClick={() => show(k)}>
+                          {names[k]}
+                        </Button>
+                      ))}
+                      {!options.length && addFilesButtons}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
             {actions(saveButton)}
           </Stage>

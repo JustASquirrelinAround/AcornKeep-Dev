@@ -60,8 +60,10 @@ export function enterAction(name, text) {
   if (name === "Title") return "save";
 }
 export const singleLine = (text) => text.replace(/\r\n?|\n/g, " ");
-export function suggest(purpose) {
-  const text = singleLine(purpose).trim();
+export function suggest(purpose, files = []) {
+  const text = singleLine(purpose || "").trim();
+  if (!text)
+    return singleLine(files.find((f) => filled(f.Name))?.Name ?? "").trim();
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
@@ -134,8 +136,6 @@ export function validate(e) {
       id: "Purpose-entry",
       message: "Fill in a blank or add a file.",
     };
-  if (!filled(e.Title))
-    return { step: 2, id: "Title-entry", message: "Enter a name." };
   for (const file of e.Files.filter(hasText)) {
     const error = fileError(file.Contents ?? "");
     if (!filled(file.Name) || error) {
@@ -148,4 +148,6 @@ export function validate(e) {
       };
     }
   }
+  if (!filled(e.Title))
+    return { step: 2, id: "Title-entry", message: "Enter a name." };
 }

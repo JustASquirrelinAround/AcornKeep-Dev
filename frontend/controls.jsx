@@ -171,6 +171,9 @@ export function Steps({ rows, change, remove, focus, issue }) {
           <section key={row._id}>
             <Field
               label={"Step " + (i + 1)}
+              placeholder={
+                row.Command || row._show ? "Description (optional)" : undefined
+              }
               name="Text"
               lines
               row={row}
@@ -196,7 +199,7 @@ export function Steps({ rows, change, remove, focus, issue }) {
                 mono
                 row={row}
                 issue={issue}
-                change={patch}
+                change={(fields) => patch({ ...fields, _show: true })}
               />
             ) : (
               <Button

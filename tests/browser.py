@@ -334,7 +334,11 @@ def test(browser, code):
     click("Duplicate")
     p.locator("[name=Title]").wait_for()
     button("Change: Finish the sentence")
-    assert p.locator("[name=Command]").first.input_value() == entries[-1][1]
+    assert p.locator("#Command-entry").input_value() == entries[-1][1]
+    assert (
+        p.locator(".steps [name=Command]").first.input_value()
+        == "systemctl enable --now photos.timer"
+    )
     click("Next")
     save()
     p.get_by_role("button", name="Archive", exact=True).click()
@@ -413,6 +417,59 @@ def test(browser, code):
         assert p.locator("[name=q]").input_value() == " ".join(expected.split())
         p.keyboard.press("Enter")
         p.locator(".result").first.click()
+    # Start with a file, without filling in the sentence or opening details.
+    click("New Entry")
+    data = b"[network]\r\nport=8787\r\n"
+    with p.expect_file_chooser() as chooser:
+        button("Choose a file")
+    chooser.value.set_files(upload("server.ini", data))
+    p.locator("[name=Title]").wait_for()
+    assert p.locator("[name=Title]").input_value() == "server.ini"
+    save()
+    with p.expect_download() as download:
+        click("Download")
+    assert download.value.path().read_bytes() == data
+
+    click("New Entry")
+    button("Write a file")
+    fill("Contents", "setting=on\n" * 60)
+    button("Save")
+    p.get_by_text("Enter a file name.", exact=True).wait_for()
+    fill("Name", "local.conf")
+    click("More file details")
+    for height in (440, 740):
+        p.set_viewport_size({"width": 320, "height": height})
+        for fraction in (0, 0.5, 1):
+            p.evaluate(
+                "f=>window.scrollTo(0,f*document.documentElement.scrollHeight)",
+                fraction,
+            )
+            assert p.get_by_role("button", name="Save", exact=True).evaluate("""el=>{
+                const r=el.getBoundingClientRect();
+                return r.top>=0 && r.bottom<=innerHeight && r.height>=44 &&
+                    document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)===el;
+            }""")
+    save()
+    assert p.locator("h1").inner_text() == "local.conf"
+
+    click("New Entry")
+    fill("Purpose", "check status")
+    fill("Command", "first\nsecond\nlast")
+    assert "Move the first 2 commands" in p.locator(".offer").inner_text()
+    button("Split into steps")
+    commands = p.locator(".steps [name=Command]")
+    assert commands.evaluate_all("els=>els.map(e=>e.value)") == ["first", "second"]
+    commands.first.clear()
+    commands.first.fill("edited first")
+    fill("Text", "Prepare")
+    button("Move step 1 down")
+    p.locator("#Command-entry").fill("edited last")
+    shot("split-edited")
+    save()
+    assert p.locator("ol code").all_text_contents() == ["second", "edited first"]
+    assert p.locator(".code code").inner_text() == "edited last"
+    assert "Prepare" in p.locator("ol").inner_text()
+
     # Keyboard, undo, pasted commands, and an unsaved draft.
     click("New Entry")
     fill("Purpose", "inspect logs")
@@ -424,8 +481,9 @@ def test(browser, code):
     button("Undo")
     assert p.locator("[name=Command]").input_value() == "$ first\n$ second"
     button("Remove the $")
-    button("Run the last, do the rest first")
-    assert p.locator("[name=Command]").input_value() == "second"
+    button("Split into steps")
+    assert p.locator(".steps [name=Command]").input_value() == "first"
+    assert p.locator("#Command-entry").input_value() == "second"
     button("Undo")
     button("Keep together")
     fill("Command", "echo hello")

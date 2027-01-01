@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <title>{{if eq .Mode "problem"}}Entry unavailable{{else if eq .Mode "setup"}}Set up{{else if eq .Mode "login"}}Sign in{{else if eq .Mode "editor"}}{{if .Entry.ID}}Edit {{.Entry.Title}}{{else}}New Entry{{end}}{{else if .Entry.Title}}{{.Entry.Title}}{{else if .Archive}}Archive{{else}}Entries{{end}} | AcornKeep</title>
     <script src="/theme.js"></script>

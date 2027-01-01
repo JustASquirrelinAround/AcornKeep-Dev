@@ -44,8 +44,9 @@ One entry covers one setup, such as a backup job with its timer, service and scr
 | Server | Optional text. Milestone 2 should turn saved names into systems. |
 | Systems, tags, favorite | Optional |
 
-- New Entry starts with a sentence. “To” stores Purpose. “run” stores Command. “remember” stores Notes. Either blank can stand alone. A file or setup step can also start an entry.
-- Name it suggests a title from the purpose until the user changes the name. The entry can be saved here. Add details opens one optional section at a time. Edit starts with summaries and Duplicate opens at the name.
+- New Entry starts with a sentence. “To” stores Purpose. “run” stores Command. Note mode uses Topic and Note. Either blank can stand alone. Offer file and setup shortcuts on the empty form.
+- After a split, show all setup steps and the main command together for editing. Keep Save visible on phones.
+- Name it suggests a title from the purpose or the first file name until the user changes the name. The entry can be saved here. Add details opens one optional section at a time. Edit starts with summaries and Duplicate opens at the name.
 - Server is searchable text. Suggest up to five recent distinct names from active entries. Never connect to the named server.
 - An entry needs a title and at least one piece of content.
 - Users can edit, duplicate, archive, restore and permanently delete entries. Permanent deletion asks for confirmation.

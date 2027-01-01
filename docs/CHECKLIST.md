@@ -4,6 +4,8 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 
 ## Milestone 1
 
+- [x] Start with a file, edit split commands together and keep Save visible on phones.
+
 - [x] Separate development and release repositories. Keep the supplied instructions and plan in source control.
 - [x] Go server, embedded assets, SQLite, numbered migrations and pre-migration snapshots.
 - [x] First-use code, owner login, sign out, session expiry and host password reset.

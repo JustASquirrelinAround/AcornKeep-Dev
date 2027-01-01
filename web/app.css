@@ -810,8 +810,7 @@ mark {
   overflow: auto;
   resize: vertical;
 }
-.flow :is(button, a),
-.start summary {
+.flow :is(button, a) {
   font-size: 16px;
   min-height: 44px;
 }
@@ -868,12 +867,23 @@ mark {
   font-weight: 600;
 }
 .flow .start {
-  border: none;
-  margin-top: 8px;
+  border-top: 1px solid var(--border);
+  margin-top: 10px;
+  padding-top: 16px;
 }
-.start summary {
-  color: var(--muted);
-  padding: 10px 0;
+.flow .choices {
+  margin-top: 20px;
+}
+.flow .choices h3,
+.flow .start h3 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.flow .start .link {
+  margin-top: 4px;
+}
+.flow .quickSave {
+  display: none;
 }
 .flow .part,
 .steps section {
@@ -1207,9 +1217,7 @@ main .command .copy {
 .flow [role="alert"] {
   font-size: 16px;
 }
-.flow .start summary {
-  display: list-item;
-}
+
 .flow button {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -1219,4 +1227,50 @@ main .command .copy {
 }
 :root[data-theme="dark"] .flow .part label:has(:checked) {
   border-color: var(--accent);
+}
+
+@media (max-width: 720px) {
+  #editor {
+    --bar: calc(66px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--bar);
+  }
+  .flow .actionBar {
+    position: fixed;
+    bottom: var(--keyboard, 0px);
+    inset-inline: 0;
+    z-index: 4;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .flow .actionBar [role="alert"] {
+    max-height: 20vh;
+    overflow: auto;
+    margin: 0 0 8px;
+  }
+  .flow .actionBar .go {
+    margin: 0;
+    gap: 10px;
+    flex-wrap: nowrap;
+  }
+  .flow .go a {
+    margin-left: auto;
+  }
+  .flow .go button {
+    padding-inline: 12px;
+  }
+  .flow .quickSave {
+    display: inline-flex;
+  }
+  .flow :is(label, textarea, input, select, button) {
+    scroll-margin-bottom: calc(var(--bar) + var(--keyboard, 0px) + 16px);
+  }
+  .flow .choices button,
+  .flow .start button {
+    padding-inline: 10px;
+    font-size: 15px;
+  }
+  .flow .start .actions {
+    gap: 6px;
+  }
 }
