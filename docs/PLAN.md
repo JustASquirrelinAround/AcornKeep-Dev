@@ -41,6 +41,7 @@ One entry covers one setup, such as a backup job with its timer, service and scr
 | Undo | Ordered text, each with an optional command |
 | Type | Defaults to General |
 | Platform | Linux, Windows, macOS or Other. Optional, multiple allowed. |
+| Server | Optional text. Milestone 2 should turn saved names into systems. |
 | Systems, tags, favorite | Optional |
 
 - New Entry opens with Title, Command, Notes and Save. Other sections open when the user asks for them.

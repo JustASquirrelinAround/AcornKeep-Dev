@@ -24,6 +24,8 @@ CREATE INDEX recent ON entries(archived,modified DESC);
 `,
 	// Version 2 also prevents earlier writers from dropping the new Command field.
 	"CREATE INDEX entry_order ON entries(archived,modified DESC,id DESC); DROP INDEX recent;",
+	// Version 3 protects Server and Sentence from older writers.
+	"",
 }
 
 func normalized(text string) string {
@@ -122,6 +124,8 @@ func migrate(db *sql.DB, path string) error {
 type File struct{ Name, Path, Syntax, Contents, Note, Owner, Mode string }
 type Step struct{ Text, Command string }
 type Entry struct {
+	Server                               string
+	Sentence                             bool
 	ID, Version                          int64
 	Archived                             bool
 	Title, Purpose, Command, Notes, Type string
@@ -171,7 +175,7 @@ func (e Entry) validate() string {
 }
 
 func (e Entry) fields() []string {
-	a := []string{e.Title, e.Purpose, e.Command, e.Notes, e.Type}
+	a := []string{e.Title, e.Purpose, e.Command, e.Notes, e.Type, e.Server}
 	a = append(a, e.Platforms...)
 	for _, f := range e.Files {
 		a = append(a, f.Name, f.Path, f.Contents, f.Note, f.Owner, f.Mode, f.Syntax)
@@ -331,4 +335,26 @@ func search(db *sql.DB, q string, archive bool, page int) ([]Result, bool, error
 		results = append(results, r)
 	}
 	return results, false, rows.Err()
+}
+
+func recentServers(db *sql.DB) ([]string, error) {
+	rows, err := db.Query("SELECT json_extract(body,'$.Server') FROM entries WHERE archived=0 ORDER BY modified DESC,id DESC")
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var names []string
+	for rows.Next() {
+		var server sql.NullString
+		if err := rows.Scan(&server); err != nil {
+			return nil, err
+		}
+		if strings.TrimSpace(server.String) != "" && !slices.Contains(names, server.String) {
+			names = append(names, server.String)
+			if len(names) == 5 {
+				break
+			}
+		}
+	}
+	return names, rows.Err()
 }

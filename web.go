@@ -33,6 +33,7 @@ type Page struct {
 	Signed, Archive, More       bool
 	Page                        int
 	Entry                       Entry
+	Servers                     []string
 	Results                     []Result
 	ArchivedID, ArchivedVersion int64
 }
@@ -192,6 +193,13 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 	default:
 		p.problem(w, 404, "This page or entry could not be found.")
 		return
+	}
+	if p.Mode == "editor" {
+		var err error
+		if p.Servers, err = recentServers(a.db); err != nil {
+			failure(w)
+			return
+		}
 	}
 	render(w, p)
 }

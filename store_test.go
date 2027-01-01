@@ -202,7 +202,7 @@ func TestUpgradeNotesAndCommand(t *testing.T) {
 	}
 	snapshots, _ := filepath.Glob(path + ".v1.*.bak")
 	var v int
-	if err = db.QueryRow("PRAGMA user_version").Scan(&v); err != nil || v != 2 || len(snapshots) != 1 {
+	if err = db.QueryRow("PRAGMA user_version").Scan(&v); err != nil || v != len(migrations) || len(snapshots) != 1 {
 		t.Fatal("upgrade safeguard", err)
 	}
 	if r, _, err := search(db, "legacy notes", false, 0); err != nil || len(r) != 1 {
@@ -273,5 +273,52 @@ func TestItemErrors(t *testing.T) {
 	e.Steps[1] = []Step{{Text: "test"}, {}}
 	if !strings.Contains(e.validate(), "Check it works: fill in or remove step 2") {
 		t.Fatal(e.validate())
+	}
+}
+
+func TestServerUpgrade(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "prior.db")
+	old, err := sql.Open("sqlite3", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw := "{\"Title\":\"old\", \"Notes\":\"hello\"}"
+	if _, err = old.Exec(migrations[0] + migrations[1] + "PRAGMA user_version=2;"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = old.Exec("INSERT INTO entries(body,modified,searchable) VALUES(?,1,'old')", raw); err != nil {
+		t.Fatal(err)
+	}
+	old.Close()
+	db, err := openDB(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	files, _ := filepath.Glob(path + ".v2.*.bak")
+	var body string
+	if err = db.QueryRow("select body from entries").Scan(&body); err != nil || body != raw || len(files) != 1 {
+		t.Fatal(body, err, files)
+	}
+	for i, s := range []string{"x", "a", "b", "c", "d", "a", "  ", " nas ", "archive"} {
+		e := Entry{Title: "Test", Type: "General", Server: s, Sentence: true}
+		if e.validate() == "" {
+			t.Fatal("server counted as content")
+		}
+		e.Command = "true"
+		id, err := save(db, e)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = db.Exec("update entries set archived=?,modified=? where id=?", s == "archive", i, id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	names, err := recentServers(db)
+	if err != nil || strings.Join(names, ",") != " nas ,a,d,c,b" {
+		t.Fatal(err, names)
+	}
+	if hits, _, err := search(db, "nas", false, 0); err != nil || len(hits) != 1 || hits[0].Excerpt != "nas" {
+		t.Fatal(hits, err)
 	}
 }
