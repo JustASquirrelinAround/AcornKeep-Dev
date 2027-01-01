@@ -955,3 +955,149 @@ mark {
     order: 3;
   }
 }
+@font-face {
+  font-family: Atkinson;
+  src: url(/next.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: AtkinsonMono;
+  src: url(/mono.woff2) format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  --side: #962410;
+  --paper: #fff0e8;
+  --fixed: AtkinsonMono, ui-monospace, monospace;
+}
+:root[data-theme="dark"] {
+  --side: #6e1c0d;
+  --paper: #331f18;
+}
+body,
+input,
+textarea,
+select {
+  font-family: Atkinson, system-ui, sans-serif;
+}
+pre,
+.mono,
+.path,
+.file-meta,
+textarea[spellcheck="false"] {
+  font-family: var(--fixed);
+}
+body aside {
+  --rail: var(--side);
+  color: white;
+  background: var(--side);
+  border-color: transparent;
+}
+.guest aside {
+  background: var(--side);
+}
+aside .brand {
+  white-space: nowrap;
+  letter-spacing: -0.45px;
+}
+aside .brand svg {
+  color: #ffa36e;
+}
+aside footer,
+aside footer form {
+  border-color: #ffffff50;
+}
+aside nav a,
+aside footer button {
+  color: white;
+}
+aside nav a[aria-current] {
+  background: #ffffff24;
+  color: white;
+  box-shadow: inset 3px 0 #ffa36e;
+}
+aside :is(nav a, button, .brand):hover {
+  background: #0003;
+  color: white;
+}
+aside .new {
+  background: #ffa36e;
+  color: #35130b;
+  font-weight: 700;
+}
+aside .new:hover {
+  background: #ffc09f;
+  color: #35130b;
+}
+aside :focus-visible {
+  outline-color: white;
+}
+main:has(.back) {
+  font-size: 18px;
+  max-width: 950px;
+}
+main:has(.back) pre {
+  font-size: 18px;
+  line-height: 1.5;
+}
+main:has(.back) h1 {
+  font-size: 32px;
+}
+main:has(.back) h2 {
+  font-size: 21px;
+}
+main:has(.back) .meta {
+  font-size: 16px;
+}
+main:has(#editor) {
+  max-width: 920px;
+}
+.flow .part :is(input, textarea, select),
+.sentence textarea:focus,
+.flow input[name="Title"]:focus,
+.command,
+.code:not(:has(.preview)) {
+  background: var(--paper);
+}
+.flow .link:hover,
+.flow a:hover {
+  text-decoration-thickness: 2px;
+  color: var(--accent);
+}
+.flow button:not(.link, .primary),
+main button:not(.primary, .link),
+main .button {
+  border-color: var(--control);
+}
+.flow [aria-invalid] {
+  border-color: var(--danger);
+}
+.flow .part button {
+  font-size: 15px;
+}
+.flow fieldset {
+  min-width: 0;
+}
+.flow .part small {
+  white-space: pre-wrap;
+}
+.flow .part input[type="checkbox"] {
+  flex: none;
+}
+@media (max-width: 720px) {
+  main:has(.back) h1 {
+    font-size: 26px;
+  }
+  main:has(.back) pre {
+    font-size: 16px;
+  }
+  main :is(button, .button, a, summary) {
+    min-height: 44px;
+  }
+  main a:not(.result, .button) {
+    display: inline-flex;
+    align-items: center;
+  }
+}

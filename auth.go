@@ -128,6 +128,11 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Write(icon)
 		return
 	}
+	if path == "/next.woff2" || path == "/mono.woff2" {
+		w.Header().Set("Content-Type", "font/woff2")
+		http.FileServer(http.FS(assets)).ServeHTTP(w, r)
+		return
+	}
 	if path == "/editor.js" || path == "/app.css" || path == "/app.js" || path == "/theme.js" {
 		http.FileServer(http.FS(assets)).ServeHTTP(w, r)
 		return
