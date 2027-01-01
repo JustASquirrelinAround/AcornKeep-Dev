@@ -1,6 +1,6 @@
 # AcornKeep development downloads
 
-These standalone Linux builds come from [Milestone 1 source 4d86bdf](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/4d86bdf0a187e058ba70289e9a3cdfceab67028d). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
+These standalone Linux builds come from [Milestone 1 source 5599aeb](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/5599aebe142b06005563d3e107007e14ec74ed3c). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
 
 Run `uname -m` on your Linux computer to choose a download.
 
@@ -27,4 +27,4 @@ Open [http://127.0.0.1:8787](http://127.0.0.1:8787) on that computer or use the 
 
 Stop AcornKeep and back up your entire data directory. Replace only the executable. Keep the original working directory and data path. Allow room for a snapshot and a temporary database copy.
 
-The upgrade preserves existing text in Notes. Move commands into Command if you want to copy them from the list. Earlier versions cannot open the upgraded database. Keep snapshots private because they can contain text you later delete.
+Version 3 adds a searchable Server field. All entries use the same three-step editor. Use test data during development. Earlier versions cannot open the upgraded database. Keep snapshots private because they can contain text you later delete.
