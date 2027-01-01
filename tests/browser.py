@@ -54,10 +54,22 @@ def test(browser, code):
     def shot(name):
         assert not errors, errors
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
+        if p.locator(".search input").count():
+            assert p.locator(".search input").evaluate("""input => {
+                const style = getComputedStyle(input);
+                function luminance(color) {
+                    const values = color.match(/[0-9]+/g).map(n => n/255)
+                        .map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4);
+                    return .2126*values[0]+.7152*values[1]+.0722*values[2]+.05;
+                }
+                const ratio = luminance(style.borderColor)/luminance(style.backgroundColor);
+                return Math.max(ratio,1/ratio)>=3;
+            }"""), name
         p.mouse.move(1, 1)
         p.screenshot(
             path=shots / (name + ".png"),
-            full_page=name in ("detail", "dark", "phone", "phone-dark", "new-dark"),
+            full_page=name.startswith("narrow-detail")
+            or name in ("detail", "dark", "phone", "phone-dark", "new-dark"),
         )
 
     def save():
@@ -250,6 +262,12 @@ def test(browser, code):
     shot("phone-dark")
     click("Light mode")
     shot("phone")
+    p.set_viewport_size({"width": 320, "height": 740})
+    shot("narrow-detail")
+    click("Dark mode")
+    shot("narrow-detail-dark")
+    click("Light mode")
+    p.set_viewport_size({"width": 390, "height": 844})
     click("Edit")
     shot("editor")
     assert "q=photos.timer" in p.url and "page=0" in p.url
@@ -310,12 +328,16 @@ def test(browser, code):
     shot("archive")
     click("Entries")
     shot("mobile-list")
+    click("Dark mode")
+    shot("mobile-list-dark")
+    click("Light mode")
     p.set_viewport_size({"width": 320, "height": 740})
     shot("narrow")
     assert p.locator("aside a, aside button").evaluate_all(
         "els => els.every(el=>el.offsetHeight>=44)"
     )
     click("Dark mode")
+    shot("narrow-dark")
     click("New Entry")
     assert p.title() == "New Entry | AcornKeep"
     shot("new-dark")
