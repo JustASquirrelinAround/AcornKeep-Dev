@@ -120,6 +120,7 @@ def test(browser, code):
         fill("Title", title)
         if i == 0:
             p.keyboard.press("Enter")
+            p.wait_for_url("**/entry?id=*")
             click("Entries")
             fill("q", "-h /ho")
             p.keyboard.press("Enter")
