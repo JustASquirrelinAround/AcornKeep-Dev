@@ -240,21 +240,7 @@ func get(db *sql.DB, id int64) (Entry, error) {
 	return readEntry(db.QueryRow("SELECT id,version,archived,body FROM entries WHERE id=?", id))
 }
 
-type Result struct {
-	Command                              string
-	IsCommand                            bool
-	ID                                   int64
-	Title, Type, Platform, Excerpt, Date string
-}
-
-func excerpt(e Entry, q string) (string, bool) {
-	fields := e.fields()
-	if q == "" {
-		fields = []string{e.Purpose, e.Command, e.CommandDescription, e.Notes}
-		for _, f := range e.Files {
-			fields = append(fields, f.Name)
-		}
-	}
+func excerpt(fields []string, q string) string {
 	terms := []string{q}
 	if strings.Contains(q, " ") {
 		terms = append(terms, strings.Fields(q)...)
@@ -277,64 +263,11 @@ func excerpt(e Entry, q string) (string, bool) {
 				if end < len(a) {
 					out += "…"
 				}
-				return out, field == e.Command && field != e.Purpose
+				return out
 			}
 		}
 	}
-	return "", false
-}
-
-const pageSize = 20
-
-func search(db *sql.DB, q string, archive bool, page int) ([]Result, bool, error) {
-	q = normalized(q)
-	query := "SELECT id,body,modified FROM entries WHERE archived=?"
-	args := []any{archive}
-	words := strings.Fields(q)
-	if len(words) > 0 {
-		query += " AND instr(searchable,?)>0"
-		args = append(args, words[0])
-	}
-	if len(words) > 1 {
-		// Keep literal punctuation and avoid generating SQL from arbitrary query text.
-		rest, _ := json.Marshal(words[1:])
-		query += ` AND NOT EXISTS (SELECT 1 FROM json_each(?) WHERE instr(entries.searchable,value)=0)
- ORDER BY (instr(searchable,?)>0) DESC,`
-		args = append(args, string(rest), q)
-	} else {
-		query += " ORDER BY "
-	}
-	query += " modified DESC,id DESC LIMIT ? OFFSET ?"
-	args = append(args, pageSize+1, page*pageSize)
-	rows, err := db.Query(query, args...)
-	if err != nil {
-		return nil, false, err
-	}
-	defer rows.Close()
-	var results []Result
-	for rows.Next() {
-		if len(results) == pageSize {
-			return results, true, nil
-		}
-		var r Result
-		var b []byte
-		var t int64
-		var e Entry
-		if err = rows.Scan(&r.ID, &b, &t); err != nil {
-			return nil, false, err
-		}
-		if err = json.Unmarshal(b, &e); err != nil {
-			return nil, false, err
-		}
-		r.Title = e.Title
-		r.Type = e.Type
-		r.Platform = strings.Join(e.Platforms, ", ")
-		r.Command = e.Command
-		r.Excerpt, r.IsCommand = excerpt(e, q)
-		r.Date = time.Unix(0, t).Format("Jan 2, 2006")
-		results = append(results, r)
-	}
-	return results, false, rows.Err()
+	return ""
 }
 
 func recentServers(db *sql.DB) ([]string, error) {

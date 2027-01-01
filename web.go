@@ -27,13 +27,13 @@ var templates = template.Must(template.New("app").Funcs(template.FuncMap{
 }).ParseFS(assets, "*.html"))
 
 type Page struct {
-	CSRF, Mode, Error, Q           string
-	Expired, Signed, Archive, More bool
-	Page                           int
-	Entry                          Entry
-	Servers                        []string
-	Results                        []Result
-	ArchivedID, ArchivedVersion    int64
+	CSRF, Mode, Error, Q     string
+	Expired, Signed, Archive bool
+	Browse
+	Entry   Entry
+	Servers []string
+
+	ArchivedID, ArchivedVersion int64
 }
 
 func (p Page) EditorOptions() map[string][]string {
@@ -127,6 +127,10 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 	}
 	p.Archive = q.Get("archive") == "1"
 	p.Q = q.Get("q")
+	if len(p.Q) > 4096 {
+		p.Q = ""
+	}
+	p.Open = expanded(q["more"])
 	p.Page, _ = strconv.Atoi(q.Get("page"))
 	if p.Page < 0 || p.Page > 1000000 {
 		p.Page = 0
@@ -144,7 +148,7 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 			}
 		}
 		var err error
-		p.Results, p.More, err = search(a.db, p.Q, p.Archive, p.Page)
+		err = p.browse(a.db)
 		if err != nil {
 			failure(w)
 			return

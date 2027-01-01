@@ -27,7 +27,8 @@ export async function persist(entry, root) {
   const target = new URL("/entry", location.origin);
   target.searchParams.set("id", result);
   const previous = new URLSearchParams(location.search);
-  for (const key of ["q", "page"])
-    if (previous.has(key)) target.searchParams.set(key, previous.get(key));
+  for (const key of ["q", "page", "more"])
+    for (const value of previous.getAll(key))
+      target.searchParams.append(key, value);
   return { target };
 }

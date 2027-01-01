@@ -57,7 +57,7 @@
       <p role="alert">{{.Error}}</p>
       <a href="/">Back to entries</a>
       {{else if eq .Mode "list"}}
-      <h1>{{if .Archive}}Archive{{else}}Entries{{end}}</h1>
+      <h1 class="visually-hidden">{{if .Archive}}Archive{{else}}Entries{{end}}</h1>
       {{if .ArchivedID}}
       <form class="actions" method="post" action="/restore?id={{.ArchivedID}}">
         {{template "csrf" .}}<input type="hidden" name="version" value="{{.ArchivedVersion}}">
@@ -69,26 +69,37 @@
       </form>
       {{if .Q}}
       <p>Results for “{{.Q}}” &nbsp; <a href="/?archive={{if .Archive}}1{{end}}">Clear search</a></p>{{end}}
-      {{if .Results}}
-      <div class="row headings"><span>Title</span><span>Type</span><span>Platform</span><span>Updated</span>
-      </div>
-      {{range .Results}}<div class="listing"><a class="row result" href="/entry?id={{.ID}}&q={{$.Q}}&page={{$.Page}}">
-      <div>{{if eq .Type "Scheduled job"}}{{template "icon" "clock"}}{{else if eq .Type "Script"}}{{template "icon" "terminal"}}{{else if eq .Type "Service"}}{{template "icon" "service"}}{{else if eq .Type "Config change"}}{{template "icon" "settings"}}{{else}}{{template "icon" "document"}}{{end}}
-        <div><strong>{{.Title}}</strong>
-          <small {{if .IsCommand}}class="mono"{{end}}>{{.Excerpt}}</small>
+      {{if .Groups}}
+      {{range .Groups}}
+      <section class="machine" id="machine-{{.Key}}">
+        {{if .Name}}<h2>{{.Name}}</h2>{{end}}
+        <div>
+        {{range .Results}}
+          <div class="listing">
+            <a class="result" href="{{$.EntryLink .ID}}">
+              <strong>{{.Title}}</strong>
+              {{if .Preview}}<small {{if .Command}}class="mono"{{end}}>{{.Preview}}</small>{{end}}
+              {{if .Found}}<small class="found">{{.Found}}</small>{{else if .Overflow}}<small class="found overflow" hidden>{{.Overflow}}</small>{{end}}
+            </a>
+            {{if .Command}}{{template "copy" .Command}}{{end}}
+          </div>
+        {{end}}
+        {{if .Label}}<a class="more" href="{{.Next}}">{{.Label}}</a>{{end}}
         </div>
-      </div>
-      <span>{{.Type}}</span><span>{{.Platform}}</span><span>{{.Date}}</span></a>
-      {{if .Command}}{{template "copy" .Command}}{{end}}</div>{{end}}
+      </section>
+      {{end}}
       {{else}}
       <section class="empty">{{template "icon" "book"}}{{if or .Q .Page}}
         <h2>No matches</h2>Try another search.{{else if .Archive}}
         <h2>No archived entries.</h2>{{else}}
         <h2>No entries yet.</h2>
         <p>Save a command or keep a script with its setup instructions.</p><a href="/new" class="button primary">New Entry</a>{{end}}</section>{{end}}
-      <div class="actions">{{if .Page}}<a href="/?q={{.Q}}&page={{dec .Page}}&archive={{if .Archive}}1{{end}}">Previous</a>{{end}}{{if .More}}<a href="/?q={{.Q}}&page={{inc .Page}}&archive={{if .Archive}}1{{end}}">Next</a>{{end}}</div>
+      <div class="pages">
+        {{if .Previous}}<a href="{{.Previous}}">Previous machines<small>{{.PreviousNames}}</small></a>{{end}}
+        {{if .Next}}<a href="{{.Next}}">More machines<small>{{.NextNames}}</small></a>{{end}}
+      </div>
       {{else}}
-      <a class="back" href="/?q={{.Q}}&page={{.Page}}&archive={{if .Archive}}1{{end}}">← {{if .Q}}Search results{{else if .Archive}}Archive{{else}}Entries{{end}}</a>
+      <a class="back" href="{{.ListLink}}">← {{if .Q}}Search results{{else if .Archive}}Archive{{else}}All entries{{end}}</a>
       {{if eq .Mode "editor"}}{{template "editor" .}}{{else}}{{template "detail" .}}{{end}}
       {{end}}</main></body></html>
 {{define "icon"}}<svg aria-hidden="true"><use href="#{{.}}"/></svg>{{end}}

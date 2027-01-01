@@ -3,6 +3,6 @@
 <noscript>Turn on JavaScript to edit and save entries.</noscript>
 <div id="editor" data-entry="{{json .Entry}}" data-csrf="{{.CSRF}}"
   data-options="{{json .EditorOptions}}"
-  data-cancel="{{if .Entry.ID}}/entry?id={{.Entry.ID}}&q={{.Q}}&page={{.Page}}{{else}}/{{end}}"></div>
+  data-cancel="{{if .Entry.ID}}{{.EntryLink .Entry.ID}}{{else}}/{{end}}"></div>
 <script defer src="/editor.js"></script>
 {{end}}

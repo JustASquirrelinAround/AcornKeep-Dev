@@ -6,7 +6,7 @@
 {{define "detail"}}
 {{with .Entry}}
 <header>
-  <h1>{{.Title}}</h1><a class="button" href="/edit?id={{.ID}}&q={{$.Q}}&page={{$.Page}}">Edit</a></header>
+  <h1>{{.Title}}</h1><a class="button" href="{{$.EditLink}}">Edit</a></header>
 {{$typed := ne .Type "General"}}
 {{if or $typed .Server .Platforms}}
 <div class="meta">{{if $typed}}{{.Type}}{{if or .Server .Platforms}}. {{end}}{{end}}{{if .Server}}Runs on {{.Server}}{{if .Platforms}} ({{join .Platforms ", "}}){{end}}{{else}}{{join .Platforms ", "}}{{end}}</div>

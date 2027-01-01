@@ -29,27 +29,29 @@ function legacyCopy(text) {
     box.remove();
   }
 }
-for (const button of all(".copy")) {
-  button.onclick = async () => {
-    const text = JSON.parse(button.dataset.copy);
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch {
+function bindCopy(parent) {
+  for (const button of all(".copy", parent)) {
+    button.onclick = async () => {
+      const text = JSON.parse(button.dataset.copy);
+      let ok = false;
       try {
-        ok = legacyCopy(text);
-      } catch {}
-    }
-    button.focus({ preventScroll: true });
-    const label = one("span", button);
-    label.textContent = ok
-      ? "Copied"
-      : "Copy failed. Select the text and copy it.";
-    setTimeout(() => (label.textContent = "Copy"), 2500);
-  };
+        await navigator.clipboard.writeText(text);
+        ok = true;
+      } catch {
+        try {
+          ok = legacyCopy(text);
+        } catch {}
+      }
+      button.focus({ preventScroll: true });
+      const label = one("span", button);
+      label.textContent = ok
+        ? "Copied"
+        : "Copy failed. Select the text and copy it.";
+      setTimeout(() => (label.textContent = "Copy"), 2500);
+    };
+  }
 }
-
+bindCopy(document);
 one("#show-password")?.addEventListener("change", (event) => {
   one("[name=password]").type = event.target.checked ? "text" : "password";
 });
@@ -86,7 +88,7 @@ for (const toggle of all(".expand")) {
 }
 
 // Use text nodes so even a match containing markup remains inert.
-function highlight(query) {
+function highlight(query, parent = document) {
   const words = query
     .trim()
     .split(/\s+/)
@@ -94,9 +96,11 @@ function highlight(query) {
   const phrase = new RegExp(words.join("\\s+"), "iu");
   const anyWord = new RegExp(words.join("|"), "iu");
   const fields = all(
-    "main h1, .meta, .plain, pre code, .code strong, .file-meta span, .result small, .result strong",
+    "main h1, .meta, .plain, pre code, .code strong, .file-meta span, .machine h2, .result small, .result strong",
+    parent,
   );
-  const exact = fields.some((el) => phrase.test(el.textContent));
+  const exact =
+    !one(".machine") && fields.some((el) => phrase.test(el.textContent));
   const pattern = new RegExp((exact ? phrase : anyWord).source, "giu");
   let firstFile,
     above = false;
@@ -115,6 +119,17 @@ function highlight(query) {
     }
     if (offset) el.replaceChildren(fragment, text.slice(offset));
   }
+  for (const extra of all(".overflow", parent)) {
+    const preview = extra.previousElementSibling;
+    const measure = () => {
+      const bottom = preview.getBoundingClientRect().bottom;
+      extra.hidden = all("mark", preview).every(
+        (mark) => mark.getBoundingClientRect().bottom <= bottom + 1,
+      );
+    };
+    new ResizeObserver(measure).observe(preview);
+    measure();
+  }
   if (!above && firstFile) {
     const toggle = one(".expand", firstFile.file);
     if (!toggle.hidden) toggle.click();
@@ -123,3 +138,65 @@ function highlight(query) {
 }
 const query = new URLSearchParams(location.search).get("q");
 if (query?.trim() && !editor && !one(".access")) highlight(query);
+
+// Each disclosure is also an ordinary link. Keep the other groups' URLs
+// in sync without replacing their controls or moving their focus.
+let loading = false;
+document.addEventListener("click", async (event) => {
+  const link = event.target.closest("a.more");
+  if (
+    !link ||
+    event.button ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  event.preventDefault();
+  if (loading) return;
+  loading = true;
+  try {
+    const group = link.closest(".machine");
+    const count = all(".result", group).length;
+    const response = await fetch(link.href);
+    if (!response.ok || response.redirected) throw Error();
+    const doc = new DOMParser().parseFromString(
+      await response.text(),
+      "text/html",
+    );
+    const replacement = doc.getElementById(group.id);
+    if (!replacement) throw Error();
+    for (const other of all(".machine")) {
+      if (other === group) continue;
+      const fresh = doc.getElementById(other.id);
+      if (!fresh) throw Error();
+      const links = all("a", other);
+      const updated = all("a", fresh);
+      if (links.length !== updated.length) throw Error();
+      for (const [i, a] of links.entries()) {
+        if (
+          a.matches(".result") &&
+          new URL(a.href).searchParams.get("id") !==
+            new URL(updated[i].href).searchParams.get("id")
+        )
+          throw Error();
+        a.href = updated[i].href;
+      }
+    }
+    history.replaceState(null, "", link.href);
+    group.replaceWith(replacement);
+    bindCopy(replacement);
+    if (query?.trim()) highlight(query, replacement);
+    const first = all(".result", replacement)[count];
+    if (first) first.focus({ preventScroll: true });
+    else {
+      one(".more", replacement)?.focus({ preventScroll: true });
+      replacement.scrollIntoView({ block: "nearest" });
+    }
+  } catch {
+    location.assign(link.href);
+  } finally {
+    loading = false;
+  }
+});

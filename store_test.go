@@ -56,19 +56,20 @@ func TestStorage(t *testing.T) {
 	if _, err = save(db, got); !errors.Is(err, conflict) {
 		t.Fatal(err)
 	}
-	for range pageSize {
+	for range initialRows + 1 {
 		if _, err = save(db, e); err != nil {
 			t.Fatal(err)
 		}
 	}
 	r, more, err := search(db, "", false, 0)
-	if err != nil || !more || len(r) != pageSize {
+	if err != nil || !more || len(r) != initialRows {
 		t.Fatal("first page", err)
 	}
-	r, more, err = search(db, "", false, 1)
-	if err != nil || more || len(r) != 1 || r[0].Title != "Updated" {
-		t.Fatal("last page", err)
+	p := Page{Browse: Browse{Open: map[string]int{digest("")[:16]: 25}}}
+	if err = p.browse(db); err != nil || len(p.Groups) != 1 || p.Groups[0].Name != "" || len(p.Groups[0].Results) != initialRows+2 || p.Groups[0].Results[initialRows+1].Title != "Updated" {
+		t.Fatal("expand", err)
 	}
+
 }
 
 func TestMigration(t *testing.T) {
@@ -119,7 +120,7 @@ func BenchmarkSearch(b *testing.B) {
 	db := database(b)
 	f := File{Name: "job.sh", Path: "/usr/local/bin/job.sh", Contents: strings.Repeat("echo example\n", 80)}
 	for i := range 1000 {
-		e := Entry{Title: fmt.Sprintf("Job %d", i), Type: "Script", Files: []File{f, f, f}}
+		e := Entry{Server: fmt.Sprintf("host-%d", i%30), Title: fmt.Sprintf("Job %d", i), Type: "Script", Files: []File{f, f, f}}
 		e.Files[2].Contents += fmt.Sprintf("job-%04d", i)
 		if _, err := save(db, e); err != nil {
 			b.Fatal(err)
@@ -127,8 +128,8 @@ func BenchmarkSearch(b *testing.B) {
 	}
 	b.ResetTimer()
 	for b.Loop() {
-		r, _, err := search(db, "job-0001", false, 0)
-		if err != nil || len(r) != 1 {
+		p := Page{Q: "job-0001"}
+		if err := p.browse(db); err != nil || len(p.Groups) != 1 || len(p.Groups[0].Results) != 1 {
 			b.Fatal(err)
 		}
 	}
@@ -147,7 +148,7 @@ func TestRankedSearch(t *testing.T) {
 			t.Fatalf("%q: %v %v", q, r, err)
 		}
 	}
-	for range pageSize + 2 {
+	for range initialRows + 2 {
 		if _, err = save(db, Entry{Title: "photos before backup", Type: "General"}); err != nil {
 			t.Fatal(err)
 		}
@@ -155,25 +156,22 @@ func TestRankedSearch(t *testing.T) {
 	if _, err = db.Exec("UPDATE entries SET modified=1"); err != nil {
 		t.Fatal(err)
 	}
+	p := Page{Q: "backup photos", Browse: Browse{Open: map[string]int{digest("")[:16]: 25}}}
+	if err = p.browse(db); err != nil || len(p.Groups) != 1 {
+		t.Fatal(err)
+	}
+	r := p.Groups[0].Results
+	if len(r) != initialRows+3 || r[0].ID != first {
+		t.Fatal("phrase order", r)
+	}
 	seen := map[int64]bool{}
-	for page := 0; page < 2; page++ {
-		r, more, err := search(db, "backup photos", false, page)
-		if err != nil || more != (page == 0) || len(r) == 0 {
-			t.Fatal("page", page, err)
+	for _, hit := range r {
+		if seen[hit.ID] || !strings.Contains(strings.ToLower(hit.Title), "backup") {
+			t.Fatal(hit)
 		}
-		if page == 0 && r[0].ID != first {
-			t.Fatal("exact match should be first")
-		}
-		for _, hit := range r {
-			if seen[hit.ID] || !strings.Contains(strings.ToLower(hit.Excerpt), "backup") {
-				t.Fatal(hit)
-			}
-			seen[hit.ID] = true
-		}
+		seen[hit.ID] = true
 	}
-	if len(seen) != pageSize+3 {
-		t.Fatal("missing result")
-	}
+
 }
 
 func TestUpgradeNotesAndCommand(t *testing.T) {
@@ -320,5 +318,75 @@ func TestServerUpgrade(t *testing.T) {
 	}
 	if hits, _, err := search(db, "nas", false, 0); err != nil || len(hits) != 1 || hits[0].Excerpt != "nas" {
 		t.Fatal(hits, err)
+	}
+}
+
+func search(db *sql.DB, q string, archive bool, page int) ([]Result, bool, error) {
+	p := Page{Q: q, Archive: archive, Browse: Browse{Page: page}}
+	err := p.browse(db)
+	var rows []Result
+	more := p.Next != ""
+	for _, m := range p.Groups {
+		rows = append(rows, m.Results...)
+		more = more || m.Label != ""
+	}
+	return rows, more, err
+}
+
+func TestMachinePages(t *testing.T) {
+	db := database(t)
+	add := func(name, title string) int64 {
+		id, err := save(db, Entry{Title: title, Server: name, Command: "echo", Type: "General"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	for i := range 60 {
+		add("  big  NAS ", fmt.Sprint(i))
+	}
+	add("Big nas", "latest")
+	for i := range 6 {
+		add("web-2", fmt.Sprint(i))
+	}
+	for _, n := range []string{"web-10", "x", "y", "z", ""} {
+		add(n, "test")
+	}
+	p := Page{}
+	if err := p.browse(db); err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Groups) != 5 || p.Groups[0].Name != "Big nas" || p.Groups[0].Results[0].Title != "latest" || p.Groups[0].Label != "Show 20 more of 56" || p.Groups[1].Name != "web-2" || len(p.Groups[1].Results) != 6 || p.Groups[1].Label != "" || p.Groups[2].Name != "web-10" || p.NextNames != "z, No machine set" {
+		t.Fatal(p.Browse)
+	}
+	for _, n := range []int{25, 45, 65} {
+		p.Open = expanded([]string{fmt.Sprintf("%s.%d", p.Groups[0].Key, n)})
+		if err := p.browse(db); err != nil || len(p.Groups[0].Results) != min(n, 61) {
+			t.Fatal(n, err)
+		}
+	}
+	if p.Groups[0].Label != "Show fewer" {
+		t.Fatal(p.Groups[0].Label)
+	}
+	p = Page{Browse: Browse{Page: 999}}
+	if err := p.browse(db); err != nil || p.Page != 1 || len(p.Groups) != 2 || p.Groups[1].Name != "No machine set" || p.Next != "" {
+		t.Fatal(err, p.Browse)
+	}
+	if len(expanded([]string{"../x", "0123456789abcdef.-3", "0123456789abcdef.26", "0123456789abcdef.99999999999999999", "bad.25"})) != 0 {
+		t.Fatal("invalid expansion")
+	}
+	add("z", "match phrase")
+	add("a", "match other phrase")
+	id := add("", "match phrase")
+	p = Page{Q: "match phrase"}
+	if err := p.browse(db); err != nil || machineNames(p.Groups) != "z, No machine set, a" {
+		t.Fatal(err, machineNames(p.Groups))
+	}
+	if _, err := db.Exec("UPDATE entries SET archived=1 WHERE id=?", id); err != nil {
+		t.Fatal(err)
+	}
+	p = Page{Archive: true}
+	if err := p.browse(db); err != nil || len(p.Groups) != 1 || p.Groups[0].Results[0].ID != id {
+		t.Fatal(err)
 	}
 }

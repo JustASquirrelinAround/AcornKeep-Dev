@@ -285,41 +285,6 @@ header,
   min-height: 44px;
   padding-inline: 20px;
 }
-.row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 16% 17% 108px;
-  gap: 16px;
-  align-items: center;
-  padding: 16px 12px;
-  border-bottom: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 14px;
-  text-decoration: none;
-}
-.row > span:last-child {
-  text-align: right;
-}
-.headings {
-  font-size: 13px;
-  font-weight: 600;
-  padding-block: 9px;
-  background: var(--rail);
-  border-radius: 6px 6px 0 0;
-}
-.result > div {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-width: 0;
-}
-.result svg {
-  color: var(--accent);
-  width: 21px;
-  height: 21px;
-}
-.result > div > div {
-  min-width: 0;
-}
 .result strong,
 small {
   display: block;
@@ -337,8 +302,10 @@ small,
   color: var(--muted);
 }
 .result small {
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: pre-line;
   overflow: hidden;
   margin-top: 2px;
 }
@@ -500,12 +467,6 @@ details small {
   main {
     padding: 30px 22px;
   }
-  .row {
-    grid-template-columns: minmax(0, 1fr) 20% 20%;
-  }
-  .row > span:last-child {
-    display: none;
-  }
 }
 @media (max-width: 720px) {
   .signed {
@@ -591,22 +552,6 @@ details small {
   }
   .search input {
     font-size: 16px;
-  }
-  .headings {
-    display: none;
-  }
-  .result {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 12px;
-    padding: 14px 0;
-    font-size: 13px;
-  }
-  .result > div {
-    width: 100%;
-  }
-  .result > span:nth-child(2) {
-    margin-left: 35px;
   }
   .pair {
     grid-template-columns: 1fr;
@@ -710,20 +655,10 @@ mark {
   justify-self: center;
   padding: 6px 10px;
 }
-.headings {
-  margin-right: 94px;
-}
 .mono {
   font-family: ui-monospace, monospace;
 }
-@media (max-width: 1050px) and (min-width: 721px) {
-  .row {
-    grid-template-columns: minmax(0, 1fr) 21% 21%;
-  }
-  .row > span:last-child {
-    display: none;
-  }
-}
+
 @media (max-width: 720px) {
   .listing {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -1135,10 +1070,6 @@ main:has(.back) .notes .copy {
   border-color: transparent;
   text-decoration: underline;
 }
-.headings {
-  margin-right: 0;
-  padding-right: 106px;
-}
 .preview:not(.expanded) {
   max-height: calc(10lh + 12px);
   padding-block: 12px 0;
@@ -1272,5 +1203,74 @@ main .command .copy {
   }
   .flow .start .actions {
     gap: 6px;
+  }
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.machine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin: 32px 0;
+  overflow-wrap: anywhere;
+}
+.machine h2 {
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: -0.04em;
+  line-height: 1.12;
+  margin: 10px 0 0;
+}
+.machine .result {
+  padding: 14px 4px;
+  min-width: 0;
+  text-decoration: none;
+  color: var(--text);
+}
+.machine strong {
+  font-size: 17px;
+}
+.machine small {
+  font-size: 15px;
+}
+.machine .found:not([hidden]) {
+  white-space: normal;
+  display: block;
+  font-size: 14px;
+}
+.machine .listing:last-child {
+  border: 0;
+}
+.machine .listing:hover {
+  background: var(--active);
+}
+.more,
+.pages a {
+  display: block;
+  padding: 12px 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.pages {
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+}
+.pages small {
+  font-weight: 400;
+}
+@media (min-width: 721px) {
+  .machine:has(h2) {
+    grid-template-columns: minmax(0, 25%) minmax(0, 1fr);
+    gap: 24px;
+  }
+  .machine h2 {
+    align-self: start;
+    position: sticky;
+    top: 18px;
   }
 }

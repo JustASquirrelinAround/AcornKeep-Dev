@@ -644,6 +644,62 @@ systemctl list-timers photos.timer"""
     p.keyboard.press("Enter")
     p.wait_for_url(base + "/")
     assert p.get_by_text("Nightly photos sync", exact=True).is_visible()
+    # Several independent expansions must survive real navigation.
+    csrf = p.locator("[name=csrf]").first.input_value()
+
+    def seed(**entry):
+        result = context.request.post(
+            base + "/save",
+            data={"Type": "General", **entry},
+            headers={"X-CSRF-Token": csrf},
+        )
+        assert result.ok, result.text()
+        return result.text()
+
+    tricky = 'a <b> " & / NAS'
+    for server in [tricky, "b"]:
+        for i in range(8):
+            seed(Title=f"Group test {i}", Server=server, Command=f"echo {i}")
+    for server in ["c", "d", "e", "f"]:
+        seed(Title="Group test", Server=server, Command="echo")
+    p.goto(base + "/?q=Group+test")
+    assert p.locator(".machine h2").first.inner_text() == tricky
+    assert not p.locator(".machine h2 b").count()
+    first = p.locator(".machine").first
+    second = p.locator(".machine").nth(1)
+    first.locator(".more").press("Enter")
+    first.get_by_text("Show fewer").wait_for()
+    assert first.locator(".result").nth(5).evaluate("el=>el===document.activeElement")
+    second.locator(".more").click()
+    second.get_by_text("Show fewer").wait_for()
+    assert p.url.count("more=") == 2
+    first.locator(".result").last.click()
+    click("Edit")
+    click("Cancel")
+    p.locator(".back").click()
+    assert first.locator(".result").count() == second.locator(".result").count() == 8
+    first.locator(".result").last.click()
+    p.go_back()
+    assert first.locator(".result").count() == 8
+    first.locator(".result").last.click()
+    click("Edit")
+    save()
+    p.locator(".back").click()
+    assert first.locator(".result").count() == second.locator(".result").count() == 8
+    first.locator(".more").click()
+    first.get_by_text("Show 3 more").wait_for()
+    assert first.locator(".more").evaluate("el=>el===document.activeElement")
+    assert second.locator(".result").count() == 8
+    p.locator(".pages a").last.click()
+    assert p.locator(".machine h2").first.inner_text() == "f"
+    p.locator(".pages a").first.click()
+    assert p.locator(".machine").count() == 5
+    plain = context.new_page()
+    plain.route("**/*.js", lambda r: r.abort())
+    plain.goto(base + "/?q=Group+test")
+    plain.locator(".more").first.click()
+    assert plain.locator(".machine").first.locator(".result").count() == 8
+    plain.close()
     assert not errors, errors
     context.close()
 
