@@ -149,3 +149,95 @@ export function Where({ entry, change, servers, platforms }) {
     </>
   );
 }
+import { item } from "./model.js";
+export function Steps({ rows, change, remove, focus, issue }) {
+  function insert(index) {
+    const row = item();
+    change(rows.toSpliced(index, 0, row));
+    focus("Text-" + row._id);
+  }
+  function move(i, j) {
+    change(rows.toSpliced(i, 1).toSpliced(j, 0, rows[i]));
+    focus("Text-" + rows[i]._id);
+  }
+  return (
+    <div className="steps">
+      {rows.map((row, i) => {
+        const patch = (fields) => change(rows.with(i, { ...row, ...fields }));
+        const label = "step " + (i + 1);
+        return (
+          <section key={row._id}>
+            <Field
+              label={"Step " + (i + 1)}
+              name="Text"
+              lines
+              row={row}
+              change={patch}
+              onKeyDown={(event) => {
+                if (
+                  event.key === "Enter" &&
+                  !event.nativeEvent.isComposing &&
+                  !event.shiftKey &&
+                  !event.metaKey &&
+                  !event.ctrlKey
+                ) {
+                  event.preventDefault();
+                  insert(i + 1);
+                }
+              }}
+            />
+            {row.Command || row._show ? (
+              <Field
+                label="Command"
+                name="Command"
+                lines
+                mono
+                row={row}
+                issue={issue}
+                change={patch}
+              />
+            ) : (
+              <Button
+                className="link"
+                onClick={() => {
+                  patch({ _show: true });
+                  focus("Command-" + row._id);
+                }}
+              >
+                Add its command
+              </Button>
+            )}
+            <div className="actions">
+              {rows.length > 1 && (
+                <>
+                  <Button
+                    disabled={!i}
+                    aria-label={"Move " + label + " up"}
+                    onClick={() => move(i, i - 1)}
+                  >
+                    Move up
+                  </Button>
+                  <Button
+                    disabled={i === rows.length - 1}
+                    aria-label={"Move " + label + " down"}
+                    onClick={() => move(i, i + 1)}
+                  >
+                    Move down
+                  </Button>
+                </>
+              )}
+              <Button
+                className="link remove"
+                aria-label={"Remove " + label}
+                onClick={() => remove(i)}
+              >
+                Remove step
+              </Button>
+            </div>
+          </section>
+        );
+      })}
+      <Button onClick={() => insert(rows.length)}>Add step</Button>
+    </div>
+  );
+}
