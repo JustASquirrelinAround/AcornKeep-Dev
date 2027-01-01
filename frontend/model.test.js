@@ -41,3 +41,7 @@ test("mixed line endings, note transfers and keyboard behavior", () => {
   assert.equal(model.enterAction("Notes", "a"), undefined);
   assert.equal(model.enterAction("Command", "a"), "next");
 });
+test("suggest a one-line name without changing the original", () => {
+  assert.equal(model.suggest("  sync\r\nphotos "), "Sync photos");
+  assert.equal(model.suggest(" "), "");
+});

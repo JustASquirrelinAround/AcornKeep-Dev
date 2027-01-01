@@ -59,3 +59,8 @@ export function enterAction(name, text) {
   if (name === "Text") return "insert";
   if (name === "Title") return "save";
 }
+export const singleLine = (text) => text.replace(/\r\n?|\n/g, " ");
+export function suggest(purpose) {
+  const text = singleLine(purpose).trim();
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
