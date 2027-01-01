@@ -42,6 +42,10 @@ function bindCopy(parent) {
           ok = legacyCopy(text);
         } catch {}
       }
+      if (ok) {
+        const tick = button.closest(".workstep")?.querySelector(".tick");
+        if (tick) setTick(tick, true);
+      }
       button.focus({ preventScroll: true });
       const label = one("span", button);
       label.textContent = ok
@@ -200,3 +204,33 @@ document.addEventListener("click", async (event) => {
     loading = false;
   }
 });
+
+// Page-local progress only. A copy is never evidence that a command ran.
+const steps = all(".guide .workstep");
+const progress = one(".progress");
+function setTick(button, pressed) {
+  button.setAttribute("aria-pressed", String(pressed));
+  const count = all('.tick[aria-pressed="true"]').length;
+  progress.hidden = count === 0;
+  one("span", progress).textContent = count + " of " + steps.length + " done";
+}
+if (steps.length > 1) {
+  for (const step of steps) {
+    const tick = document.createElement("button");
+    tick.type = "button";
+    tick.className = "tick";
+    tick.setAttribute("aria-pressed", "false");
+    tick.setAttribute(
+      "aria-label",
+      "Done: " + (one(".plain", step) || one("code", step)).textContent,
+    );
+    tick.onclick = () =>
+      setTick(tick, tick.getAttribute("aria-pressed") !== "true");
+    step.prepend(tick);
+  }
+  one("button", progress).onclick = () => {
+    for (const tick of all(".tick")) tick.setAttribute("aria-pressed", "false");
+    progress.hidden = true;
+    one(".tick").focus({ preventScroll: true });
+  };
+}

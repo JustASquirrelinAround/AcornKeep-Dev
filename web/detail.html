@@ -1,30 +1,36 @@
 {{define "stepList"}}{{if .}}
-<ol {{if eq (len .) 1}}class="single"{{end}}>{{range .}}
-  <li>{{if .Text}}<div class="plain">{{.Text}}</div>{{end}}{{if .Command}}
-    <div class="command"><pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}</div>{{end}}</li>{{end}}</ol>
+<ol>{{range .}}
+  <li class="workstep"><div>{{if .Text}}<div class="plain">{{.Text}}</div>{{end}}{{if .Command}}
+    <div class="command"><pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}</div>{{end}}</div></li>{{end}}</ol>
 {{end}}{{end}}
 {{define "detail"}}
 {{with .Entry}}
 <header>
   <h1>{{.Title}}</h1><a class="button" href="{{$.EditLink}}">Edit</a></header>
+{{if and .Purpose (not (same .Title .Purpose))}}<p class="plain intro">{{.Purpose}}</p>{{end}}
 {{$typed := ne .Type "General"}}
 {{if or $typed .Server .Platforms}}
 <div class="meta">{{if $typed}}{{.Type}}{{if or .Server .Platforms}}. {{end}}{{end}}{{if .Server}}Runs on {{.Server}}{{if .Platforms}} ({{join .Platforms ", "}}){{end}}{{else}}{{join .Platforms ", "}}{{end}}</div>
 {{end}}
-{{if index .Steps 0}}<h2>Do this first</h2>{{template "stepList" (index .Steps 0)}}{{end}}
-{{$intro := and .Purpose (or (not (same .Title .Purpose)) (not (or .Command .Notes)))}}
-{{if $intro}}<p class="plain intro">{{.Purpose}}</p>{{end}}
-{{if .CommandDescription}}<p class="plain">{{.CommandDescription}}</p>{{end}}
-{{if .Command}}
-<section class="code command" aria-label="Command">
-  <pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}
-</section>{{else if .Notes}}
-<section class="notes standalone" aria-label="Notes"><p class="plain">{{.Notes}}</p>{{template "copy" .Notes}}</section>{{end}}
-{{if index .Steps 1}}<h2>Check it works</h2>{{template "stepList" (index .Steps 1)}}{{end}}
-{{if index .Steps 2}}<h2>Undo it</h2>{{template "stepList" (index .Steps 2)}}{{end}}
-{{if and .Notes .Command}}{{template "notes" .Notes}}{{end}}
+<div class="guide">
+{{with index .Steps 0}}<section class="phase"><h2>First</h2>{{template "stepList" .}}</section>{{end}}
+{{if or .Command .CommandDescription}}
+<section class="phase"><h2>Run</h2>
+  <div class="workstep"><div>
+    {{if .CommandDescription}}<p class="plain">{{.CommandDescription}}</p>{{end}}
+    {{if .Command}}<div class="code command" aria-label="Command">
+      <pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}
+    </div>{{end}}
+  </div></div>
+</section>{{end}}
+{{if and .Notes (not .Command)}}<section class="phase"><h2>Remember</h2>{{template "notes" .Notes}}</section>{{end}}
+{{with index .Steps 1}}<section class="phase"><h2>Check</h2>{{template "stepList" .}}</section>{{end}}
+<div class="progress" hidden><span role="status"></span><button type="button">Clear ticks</button></div>
+</div>
+{{with index .Steps 2}}<section class="phase divided"><h2>Undo</h2>{{template "stepList" .}}</section>{{end}}
+{{if and .Notes .Command}}<section class="phase divided"><h2>Notes</h2>{{template "notes" .Notes}}</section>{{end}}
 {{if .Files}}
-<h2>Files</h2>{{end}}
+<section class="phase divided"><h2>Files</h2><div>
 {{range $i,$f:=.Files}}
 <section class="code">
   <header><strong>{{.Name}}</strong>
@@ -40,7 +46,7 @@
   {{if .Note}}<p class="plain file-note">{{.Note}}</p>{{end}}
   <pre class="preview" id="preview-{{$i}}"><code>{{.Contents}}</code></pre>
   <button type="button" class="expand" aria-controls="preview-{{$i}}" aria-expanded="false" hidden>Show all</button>
-</section>{{end}}
+</section>{{end}}</div></section>{{end}}
 <form method="post" class="actions end" action="{{if .Archived}}/restore{{else}}/archive{{end}}?id={{.ID}}">
   {{template "csrf" $}}<input type="hidden" name="version" value="{{.Version}}">
   <a class="button" href="/duplicate?id={{.ID}}">Duplicate</a>
@@ -54,7 +60,5 @@
 {{end}}{{end}}
 
 {{define "notes"}}
-<section class="notes">
-  <header><h2>Notes</h2>{{template "copy" .}}</header>
-  <p class="plain">{{.}}</p>
-</section>{{end}}
+<div class="notes standalone"><p class="plain">{{.}}</p>{{template "copy" .}}</div>
+{{end}}

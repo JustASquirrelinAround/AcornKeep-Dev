@@ -656,6 +656,71 @@ systemctl list-timers photos.timer"""
         assert result.ok, result.text()
         return result.text()
 
+    solo = seed(Title="One command", Command="date")
+    note = seed(Title="A note", Notes="Only a note")
+    file = seed(Title="A file", Files=[dict(Name="test.ini", Contents="abc")])
+    for eid in (solo, note, file):
+        p.goto(base + "/entry?id=" + eid)
+        assert p.locator(".tick").count() == 0
+        if eid == note:
+            assert p.locator("h2").inner_text() == "Remember"
+    original = "echo  one\n  two"
+    full = seed(
+        Title="Run book",
+        Purpose="prepare",
+        Command=original,
+        Notes="read me",
+        Files=[dict(Name="note.txt", Contents="sample")],
+        Steps=[
+            [dict(Text="First instruction"), dict(Command="true")],
+            [dict(Text="Check the output")],
+            [dict(Command="false")],
+        ],
+    )
+    p.goto(base + "/entry?id=" + full)
+    assert p.locator(".phase h2").all_text_contents() == [
+        "First",
+        "Run",
+        "Check",
+        "Undo",
+        "Notes",
+        "Files",
+    ]
+    ticks = p.locator(".tick")
+    assert ticks.count() == 4
+    ticks.first.press("Space")
+    assert ticks.first.evaluate(
+        "el=>el===document.activeElement && el.getAttribute('aria-pressed')==='true'"
+    )
+    assert p.locator(".progress span").inner_text() == "1 of 4 done"
+    ticks.first.press("Enter")
+    assert not p.locator(".progress").is_visible()
+    copy = p.locator(".code.command .copy")
+    for _ in range(2):
+        copy.press("Enter")
+        p.locator(".code.command").get_by_text("Copied").wait_for()
+        assert ticks.nth(2).get_attribute("aria-pressed") == "true"
+        p.evaluate(
+            "()=>document.body.appendChild(document.createElement('textarea')).focus()"
+        )
+        p.keyboard.press("Control+v")
+        assert p.locator("textarea").last.input_value() == original
+    for action in p.locator(".divided .copy").all():
+        action.press("Enter")
+        action.get_by_text("Copied").wait_for()
+    assert p.locator(".progress span").inner_text() == "1 of 4 done"
+    button("Clear ticks")
+    assert p.locator('.tick[aria-pressed="true"]').count() == 0
+    ticks.last.click()
+    p.reload()
+    assert not p.locator(".progress").is_visible()
+    p.evaluate(
+        """()=>{Object.defineProperty(navigator,'clipboard',{value:undefined});document.execCommand=()=>false;}"""
+    )
+    copy.click()
+    p.get_by_text("Copy failed.", exact=False).wait_for()
+    assert ticks.nth(2).get_attribute("aria-pressed") == "false"
+
     tricky = 'a <b> " & / NAS'
     for server in [tricky, "b"]:
         for i in range(8):

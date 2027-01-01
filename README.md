@@ -73,6 +73,8 @@ Set this variable each time you start the app or in your service configuration. 
 
 Plain HTTP exposes passwords, session cookies and saved text to anyone who can intercept traffic. Use a VPN or an HTTPS reverse proxy for remote access. When terminating HTTPS at a proxy, preserve the original Host header, set `ACORNKEEP_HTTPS=1` on AcornKeep for Secure cookies and block direct HTTP access. Avoid logging search query strings at the proxy.
 
+A tick means “copied or marked by you”. AcornKeep does not run the command or know whether it worked. Reloading the page clears the ticks.
+
 ## Save your first command
 
 1. Select **New Entry**. Type `check disk space` after **To**. Press Enter and type `df -h` after **run**.

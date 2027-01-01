@@ -1274,3 +1274,120 @@ main .command .copy {
     top: 18px;
   }
 }
+.phase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 28px;
+  gap: 12px;
+}
+.phase > *,
+.workstep > * {
+  min-width: 0;
+}
+main .phase h2 {
+  margin: 0;
+  line-height: 1.4;
+}
+.divided {
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+}
+.phase ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.workstep {
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+.workstep > div {
+  flex: 1;
+}
+.workstep + .workstep {
+  margin-top: 18px;
+}
+main:has(.back) .phase .command {
+  margin-bottom: 0;
+}
+main:has(.back) .phase .command:first-child,
+.phase .code:first-child {
+  margin-top: 0;
+}
+main .tick {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  min-height: 40px;
+  margin: -6px 0 0 -8px;
+  border: none;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+}
+.tick::before {
+  content: "";
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--control);
+  width: 23px;
+  height: 23px;
+  line-height: 19px;
+  font-size: 16px;
+}
+.tick:hover::before {
+  border-color: var(--accent);
+  background: var(--active);
+}
+.tick[aria-pressed="true"]::before {
+  content: "✓";
+  background: var(--solid);
+  color: var(--ink);
+  border-color: var(--solid);
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 16px;
+  margin-top: 20px;
+}
+.progress button {
+  border: none;
+  color: var(--accent);
+  background: none;
+  text-decoration: underline;
+}
+main:has(.back) .intro {
+  margin-top: 8px;
+}
+.phase .command .copy {
+  max-width: 44%;
+  white-space: normal;
+}
+@media (min-width: 901px) {
+  .phase {
+    grid-template-columns: 128px minmax(0, 1fr);
+    gap: 20px;
+  }
+  .progress {
+    margin-left: 148px;
+  }
+}
+@media (max-width: 720px) {
+  main .tick {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    margin-left: -10px;
+    margin-top: -8px;
+  }
+  .phase .workstep {
+    gap: 4px;
+  }
+}
