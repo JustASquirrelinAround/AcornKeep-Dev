@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
@@ -98,5 +99,30 @@ func TestReturnPath(t *testing.T) {
 	}
 	if returnPath("/entry?id=1") != "/entry?id=1" {
 		t.Fatal("entry not preserved")
+	}
+}
+
+func TestConcurrentAttempts(t *testing.T) {
+	a := app{attempts: map[string][]time.Time{}}
+	const addr = "127.0.0.1:1234"
+	for range 12 {
+		release := a.reserveAttempt(addr)
+		if release == nil {
+			t.Fatal("successful login counted")
+		}
+		release()
+	}
+	admitted := make(chan bool, 25)
+	var wg sync.WaitGroup
+	for range cap(admitted) {
+		wg.Go(func() {
+			if a.reserveAttempt(addr) != nil {
+				admitted <- true
+			}
+		})
+	}
+	wg.Wait()
+	if len(admitted) != 8 {
+		t.Fatalf("allowed %d guesses", len(admitted))
 	}
 }

@@ -53,7 +53,8 @@ func (a *app) password(p string, setup bool) error {
 	return tx.Commit()
 }
 
-func (a *app) limited(addr string) bool {
+// Reserve a slot before checking a password. Only failed guesses retain it.
+func (a *app) reserveAttempt(addr string) func() {
 	host, _, _ := net.SplitHostPort(addr)
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -69,10 +70,20 @@ func (a *app) limited(addr string) bool {
 		}
 	}
 	if len(a.attempts[host]) >= 8 {
-		return true
+		return nil
 	}
 	a.attempts[host] = append(a.attempts[host], now)
-	return false
+	return func() {
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		times := a.attempts[host]
+		for i, t := range times {
+			if t == now {
+				a.attempts[host] = append(times[:i], times[i+1:]...)
+				break
+			}
+		}
+	}
 }
 
 func cookie(w http.ResponseWriter, r *http.Request, name, value string, age int) {
@@ -200,8 +211,9 @@ func (a *app) signIn(w http.ResponseWriter, r *http.Request, p Page) {
 	p.Mode = target[1:]
 	if r.Method == "POST" {
 		pass := r.PostForm.Get("password")
+		release := a.reserveAttempt(r.RemoteAddr)
 		switch {
-		case a.limited(r.RemoteAddr):
+		case release == nil:
 			p.Error = "Too many attempts. Wait a minute and try again."
 		case setup:
 			if a.code == "" || r.PostForm.Get("code") != a.code {
@@ -219,6 +231,7 @@ func (a *app) signIn(w http.ResponseWriter, r *http.Request, p Page) {
 			p.Error = "Check your password and try again."
 		}
 		if p.Error == "" {
+			release()
 			session := random()
 			const week = 7 * 86400
 			a.db.Exec("DELETE FROM sessions WHERE expires<=unixepoch()")
