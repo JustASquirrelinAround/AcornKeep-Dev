@@ -43,7 +43,7 @@ Phone checks used browser viewports. Clipboard fallback ran on the host's networ
 
 ## Milestone 1 dependency review
 
-GitHub reported seven critical, two high and four moderate alerts. The repository alert API returned HTTP 403 for the integration. The public GitHub Advisory Database matched these 13 advisories to the original `golang.org/x/crypto` v0.45.0. All have a first patched version of v0.52.0. They affect SSH, known hosts or the SSH agent. AcornKeep uses bcrypt and its Blowfish dependency. Its compiled dependency list contains no SSH packages.
+GitHub reported seven critical, two high and four moderate alerts. The REST alert endpoint returned HTTP 403 for the integration. After the update, GitHub GraphQL reported zero open alerts but returned no alert history for individual verification. The public GitHub Advisory Database matched these 13 advisories to the original `golang.org/x/crypto` v0.45.0. All have a first patched version of v0.52.0. They affect SSH, known hosts or the SSH agent. AcornKeep uses bcrypt and its Blowfish dependency. Its compiled dependency list contains no SSH packages.
 
 | Advisory | Severity | Affected behavior |
 | --- | --- | --- |
@@ -75,3 +75,5 @@ govulncheck -mode binary ./acornkeep
 The review used govulncheck v1.11.0 with the [Go team's advisory snapshot](https://github.com/golang/vulndb/tree/f764e30d5e27e614a783fcc8692f29c18c7a55e5/data/osv) via `-db` because the live Go vulnerability service was unavailable in the build environment. Findings can change as new advisories are published.
 
 The updated graph returned zero matches across 15 module versions checked against GitHub's public advisories. The Go module, source and binary scans also reported zero findings. An upgrade check used a disposable database created by commit `e3648c0`. The saved entry, active session and original password worked after the upgrade. The reset command then invalidated the old session and allowed login with the new password.
+
+Regression checks for commit `61ca578` passed with Go 1.27.5. These included the Go suite (67.2% statement coverage), the race detector, go vet, both Chromium clipboard paths, and container setup, save and restart as user 10001. The binary built from the clean commit passed a separate vulnerability scan.
