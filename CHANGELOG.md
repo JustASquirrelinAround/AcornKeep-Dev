@@ -8,6 +8,8 @@
 
 ### Milestone 1
 
+- Move navigation to the top of every page. Keep all actions visible on narrow screens.
+
 - Group entries, search results and archived entries by machine. Keep expanded machines when returning from an entry.
 - Show setup, main command and checks in order. Mark steps by hand or by copying a command. Reload to start over.
 - Use the AcornKeep website palette in both themes.

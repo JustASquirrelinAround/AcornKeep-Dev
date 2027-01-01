@@ -69,7 +69,7 @@ func TestAccess(t *testing.T) {
 	}
 	request("/delete?id=1", "version=1&csrf="+token, "", 400)
 	for _, page := range []string{request("/entry?id=999", "", "", 404), request("/archive?id=1", "version=5&csrf="+token, "", 409)} {
-		if !strings.Contains(page, "Back to entries") || !strings.Contains(page, "<aside>") {
+		if !strings.Contains(page, "Back to entries") || !strings.Contains(page, `<header class="topbar">`) {
 			t.Fatal("unstyled error")
 		}
 	}

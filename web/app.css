@@ -128,67 +128,133 @@ button:disabled {
   outline: 3px solid var(--ak-accent);
   outline-offset: 2px;
 }
-aside {
-  background: var(--ak-app-surface);
-  padding: 28px 18px;
+.topbar {
+  background: var(--ak-hero);
+  color: var(--ak-on-hero);
+  border-bottom: 1px solid var(--ak-header-line);
+}
+.bar {
+  width: 100%;
+  max-width: 1210px;
+  margin: auto;
   display: flex;
-  flex-direction: column;
-  gap: 22px;
+  align-items: center;
+  gap: 20px;
+  padding: 12px clamp(24px, 5vw, 80px);
 }
-.signed aside {
-  position: fixed;
-  inset: 0 auto 0 0;
-  width: 224px;
-  border-right: 1px solid var(--ak-app-border);
-  overflow: auto;
+.bar :is(a, button) {
+  min-height: 44px;
+  white-space: nowrap;
+  border: none;
 }
-.brand,
-footer button,
-nav a {
-  background: none;
-  border: 0;
-  justify-content: flex-start;
+.bar :is(.brand, nav a, button) {
+  background: transparent;
+  color: inherit;
+  padding: 8px 12px;
 }
-.brand {
+.bar .brand {
   font-size: 21px;
-  letter-spacing: -0.8px;
+  letter-spacing: -0.55px;
   font-weight: 720;
-  padding: 0 8px;
-  margin-bottom: 10px;
+  padding: 0;
+  gap: 6px;
 }
 .brand svg {
-  width: 31px;
-  height: 36px;
-  color: var(--ak-accent);
+  width: 30px;
+  height: 34px;
+  color: var(--ak-acorn);
 }
-nav,
-footer {
-  display: grid;
-  gap: 5px;
+.bar nav,
+.account {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-nav a,
-footer button {
-  padding: 10px 14px;
-  gap: 12px;
-  color: var(--ak-muted);
-  width: 100%;
+.bar nav {
+  margin-right: auto;
 }
-nav a[aria-current] {
-  background: var(--ak-app-active);
-  color: var(--ak-accent);
+.bar nav a[aria-current] {
+  background: var(--ak-header-line);
+  box-shadow: inset 0 -3px var(--ak-peach);
   font-weight: 650;
 }
-footer {
-  margin-top: auto;
-  padding-top: 18px;
-  border-top: 1px solid var(--ak-app-border);
+.bar :is(nav a, button):hover {
+  background: var(--ak-hero-control-hover);
 }
-.signed {
-  padding-left: 224px;
+.bar .new {
+  background: var(--ak-peach);
+  color: var(--ak-on-peach);
+  font-weight: 700;
+}
+.bar .new:hover {
+  background: var(--ak-peach-hover);
+}
+.bar :focus-visible {
+  outline-color: var(--ak-peach);
+}
+.account {
+  margin-left: auto;
+}
+.account form {
+  border-left: 1px solid var(--ak-nav-divider);
+  padding-left: 4px;
+}
+@media (max-width: 900px) {
+  .bar {
+    padding: 10px 22px;
+    gap: 10px;
+  }
+  .bar :is(nav a, button) {
+    padding-inline: 8px;
+  }
+  .bar nav svg,
+  .account svg {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  .bar {
+    padding: 9px 14px;
+  }
+  .signed .bar {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 0;
+  }
+  .bar .brand {
+    font-size: 19px;
+    justify-self: start;
+  }
+  .brand svg {
+    width: 26px;
+  }
+  .bar .new {
+    justify-self: end;
+    padding: 6px 12px;
+  }
+  .bar :is(nav a, button) {
+    padding: 6px;
+  }
+  .bar nav,
+  .account {
+    gap: 0;
+  }
+}
+@media (max-width: 390px) {
+  .bar {
+    padding: 8px 10px;
+  }
+  .bar :is(nav a, button) {
+    padding: 4px;
+    font-size: 13px;
+  }
+  .bar .new {
+    padding: 7px 9px;
+  }
 }
 main {
   margin: 0 auto;
-  padding: 46px clamp(24px, 5vw, 80px);
+  padding: 32px clamp(24px, 5vw, 80px);
   max-width: 1210px;
 }
 main:has(.back) {
@@ -211,19 +277,6 @@ h2 {
 }
 p {
   margin: 16px 0;
-}
-.guest aside {
-  flex-direction: row;
-  justify-content: space-between;
-  align-items: center;
-  padding: 15px 4vw;
-  background: none;
-}
-.guest .brand,
-.guest footer {
-  margin: 0;
-  padding: 0;
-  border: 0;
 }
 .guest main {
   max-width: 460px;
@@ -275,7 +328,7 @@ header,
   align-items: center;
 }
 .search {
-  margin: 24px 0 30px;
+  margin: 0 0 30px;
 }
 .search label {
   position: relative;
@@ -468,59 +521,11 @@ details small {
   margin-bottom: 14px;
 }
 @media (max-width: 900px) {
-  .signed aside {
-    width: 184px;
-    padding: 22px 12px;
-  }
-  .signed {
-    padding-left: 184px;
-  }
   main {
     padding: 30px 22px;
   }
 }
 @media (max-width: 720px) {
-  .signed {
-    padding: 0;
-  }
-  .signed aside {
-    width: 100%;
-    position: static;
-    border: 0;
-    border-bottom: 1px solid var(--ak-app-border);
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 12px;
-    padding: 14px 16px;
-  }
-  .brand {
-    margin: 0;
-    padding: 0;
-    font-size: 19px;
-    gap: 5px;
-  }
-  .brand svg {
-    width: 26px;
-  }
-  nav,
-  footer {
-    display: flex;
-    gap: 0;
-    padding: 0;
-    border: 0;
-    margin: 0;
-  }
-  nav a,
-  footer button {
-    min-height: 44px;
-    font-size: 14px;
-    padding: 6px;
-    gap: 4px;
-    white-space: nowrap;
-    width: auto;
-  }
-  aside .brand,
-  aside .new,
   .back,
   header .button,
   .listing .copy {
@@ -530,18 +535,6 @@ details small {
     display: inline-flex;
     align-items: center;
     margin-bottom: 12px;
-  }
-  footer form {
-    border-left: 1px solid var(--ak-app-border);
-    padding-left: 6px;
-    margin-left: 6px;
-  }
-  footer {
-    justify-content: end;
-  }
-  footer svg,
-  nav svg {
-    display: none;
   }
   main {
     padding: 24px 16px;
@@ -588,20 +581,6 @@ details small {
   }
   pre {
     padding: 14px;
-  }
-}
-@media (max-width: 390px) {
-  nav a,
-  footer button {
-    font-size: 13px;
-    padding: 4px;
-  }
-  .signed aside {
-    padding: 10px;
-    gap: 6px;
-  }
-  .new {
-    padding: 7px 9px;
   }
 }
 code {
@@ -937,50 +916,6 @@ pre,
 textarea[spellcheck="false"] {
   font-family: var(--fixed);
 }
-body aside {
-  color: var(--ak-on-hero);
-  background: var(--ak-hero);
-  border-color: transparent;
-}
-.guest aside {
-  background: var(--ak-hero);
-}
-aside .brand {
-  white-space: nowrap;
-  letter-spacing: -0.45px;
-}
-aside .brand svg {
-  color: var(--ak-acorn);
-}
-aside footer,
-aside footer form {
-  border-color: var(--ak-nav-divider);
-}
-aside nav a,
-aside footer button {
-  color: var(--ak-on-hero);
-}
-aside nav a[aria-current] {
-  background: var(--ak-header-line);
-  color: var(--ak-on-hero);
-  box-shadow: inset 3px 0 var(--ak-peach);
-}
-aside :is(nav a, button, .brand):hover {
-  background: var(--ak-hero-control-hover);
-  color: var(--ak-on-hero);
-}
-aside .new {
-  background: var(--ak-peach);
-  color: var(--ak-on-peach);
-  font-weight: 700;
-}
-aside .new:hover {
-  background: var(--ak-peach-hover);
-  color: var(--ak-on-peach);
-}
-aside :focus-visible {
-  outline-color: var(--ak-peach);
-}
 main:has(.back) {
   font-size: 18px;
   max-width: 950px;
@@ -1107,13 +1042,6 @@ main .command .copy {
   }
   main:has(.back) .command pre {
     padding: 10px;
-  }
-}
-@media (min-width: 721px) and (max-width: 900px) {
-  aside .brand {
-    font-size: 19px;
-    gap: 5px;
-    padding-inline: 4px;
   }
 }
 .flow :is(.sentence textarea, input[name="Title"]):focus-visible {

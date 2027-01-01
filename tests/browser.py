@@ -261,6 +261,10 @@ def test(browser, code):
     assert p.locator("[name=q]").input_value() == entries[-1][1]
     fill("q", "")
     p.reload()
+    assert p.locator(".topbar").evaluate(
+        """el=>el.offsetWidth===innerWidth &&
+      [...el.querySelectorAll("button,a")].every(x=>x.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom)"""
+    )
     shot("entries")
     click("Dark mode")
     shot("entries-dark")
@@ -365,7 +369,7 @@ def test(browser, code):
     click("Light mode")
     p.set_viewport_size({"width": 320, "height": 740})
     shot("narrow")
-    assert p.locator("aside a, aside button").evaluate_all(
+    assert p.locator(".topbar a, .topbar button").evaluate_all(
         "els => els.every(el=>el.offsetHeight>=44)"
     )
     click("Dark mode")
