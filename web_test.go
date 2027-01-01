@@ -149,3 +149,10 @@ func TestHealth(t *testing.T) {
 		a.db.Close()
 	}
 }
+
+func TestMachineReturnPath(t *testing.T) {
+	path := "/entry?id=1&more=0123456789abcdef.25&more=123456789abcdef0.45&page=1&q=job"
+	if returnPath(path) != path {
+		t.Fatal("login lost expanded machines")
+	}
+}

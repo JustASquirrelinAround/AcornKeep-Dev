@@ -117,3 +117,9 @@ Go tests cover version 3 snapshots, unchanged JSON, server search and suggestion
 The visual review used Chromium at 1280, 820, 390 and 320 px in both themes. Check each stage, each expanded detail, the edit summary, a complete scheduled job and a note. Verify there is no horizontal page overflow and phone controls have at least 44 px of height. Check that Copy stays alongside short commands and the file preview ends on a whole line. Sampled text and control colors met the 4.5:1 and 3:1 targets respectively.
 
 The source Docker build used the trust bundle described above. The image ran setup, save and restart as user 10001. The Go and Docker builds used the checked-in editor bundle. Neither requires Node.
+
+## Machine grouping and entry steps
+
+Run `go test -run '^$' -bench '^BenchmarkSearch$' -benchmem -count=3`. The same 1,000 entries across 30 machines had one match in the third file. On d37bf5b with the machine names added to the fixture the three runs took 24.26, 34.39 and 50.25 ms per search. Grouped search took 31.98, 35.19 and 32.48 ms. Median times were 34.39 and 32.48 ms respectively. The ranges overlap. Allocations rose from 75 to about 158 per search. This measures one selective query, excluding HTTP and rendering.
+
+Check expansion with and without JavaScript, keyboard focus, special characters, Back, Cancel and Save. Check manual ticks, exact copies, failed copies, reload and clearing. Review the two machine pages, expanded rows, file matches, short and full entries and the editor at 1280, 820, 390 and 320 pixels in both themes.

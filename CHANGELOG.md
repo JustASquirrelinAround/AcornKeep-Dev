@@ -8,6 +8,10 @@
 
 ### Milestone 1
 
+- Group entries, search results and archived entries by machine. Keep expanded machines when returning from an entry.
+- Show setup, main command and checks in order. Mark steps by hand or by copying a command. Reload to start over.
+- Use the AcornKeep website palette in both themes.
+
 - Open setup steps and the main command together in Edit. Offer splitting for saved command lists, including lists with a comment above the final command. Keep descriptions out of copied commands.
 
 - Start with a file directly in New Entry. Use its name as the suggested title when the purpose is blank.

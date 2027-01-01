@@ -390,3 +390,21 @@ func TestMachinePages(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMachinePreview(t *testing.T) {
+	file := File{Name: "photos.timer", Contents: "[Timer]\nOnCalendar=daily\nPersistent=true"}
+	e := Entry{Title: "Photo backup", Command: "systemctl list-timers", Purpose: "purpose", Notes: "notes", Files: []File{file}}
+	for _, want := range []string{e.Command, e.Notes, e.Purpose, file.Name} {
+		if r := result(1, e, "oncalendar"); r.Preview != want || !strings.HasPrefix(r.Found, "Found in photos.timer: ") || !strings.Contains(r.Found, "OnCalendar=daily") {
+			t.Fatal(r)
+		}
+		switch want {
+		case e.Command:
+			e.Command = ""
+		case e.Notes:
+			e.Notes = ""
+		case e.Purpose:
+			e.Purpose = ""
+		}
+	}
+}
