@@ -278,6 +278,7 @@ def test(browser, code):
     shot("mobile-list")
     p.set_viewport_size({"width": 320, "height": 740})
     shot("narrow")
+    assert p.locator("aside a, aside button").evaluate_all("els => els.every(el=>el.offsetHeight>=44)")
     click("Dark mode")
     click("New Entry")
     shot("new-dark")

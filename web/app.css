@@ -570,12 +570,16 @@ details small {
   }
   nav a,
   footer button {
-    font-size: 13px;
-    padding: 7px;
+    min-height:44px;
+    font-size: 14px;
+    padding: 6px;
     gap: 4px;
     white-space: nowrap;
     width: auto;
   }
+  aside .brand, aside .new, .back, header .button, .listing .copy {min-height:44px}
+  .back {display:inline-flex;align-items:center;margin-bottom:12px}
+  footer form {border-left:1px solid var(--border);padding-left:6px;margin-left:6px}
   footer {
     justify-content: end;
   }
@@ -649,8 +653,8 @@ details small {
 @media (max-width: 390px) {
   nav a,
   footer button {
-    font-size: 12px;
-    padding: 5px;
+    font-size: 13px;
+    padding: 4px;
   }
   .signed aside {
     padding: 10px;
