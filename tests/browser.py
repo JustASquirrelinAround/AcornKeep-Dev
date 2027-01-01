@@ -177,6 +177,16 @@ def test(browser, code):
                 assert not p.locator(".expand").is_visible()
             assert p.get_by_text(path, exact=True).is_visible()
         click("Entries")
+    assert p.locator(".listing > .copy").count()==7
+    assert p.locator(".result .copy").count()==0
+    assert p.locator(".mono").count()>0
+    p.locator(".listing > .copy").first.press("Enter")
+    p.get_by_text("Copied",exact=True).wait_for()
+    p.locator("[name=q]").focus()
+    p.keyboard.press("Control+v")
+    assert p.locator("[name=q]").input_value()==entries[-1][1]
+    fill("q","")
+    p.reload()
     shot("entries")
     click("Dark mode")
     shot("entries-dark")

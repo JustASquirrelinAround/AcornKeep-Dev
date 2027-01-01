@@ -681,3 +681,18 @@ code {
 .notes header {margin-top:22px}
 .notes h2 {margin:0}
 mark {background:#ffdb86;color:#40290c;border-radius:2px;scroll-margin:5rem}
+
+.listing {display:grid;align-items:center;grid-template-columns:minmax(0,1fr) 94px;border-bottom:1px solid var(--border)}
+.listing .result {border:0}
+.listing .copy {justify-self:center;padding:6px 10px}
+.headings {margin-right:94px}
+.mono {font-family:ui-monospace,monospace}
+@media(max-width:1050px) and (min-width:721px) {
+ .row {grid-template-columns:minmax(0,1fr) 21% 21%}
+ .row > span:last-child {display:none}
+}
+@media(max-width:720px){
+ .listing {grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .listing .copy {padding:8px}
+ .listing .copy svg {display:none}
+}

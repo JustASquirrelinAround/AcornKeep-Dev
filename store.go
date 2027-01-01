@@ -237,11 +237,13 @@ func get(db *sql.DB, id int64) (Entry, error) {
 }
 
 type Result struct {
+	Command                              string
+	IsCommand                            bool
 	ID                                   int64
 	Title, Type, Platform, Excerpt, Date string
 }
 
-func excerpt(e Entry, q string) string {
+func excerpt(e Entry, q string) (string, bool) {
 	fields := e.fields()
 	if q == "" {
 		fields = []string{e.Purpose, e.Command, e.Notes}
@@ -271,11 +273,11 @@ func excerpt(e Entry, q string) string {
 				if end < len(a) {
 					out += "…"
 				}
-				return out
+				return out, field == e.Command && field != e.Purpose
 			}
 		}
 	}
-	return ""
+	return "", false
 }
 
 const pageSize = 20
@@ -323,7 +325,8 @@ func search(db *sql.DB, q string, archive bool, page int) ([]Result, bool, error
 		r.Title = e.Title
 		r.Type = e.Type
 		r.Platform = strings.Join(e.Platforms, ", ")
-		r.Excerpt = excerpt(e, q)
+		r.Command = e.Command
+		r.Excerpt, r.IsCommand = excerpt(e, q)
 		r.Date = time.Unix(0, t).Format("Jan 2, 2006")
 		results = append(results, r)
 	}
