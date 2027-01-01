@@ -1,0 +1,31 @@
+# Development checklist
+
+See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for coverage.
+
+## Milestone 1
+
+- [x] Separate development and release repositories. Keep the supplied instructions and plan in source control.
+- [x] Go server, embedded assets, SQLite, numbered migrations and pre-migration snapshots.
+- [x] First-use code, owner login, sign out, session expiry and host password reset.
+- [x] Create, read, edit, duplicate, archive, restore and confirm permanent deletion.
+- [x] Retain invalid drafts, warn about unsaved changes and reject conflicting updates.
+- [x] Optional purpose, platform, type, UTF-8 files and ordered steps with commands.
+- [x] Literal search, excerpts, paging and a separate archive.
+- [x] Copy with a plain HTTP fallback and download original file bytes.
+- [x] Light and dark layouts for desktop and phone widths.
+- [x] Document local startup and examples for Linux, Windows and macOS.
+- [ ] Owner review before Milestone 2.
+
+## Known limits
+
+- JavaScript is required for editing and copying. Browsers may normalize clipboard line endings. Upload and download files when bytes matter.
+- Search scans a lower-case copy of the text. Storage and search time grow with total content.
+- Data is readable by anyone with access to the database. Do not put sensitive data in this review build.
+- Only Linux hosting is in scope. The test environment does not establish compatibility with every distribution, browser or physical device.
+
+## Remaining work
+
+- [ ] Milestone 2. Linux scanner, import review, initial system association and possible-password checks.
+- [ ] Milestone 3. Reinstall guide, backup and restore.
+- [ ] Milestone 4. System and tag management, filters, favorites, revisions and repeat scans.
+- [ ] Milestone 5. Release testing, CI, builds and documentation. Confirm the license and obtain release approval.

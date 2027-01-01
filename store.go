@@ -1,0 +1,256 @@
+package main
+
+import (
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/url"
+	"os"
+	"slices"
+	"strings"
+	"time"
+
+	_ "github.com/ncruces/go-sqlite3/driver"
+	_ "github.com/ncruces/go-sqlite3/embed"
+)
+
+var migrations = []string{`
+CREATE TABLE owner(id INTEGER PRIMARY KEY CHECK(id=1), password BLOB NOT NULL);
+CREATE TABLE sessions(token TEXT PRIMARY KEY, owner_id INTEGER REFERENCES owner(id), expires INTEGER NOT NULL);
+CREATE TABLE entries(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, archived INTEGER NOT NULL DEFAULT 0, modified INTEGER NOT NULL, body TEXT NOT NULL, searchable TEXT NOT NULL);
+CREATE INDEX recent ON entries(archived,modified DESC);
+`}
+
+func openDB(path string) (*sql.DB, error) {
+	u := url.URL{Scheme: "file", Path: path}
+	db, err := sql.Open("sqlite3", u.String()+"?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)")
+	if err != nil {
+		return nil, err
+	}
+	db.SetMaxOpenConns(1)
+	if err = migrate(db, path); err != nil {
+		db.Close()
+		return nil, err
+	}
+	return db, nil
+}
+
+func migrate(db *sql.DB, path string) error {
+	var v int
+	if err := db.QueryRow("PRAGMA user_version").Scan(&v); err != nil {
+		return err
+	}
+	if v > len(migrations) {
+		return errors.New("database is newer than this build. Use a newer version of AcornKeep")
+	}
+	for ; v < len(migrations); v++ {
+		info, err := os.Stat(path)
+		if err != nil {
+			return err
+		}
+		if info.Size() > 0 {
+			if _, err = db.Exec("VACUUM INTO ?", fmt.Sprintf("%s.v%d.%d.bak", path, v, time.Now().UnixNano())); err != nil {
+				return err
+			}
+		}
+		tx, err := db.Begin()
+		if err != nil {
+			return err
+		}
+		if _, err = tx.Exec(migrations[v] + fmt.Sprintf("PRAGMA user_version=%d;", v+1)); err != nil {
+			tx.Rollback()
+			return err
+		}
+		if err = tx.Commit(); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+type File struct{ Name, Path, Syntax, Contents, Note, Owner, Mode string }
+type Step struct{ Text, Command string }
+type Entry struct {
+	ID, Version                 int64
+	Archived                    bool
+	Title, Purpose, Notes, Type string
+	Platforms                   []string
+	Files                       []File
+	Steps                       [3][]Step
+}
+
+var types = []string{"General", "Script", "Scheduled job", "Service", "Config change"}
+var platforms = []string{"Linux", "Windows", "macOS", "Other"}
+var groups = []string{"Setup steps", "Check it works", "Undo"}
+
+func (e Entry) validate() string {
+	if strings.TrimSpace(e.Title) == "" {
+		return "Enter a title."
+	}
+	if !slices.Contains(types, e.Type) {
+		return "Choose an entry type."
+	}
+	for _, p := range e.Platforms {
+		if !slices.Contains(platforms, p) {
+			return "Choose a listed platform."
+		}
+	}
+	content := strings.TrimSpace(e.Purpose+e.Notes) != ""
+	for _, f := range e.Files {
+		if strings.TrimSpace(f.Name) == "" {
+			return "Give each file a name."
+		}
+		if len(f.Contents) > 1<<20 || strings.ContainsRune(f.Contents, 0) {
+			return "Use UTF-8 text files up to 1 MiB each."
+		}
+		content = true
+	}
+	for _, group := range e.Steps {
+		for _, s := range group {
+			if strings.TrimSpace(s.Text+s.Command) == "" {
+				return "Fill in or remove each empty step."
+			}
+			content = true
+		}
+	}
+	if !content {
+		return "Add a command, notes, a purpose, a file or a step."
+	}
+	return ""
+}
+
+func (e Entry) fields() []string {
+	a := []string{e.Title, e.Purpose, e.Notes, e.Type}
+	a = append(a, e.Platforms...)
+	for _, f := range e.Files {
+		a = append(a, f.Name, f.Path, f.Contents, f.Note, f.Owner, f.Mode, f.Syntax)
+	}
+	for _, g := range e.Steps {
+		for _, s := range g {
+			a = append(a, s.Text, s.Command)
+		}
+	}
+	return a
+}
+
+var conflict = errors.New("This entry changed in another tab. Copy your changes before reloading.")
+
+func changed(r sql.Result, err error) error {
+	if err != nil {
+		return err
+	}
+	n, err := r.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return conflict
+	}
+	return nil
+}
+
+func save(db *sql.DB, e Entry) (int64, error) {
+	id, v := e.ID, e.Version
+	e.ID, e.Version, e.Archived = 0, 0, false
+	body, err := json.Marshal(e)
+	if err != nil {
+		return 0, err
+	}
+	index := strings.ToLower(strings.Join(e.fields(), "\n"))
+	now := time.Now().UnixNano()
+	if id == 0 {
+		r, err := db.Exec("INSERT INTO entries(body,searchable,modified) VALUES(?,?,?)", string(body), index, now)
+		if err != nil {
+			return 0, err
+		}
+		return r.LastInsertId()
+	}
+	return id, changed(db.Exec("UPDATE entries SET body=?,searchable=?,modified=?,version=version+1 WHERE id=? AND version=?", string(body), index, now, id, v))
+}
+
+func readEntry(row interface{ Scan(...any) error }) (Entry, error) {
+	var e Entry
+	var b []byte
+	var id, v int64
+	var archive bool
+	if err := row.Scan(&id, &v, &archive, &b); err != nil {
+		return e, err
+	}
+	err := json.Unmarshal(b, &e)
+	e.ID, e.Version, e.Archived = id, v, archive
+	return e, err
+}
+
+func get(db *sql.DB, id int64) (Entry, error) {
+	return readEntry(db.QueryRow("SELECT id,version,archived,body FROM entries WHERE id=?", id))
+}
+
+type Result struct {
+	ID                                   int64
+	Title, Type, Platform, Excerpt, Date string
+}
+
+func excerpt(e Entry, q string) string {
+	fields := e.fields()
+	if q == "" {
+		fields = []string{e.Purpose, e.Notes}
+		for _, f := range e.Files {
+			fields = append(fields, f.Name)
+		}
+	}
+	for _, s := range fields {
+		if s == "" {
+			continue
+		}
+		lower := strings.ToLower(s)
+		if i := strings.Index(lower, q); i >= 0 {
+			start := max(0, len([]rune(lower[:i]))-26)
+			a := []rune(s)
+			end := min(len(a), start+115)
+			out := string(a[start:end])
+			if start > 0 {
+				out = "…" + out
+			}
+			if end < len(a) {
+				out += "…"
+			}
+			return out
+		}
+	}
+	return ""
+}
+
+const pageSize = 20
+
+func search(db *sql.DB, q string, archive bool, page int) ([]Result, bool, error) {
+	q = strings.ToLower(q)
+	rows, err := db.Query("SELECT id, body, modified FROM entries WHERE archived=? AND (?='' OR instr(searchable,?)>0) ORDER BY modified DESC LIMIT ? OFFSET ?", archive, q, q, pageSize+1, page*pageSize)
+	if err != nil {
+		return nil, false, err
+	}
+	defer rows.Close()
+	var results []Result
+	for rows.Next() {
+		if len(results) == pageSize {
+			return results, true, nil
+		}
+		var r Result
+		var b []byte
+		var t int64
+		var e Entry
+		if err = rows.Scan(&r.ID, &b, &t); err != nil {
+			return nil, false, err
+		}
+		if err = json.Unmarshal(b, &e); err != nil {
+			return nil, false, err
+		}
+		r.Title = e.Title
+		r.Type = e.Type
+		r.Platform = strings.Join(e.Platforms, ", ")
+		r.Excerpt = excerpt(e, q)
+		r.Date = time.Unix(0, t).Format("Jan 2, 2006")
+		results = append(results, r)
+	}
+	return results, false, rows.Err()
+}

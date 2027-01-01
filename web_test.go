@@ -1,0 +1,82 @@
+package main
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestAccess(t *testing.T) {
+	a := &app{db: database(t), code: random(), attempts: map[string][]time.Time{}}
+	cookies := map[string]*http.Cookie{}
+	request := func(path, body, csrf string, want int) string {
+		t.Helper()
+		method := "GET"
+		if body != "" {
+			method = "POST"
+		}
+		r := httptest.NewRequest(method, path, strings.NewReader(body))
+		for _, c := range cookies {
+			r.AddCookie(c)
+		}
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("X-CSRF-Token", csrf)
+		w := httptest.NewRecorder()
+		a.ServeHTTP(w, r)
+		if w.Code != want {
+			t.Fatalf("%s: got %d, want %d", path, w.Code, want)
+		}
+		for _, c := range w.Result().Cookies() {
+			if !c.HttpOnly || c.SameSite != http.SameSiteLaxMode {
+				t.Fatal("cookie flags")
+			}
+			cookies[c.Name] = c
+		}
+		return w.Body.String()
+	}
+	request("/setup", "", "", 200)
+	csrf := digest("csrf" + cookies["visitor"].Value)
+	password := random()
+	setup := url.Values{"code": {a.code}, "password": {password}}
+	request("/setup", setup.Encode(), "", 403)
+	setup.Set("csrf", csrf)
+	request("/setup", setup.Encode(), "", 303)
+	session := cookies["session"]
+	if session == nil || session.MaxAge != 604800 {
+		t.Fatal("missing session")
+	}
+	token := digest("csrf" + session.Value)
+	body := `{"Type":"General","Title":"example","Notes":"<script>alert()</script>","Files":[{"Name":"../file","Contents":"abc\r\n"}]}`
+	request("/save", body, "", 403)
+	request("/save", body, token, 200)
+	request("/save", `{"Type":"General","Title":"example"}`, token, 422)
+	request("/save", `{"Type":"General","ID":1,"Version":9,"Title":"stale","Notes":"x"}`, token, 409)
+	for _, u := range []string{"/entry?id=1", "/?q=script", "/edit?id=1"} {
+		if strings.Contains(request(u, "", "", 200), "<script>alert") {
+			t.Fatal("unescaped HTML")
+		}
+	}
+	if request("/download?id=1&file=0", "", "", 200) != "abc\r\n" {
+		t.Fatal("changed file")
+	}
+	request("/delete?id=1", "version=1&csrf="+token, "", 400)
+	request("/archive?id=1", "version=1&csrf="+token, "", 303)
+	if strings.Contains(request("/", "", "", 200), "example") {
+		t.Fatal("archive leaked")
+	}
+	if err := a.password(random(), false); err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"/", "/?q=example", "/entry?id=1", "/download?id=1&file=0", "/edit?id=1", "/export", "/new"} {
+		request(path, "", "", 303)
+	}
+	for range 8 {
+		request("/login", "password=bad&csrf="+csrf, "", 200)
+	}
+	if !strings.Contains(request("/login", "password=bad&csrf="+csrf, "", 200), "Too many") {
+		t.Fatal("rate limit")
+	}
+}

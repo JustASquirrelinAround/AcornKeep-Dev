@@ -1,0 +1,211 @@
+package main
+
+import (
+	"crypto/rand"
+	"crypto/sha256"
+	"crypto/subtle"
+	"database/sql"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"os"
+	"time"
+	"unicode/utf8"
+
+	"golang.org/x/crypto/bcrypt"
+)
+
+func random() string         { var b [24]byte; rand.Read(b[:]); return hex.EncodeToString(b[:]) }
+func digest(s string) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(s))) }
+func (a *app) hash() ([]byte, error) {
+	var b []byte
+	err := a.db.QueryRow("SELECT password FROM owner").Scan(&b)
+	return b, err
+}
+
+func (a *app) password(p string, setup bool) error {
+	if utf8.RuneCountInString(p) < 10 || len(p) > 72 {
+		return errors.New("Use at least 10 characters and at most 72 bytes.")
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(p), bcrypt.DefaultCost)
+	if err != nil {
+		return err
+	}
+	tx, err := a.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if setup {
+		_, err = tx.Exec("INSERT INTO owner VALUES(1,?)", hash)
+	} else {
+		err = changed(tx.Exec("UPDATE owner SET password=? WHERE id=1", hash))
+	}
+	if err != nil {
+		return errors.New("Check that setup is complete and try again.")
+	}
+	if _, err = tx.Exec("DELETE FROM sessions"); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+func (a *app) limited(addr string) bool {
+	host, _, _ := net.SplitHostPort(addr)
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	now := time.Now()
+	for ip, times := range a.attempts {
+		for len(times) > 0 && now.Sub(times[0]) > time.Minute {
+			times = times[1:]
+		}
+		if len(times) == 0 {
+			delete(a.attempts, ip)
+		} else {
+			a.attempts[ip] = times
+		}
+	}
+	if len(a.attempts[host]) >= 8 {
+		return true
+	}
+	a.attempts[host] = append(a.attempts[host], now)
+	return false
+}
+
+func cookie(w http.ResponseWriter, r *http.Request, name, value string, age int) {
+	http.SetCookie(w, &http.Cookie{Name: name, Value: value, Path: "/", MaxAge: age, HttpOnly: true, SameSite: http.SameSiteLaxMode, Secure: r.TLS != nil || os.Getenv("ACORNKEEP_HTTPS") == "1"})
+}
+
+func value(r *http.Request, key string) string {
+	c, err := r.Cookie(key)
+	if err != nil {
+		return ""
+	}
+	return c.Value
+}
+
+func failure(w http.ResponseWriter) {
+	http.Error(w, "AcornKeep could not access your data. Check disk space and permissions.", 500)
+}
+
+func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	w.Header().Set("Referrer-Policy", "same-origin")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'")
+	path := r.URL.Path
+	if r.Method != "GET" && r.Method != "POST" {
+		http.Error(w, "Method unavailable.", 405)
+		return
+	}
+	if path == "/health" {
+		fmt.Fprintln(w, "ok")
+		return
+	}
+	if path == "/app.css" || path == "/app.js" || path == "/theme.js" {
+		http.FileServer(http.FS(assets)).ServeHTTP(w, r)
+		return
+	}
+	token := value(r, "session")
+	var active bool
+	if token != "" {
+		err := a.db.QueryRow("SELECT EXISTS(SELECT 1 FROM sessions WHERE token=? AND expires>unixepoch())", digest(token)).Scan(&active)
+		if err != nil {
+			failure(w)
+			return
+		}
+	}
+	if !active {
+		token = value(r, "visitor")
+		if token == "" {
+			token = random()
+			cookie(w, r, "visitor", token, 3600)
+		}
+	}
+	p := Page{CSRF: digest("csrf" + token), Signed: active}
+	if r.Method == "POST" {
+		r.Body = http.MaxBytesReader(w, r.Body, 8<<20)
+		csrf := r.Header.Get("X-CSRF-Token")
+		if path != "/save" {
+			if r.ParseForm() != nil {
+				http.Error(w, "Check the form size.", 400)
+				return
+			}
+			csrf = r.PostForm.Get("csrf")
+		}
+		if subtle.ConstantTimeCompare([]byte(csrf), []byte(p.CSRF)) != 1 {
+			http.Error(w, "Session expired. Sign in again in another tab before reloading.", 403)
+			return
+		}
+	}
+	if !active {
+		a.signIn(w, r, p)
+
+		return
+	}
+	if path == "/logout" && r.Method == "POST" {
+		if _, err := a.db.Exec("DELETE FROM sessions WHERE token=?", digest(token)); err != nil {
+			failure(w)
+			return
+		}
+		cookie(w, r, "session", "", -1)
+		http.Redirect(w, r, "/login", 303)
+		return
+	}
+	a.entries(w, r, p)
+}
+
+func (a *app) signIn(w http.ResponseWriter, r *http.Request, p Page) {
+	path := r.URL.Path
+	hash, err := a.hash()
+	setup := errors.Is(err, sql.ErrNoRows)
+	if err != nil && !setup {
+		failure(w)
+		return
+	}
+	target := "/login"
+	if setup {
+		target = "/setup"
+	}
+	if path != target {
+		http.Redirect(w, r, target, 303)
+		return
+	}
+	p.Mode = target[1:]
+	if r.Method == "POST" {
+		pass := r.PostForm.Get("password")
+		switch {
+		case a.limited(r.RemoteAddr):
+			p.Error = "Too many attempts. Wait a minute and try again."
+		case setup:
+			if a.code == "" || r.PostForm.Get("code") != a.code {
+				p.Error = "Check the setup code in the current server log."
+			} else if err = a.password(pass, true); err != nil {
+				p.Error = err.Error()
+			} else {
+				hash, err = a.hash()
+				if err != nil {
+					failure(w)
+					return
+				}
+			}
+		case len(pass) > 72 || bcrypt.CompareHashAndPassword(hash, []byte(pass)) != nil:
+			p.Error = "Check your password and try again."
+		}
+		if p.Error == "" {
+			session := random()
+			const week = 7 * 86400
+			a.db.Exec("DELETE FROM sessions WHERE expires<=unixepoch()")
+			if changed(a.db.Exec("INSERT INTO sessions SELECT ?,id,unixepoch()+? FROM owner WHERE password=?", digest(session), week, hash)) != nil {
+				failure(w)
+				return
+			}
+			cookie(w, r, "session", session, week)
+			http.Redirect(w, r, "/", 303)
+			return
+		}
+	}
+	render(w, p)
+}

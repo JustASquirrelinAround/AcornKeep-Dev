@@ -1,0 +1,43 @@
+{{define "detail"}}
+{{with .Entry}}
+<header>
+  <h1>{{.Title}}</h1><a class="button primary" href="/edit?id={{.ID}}">Edit</a></header>
+<div class="meta">{{.Type}}{{range .Platforms}} · {{.}}{{end}}</div>
+{{if .Purpose}}
+<p class="plain">{{.Purpose}}</p>{{end}}
+{{if .Notes}}
+<section class="code">
+  <header>
+    <h2>Notes or command</h2>{{template "copy" .Notes}}</header><pre><code>{{.Notes}}</code></pre>
+</section>{{end}}
+{{if .Files}}
+<h2>Files</h2>{{end}}
+{{range $i,$f:=.Files}}
+<section class="code">
+  <header><strong>{{.Name}}</strong>
+    <div class="actions">{{template "copy" .Contents}}<a class="button" href="/download?id={{$.Entry.ID}}&file={{$i}}">Download</a>
+    </div></header>
+  {{if .Path}}
+  <div class="path">{{.Path}}</div>{{end}}
+  {{if or .Syntax .Owner .Mode}}
+  <div class="path">{{.Syntax}} {{if .Owner}} Owner: {{.Owner}}{{end}} {{if .Mode}} Mode: {{.Mode}}{{end}}</div>{{end}}
+  <pre><code>{{.Contents}}</code></pre>
+</section>{{if .Note}}
+<p class="plain">{{.Note}}</p>{{end}}{{end}}
+{{range $i,$g:=.Steps}}{{if $g}}
+<h2>{{index groups $i}}</h2>
+<ol>{{range $g}}
+  <li>
+    <div class="plain">{{.Text}}</div>{{if .Command}}
+    <div class="command"><pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}</div>{{end}}</li>{{end}}</ol>{{end}}{{end}}
+<form method="post" class="actions end" action="{{if .Archived}}/restore{{else}}/archive{{end}}?id={{.ID}}">
+  {{template "csrf" $}}<input type="hidden" name="version" value="{{.Version}}">
+  <a class="button" href="/duplicate?id={{.ID}}">Duplicate</a>
+  <button>{{if .Archived}}Restore{{else}}Archive{{end}}</button>
+  {{if .Archived}}
+  <details>
+    <summary>Delete permanently</summary>
+    <p>This deletes the entry and all its files.</p>
+    <button class="danger" formaction="/delete?id={{.ID}}" name="confirm" value="yes">Confirm deletion</button>
+  </details>{{end}}</form>
+{{end}}{{end}}

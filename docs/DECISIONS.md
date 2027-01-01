@@ -1,0 +1,21 @@
+# Milestone 1 decisions
+
+The project follows the [plan](PLAN.md). No architecture changes were needed.
+
+## One binary
+
+Go serves rendered HTML and embeds the CSS and JavaScript. The editor uses native text areas and sends JSON so the browser does not apply form line-ending conversions. The browser decodes uploaded bytes as strict UTF-8 and keeps the original strings for unchanged fields. Editing a CRLF file uses CRLF for new lines. Use Download when byte fidelity matters. Text is always escaped. Markdown rendering is optional in the plan and remains off.
+
+## Storage
+
+The pure-Go ncruces SQLite driver embeds SQLite through wazero. It needs no C library. A single database connection serializes local writes and keeps resource use predictable. Each entry is a JSON document with ordered steps and files. The row also holds a version, archive state, modification time and a lower-case copy of searchable text. Updates check the current version in SQL to prevent overwriting a newer edit. The version is a concurrency check, not revision history.
+
+SQLite's literal substring search handles punctuation and backslashes without a query language. It scans the text and uses extra disk space for the search copy. Revisit this tradeoff if searches become slow on larger notebooks. Each page shows up to 20 entries. The archive has a separate search.
+
+Schema versions use SQLite's user_version. Existing nonempty databases get a snapshot with VACUUM INTO before each migration. A newer schema stops startup. Keep the entire data directory private, including migration snapshots.
+
+## Access
+
+Setup requires a one-time code to prevent a visitor claiming a new installation. Bcrypt protects the owner password. Sessions use random tokens with only digests stored in SQLite. Request tokens and Go's origin checks prevent another site from submitting changes. The same-origin referrer policy keeps external sites from receiving notebook URLs while allowing origin checks over plain HTTP. The content policy blocks framing and unbundled scripts. Direct client addresses limit password attempts to eight per minute. Behind a proxy, clients share this limit.
+
+The server binds to loopback on port 8787. The container listens on all interfaces inside its own network namespace and the documented Docker command publishes only to host loopback. The unprivileged runtime image contains just the executable and data directories.

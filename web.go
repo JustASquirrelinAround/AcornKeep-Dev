@@ -1,0 +1,177 @@
+package main
+
+import (
+	"bytes"
+	"database/sql"
+	"embed"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"html/template"
+	"io"
+	"io/fs"
+	"mime"
+	"net/http"
+	"slices"
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
+//go:embed web
+var files embed.FS
+var assets, _ = fs.Sub(files, "web")
+var templates = template.Must(template.New("app").Funcs(template.FuncMap{
+	"json":   func(v any) string { b, _ := json.Marshal(v); return string(b) },
+	"groups": func() []string { return groups }, "types": func() []string { return types },
+	"platforms": func() []string { return platforms }, "has": slices.Contains[[]string, string],
+	"inc": func(i int) int { return i + 1 }, "dec": func(i int) int { return i - 1 },
+}).ParseFS(assets, "*.html"))
+
+type Page struct {
+	CSRF, Mode, Error, Q  string
+	Signed, Archive, More bool
+	Page                  int
+	Entry                 Entry
+	Results               []Result
+}
+
+func render(w http.ResponseWriter, p Page) {
+	var out bytes.Buffer
+	if err := templates.ExecuteTemplate(&out, "app.html", p); err != nil {
+		http.Error(w, "Page unavailable. Try reloading.", 500)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	out.WriteTo(w)
+}
+
+func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
+	q := r.URL.Query()
+	path := r.URL.Path
+	if r.Method == "POST" && path == "/save" {
+		raw, err := io.ReadAll(r.Body)
+		if err != nil {
+			http.Error(w, "Reduce the entry size to 8 MiB or less.", 413)
+			return
+		}
+		var e Entry
+		if !utf8.Valid(raw) || json.Unmarshal(raw, &e) != nil {
+			http.Error(w, "Check that your text is valid UTF-8.", 400)
+			return
+		}
+		if msg := e.validate(); msg != "" {
+			http.Error(w, msg, 422)
+			return
+		}
+		id, err := save(a.db, e)
+		if errors.Is(err, conflict) {
+			http.Error(w, err.Error(), 409)
+			return
+		}
+		if err != nil {
+			failure(w)
+			return
+		}
+		fmt.Fprint(w, id)
+		return
+	}
+	id, _ := strconv.ParseInt(q.Get("id"), 10, 64)
+	if r.Method == "POST" {
+		v := r.PostForm.Get("version")
+		var err error
+		switch path {
+		case "/archive", "/restore":
+			err = changed(a.db.Exec("UPDATE entries SET archived=?,version=version+1 WHERE id=? AND version=?", path == "/archive", id, v))
+		case "/delete":
+			if r.PostForm.Get("confirm") != "yes" {
+				http.Error(w, "Confirm deletion first.", 400)
+				return
+			}
+			err = changed(a.db.Exec("DELETE FROM entries WHERE id=? AND version=? AND archived=1", id, v))
+		default:
+			http.NotFound(w, r)
+			return
+		}
+		if errors.Is(err, conflict) {
+			http.Error(w, err.Error(), 409)
+			return
+		}
+		if err != nil {
+			failure(w)
+			return
+		}
+		target := "/"
+		if path == "/delete" {
+			target = "/?archive=1"
+		}
+		http.Redirect(w, r, target, 303)
+		return
+	}
+	p.Archive = q.Get("archive") == "1"
+	p.Q = q.Get("q")
+	p.Page, _ = strconv.Atoi(q.Get("page"))
+	if p.Page < 0 || p.Page > 1000000 {
+		p.Page = 0
+	}
+	switch path {
+	case "/login", "/setup":
+		http.Redirect(w, r, "/", 303)
+		return
+	case "/":
+		p.Mode = "list"
+		var err error
+		p.Results, p.More, err = search(a.db, p.Q, p.Archive, p.Page)
+		if err != nil {
+			failure(w)
+			return
+		}
+	case "/new":
+		p.Mode = "editor"
+		p.Entry.Type = "General"
+	case "/entry", "/edit", "/duplicate", "/download":
+		e, err := get(a.db, id)
+		if errors.Is(err, sql.ErrNoRows) {
+			http.NotFound(w, r)
+			return
+		}
+		if err != nil {
+			failure(w)
+			return
+		}
+		p.Archive = e.Archived
+		p.Mode = "detail"
+		if path == "/download" {
+			i, err := strconv.Atoi(q.Get("file"))
+			if err != nil || i < 0 || i >= len(e.Files) {
+				http.NotFound(w, r)
+				return
+			}
+			f := e.Files[i]
+			name := strings.Map(func(c rune) rune {
+				if c < 32 || c == 127 || c == '/' || c == '\\' {
+					return '_'
+				}
+				return c
+			}, f.Name)
+			w.Header().Set("Content-Disposition", mime.FormatMediaType("attachment", map[string]string{"filename": name}))
+			w.Header().Set("Content-Type", "application/octet-stream")
+			io.WriteString(w, f.Contents)
+			return
+		}
+		if path == "/duplicate" {
+			e.ID = 0
+			e.Version = 0
+			e.Archived = false
+			e.Title = "Copy of " + e.Title
+		}
+		if path != "/entry" {
+			p.Mode = "editor"
+		}
+		p.Entry = e
+	default:
+		http.NotFound(w, r)
+		return
+	}
+	render(w, p)
+}

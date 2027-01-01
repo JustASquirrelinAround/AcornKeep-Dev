@@ -1,0 +1,193 @@
+const one = (selector, parent = document) => parent.querySelector(selector);
+const all = (selector, parent = document) => [
+  ...parent.querySelectorAll(selector),
+];
+const root = document.documentElement;
+function themeLabel() {
+  one("#theme span").textContent =
+    root.dataset.theme === "dark" ? "Light mode" : "Dark mode";
+}
+themeLabel();
+one("#theme").onclick = () => {
+  root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+  themeLabel();
+  try {
+    localStorage.theme = root.dataset.theme;
+  } catch {}
+};
+
+function legacyCopy(text) {
+  const box = document.createElement("textarea");
+  box.className = "clipboard";
+  box.value = text;
+  document.body.append(box);
+  box.focus();
+  box.select();
+  try {
+    return document.execCommand("copy");
+  } finally {
+    box.remove();
+  }
+}
+for (const button of all(".copy")) {
+  button.onclick = async () => {
+    const text = JSON.parse(button.dataset.copy);
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      try {
+        ok = legacyCopy(text);
+      } catch {}
+    }
+    button.focus({ preventScroll: true });
+    const label = one("span", button);
+    label.textContent = ok
+      ? "Copied"
+      : "Copy failed. Select the text and copy it.";
+    setTimeout(() => (label.textContent = "Copy"), 2500);
+  };
+}
+
+const editor = one("#editor");
+if (editor) edit(editor);
+function edit(form) {
+  const entry = JSON.parse(form.dataset.entry);
+  const error = one("[role=alert]", form);
+  const groups = all(".steps");
+  const files = one("#files");
+  const upload = one("[type=file]");
+  let dirty = false;
+  function mark() {
+    dirty = true;
+  }
+  form.oninput = mark;
+  window.addEventListener("beforeunload", (event) => {
+    if (dirty) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+  });
+  // Native controls fold line endings. Reuse untouched text byte for byte.
+  function load(field, text = "") {
+    field.value = text;
+    field.original = text;
+    field.initial = field.value;
+  }
+  function read(field) {
+    if (field.value === field.initial) return field.original;
+    if (field.original?.includes("\r\n"))
+      return field.value.replaceAll("\n", "\r\n");
+    return field.value;
+  }
+  const basic = ["Title", "Notes", "Purpose", "Type"];
+  for (const key of basic) load(form.elements[key], entry[key]);
+  function order(parent) {
+    all("section", parent).forEach((row, i) => {
+      if (!one(".up", row)) return;
+      one(".up", row).disabled = !i;
+      one(".down", row).disabled = !row.nextElementSibling;
+    });
+  }
+  function add(parent, data = {}, focus = false) {
+    const template = parent === files ? "#file" : "#step";
+    const row = one(template).content.firstElementChild.cloneNode(true);
+    for (const field of all("[name]", row)) load(field, data[field.name]);
+    parent.append(row);
+    one(".remove", row).onclick = () => {
+      if (
+        all("[name]", row).some((f) => f.value) &&
+        !confirm("Remove this item from the entry?")
+      )
+        return;
+      row.remove();
+      order(parent);
+      mark();
+    };
+    if (parent !== files) {
+      for (const direction of ["up", "down"])
+        one("." + direction, row).onclick = () => {
+          if (direction === "up") row.previousElementSibling.before(row);
+          else row.nextElementSibling.after(row);
+          order(parent);
+          one("textarea", row).focus();
+          mark();
+        };
+      order(parent);
+    }
+    if (focus) {
+      mark();
+      one("[name]", row).focus();
+    }
+  }
+  for (const file of entry.Files || []) add(files, file);
+  groups.forEach((group, i) =>
+    (entry.Steps[i] || []).forEach((step) => add(group, step)),
+  );
+  for (const button of all("[data-add]")) {
+    button.onclick = () =>
+      add(button.closest("details").querySelector("div"), {}, true);
+  }
+  const submit = one(".save button");
+  upload.onchange = async () => {
+    error.textContent = "";
+    submit.disabled = upload.disabled = true;
+    try {
+      for (const file of upload.files) {
+        if (file.size > 1048576) throw Error("Choose files up to 1 MiB each.");
+        const Contents = new TextDecoder("utf-8", {
+          fatal: true,
+          ignoreBOM: true,
+        }).decode(await file.arrayBuffer());
+        if (Contents.includes("\0")) throw new TypeError();
+        add(files, { Name: file.name, Contents });
+        mark();
+      }
+    } catch (e) {
+      error.textContent =
+        e instanceof TypeError
+          ? "Choose a UTF-8 text file. Binary files and UTF-16 are unsupported."
+          : e.message;
+    } finally {
+      upload.value = "";
+      submit.disabled = upload.disabled = false;
+    }
+  };
+  function items(parent) {
+    return all("section", parent).map((row) =>
+      Object.fromEntries(all("[name]", row).map((f) => [f.name, read(f)])),
+    );
+  }
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    for (const key of basic) entry[key] = read(form.elements[key]);
+    entry.Platforms = all("[name=platform]:checked").map((f) => f.value);
+    entry.Files = items(files);
+    entry.Steps = groups.map(items);
+    submit.disabled = true;
+    error.textContent = "";
+    try {
+      const response = await fetch("/save", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": form.elements.csrf.value,
+        },
+        body: JSON.stringify(entry),
+      });
+      const result = await response.text();
+      if (!response.ok) error.textContent = result;
+      else if (/^\d+$/.test(result)) {
+        dirty = false;
+        location.assign("/entry?id=" + result);
+      } else error.textContent = "Sign in again before saving.";
+    } catch {
+      error.textContent =
+        "Could not save. Check your connection and try again.";
+    } finally {
+      submit.disabled = false;
+    }
+  };
+}

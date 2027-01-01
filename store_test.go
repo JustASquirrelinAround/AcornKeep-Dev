@@ -1,0 +1,132 @@
+package main
+
+import (
+	"database/sql"
+	"errors"
+	"fmt"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func database(t testing.TB) *sql.DB {
+	t.Helper()
+	db, err := openDB(filepath.Join(t.TempDir(), "ak.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { db.Close() })
+	return db
+}
+
+func TestStorage(t *testing.T) {
+	db := database(t)
+	var fk int
+	if err := db.QueryRow("PRAGMA foreign_keys").Scan(&fk); err != nil || fk != 1 {
+		t.Fatal("foreign keys disabled", err)
+	}
+	e := Entry{Title: " Home ", Notes: " mount -a  \r\n", Purpose: "pihole-FTL", Type: "General", Files: []File{{Name: "Backup.ps1", Path: `C:\Scripts\Backup.ps1`, Contents: "\ufeff%APPDATA%\r\n\t"}}}
+	e.Steps[2] = []Step{{"remove service", "/etc/systemd/system"}}
+	id, err := save(db, e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{"home", "mount -a", "%APPDATA%", `C:\Scripts\Backup.ps1`, "pihole-FTL", "/etc/systemd/system", "remove service"} {
+		r, _, err := search(db, q, false, 0)
+		if err != nil || len(r) != 1 || !strings.Contains(strings.ToLower(r[0].Excerpt), strings.ToLower(q)) {
+			t.Errorf("search %q: %v %v", q, r, err)
+		}
+	}
+	r, _, _ := search(db, "%APP%", false, 0)
+	if len(r) != 0 {
+		t.Fatal("wildcard matched")
+	}
+	got, err := get(db, id)
+	if err != nil || got.Notes != e.Notes || got.Files[0] != e.Files[0] {
+		t.Fatal("text changed", err)
+	}
+	got.Title = "Updated"
+	if _, err = save(db, got); err != nil {
+		t.Fatal(err)
+	}
+	got.Title = "Stale"
+	if _, err = save(db, got); !errors.Is(err, conflict) {
+		t.Fatal(err)
+	}
+	for range pageSize {
+		if _, err = save(db, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r, more, err := search(db, "", false, 0)
+	if err != nil || !more || len(r) != pageSize {
+		t.Fatal("first page", err)
+	}
+	r, more, err = search(db, "", false, 1)
+	if err != nil || more || len(r) != 1 || r[0].Title != "Updated" {
+		t.Fatal("last page", err)
+	}
+}
+
+func TestMigration(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "test.db")
+	db, err := sql.Open("sqlite3", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec("CREATE TABLE previous(value); INSERT INTO previous VALUES(42);"); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	db, err = openDB(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backups, _ := filepath.Glob(path + ".v0.*.bak")
+	if len(backups) != 1 {
+		t.Fatal("missing migration backup")
+	}
+	old, err := sql.Open("sqlite3", backups[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer old.Close()
+	var n int
+	if err = old.QueryRow("SELECT value FROM previous").Scan(&n); err != nil || n != 42 {
+		t.Fatal("invalid backup", err)
+	}
+	if _, err = db.Exec("PRAGMA user_version=99"); err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	if _, err = openDB(path); err == nil {
+		t.Fatal("accepted future schema")
+	}
+}
+
+func TestValidation(t *testing.T) {
+	for _, e := range []Entry{{Title: " ", Type: "General", Notes: "abc"}, {Title: "x", Type: "General"}, {Title: "x", Type: "General", Files: []File{{Name: "a", Contents: "\x00"}}}, {Title: "x", Type: "General", Files: []File{{Name: "a", Contents: strings.Repeat("x", 1<<20+1)}}}} {
+		if e.validate() == "" {
+			t.Fatal("invalid entry accepted")
+		}
+	}
+}
+
+func BenchmarkSearch(b *testing.B) {
+	db := database(b)
+	f := File{Name: "job.sh", Path: "/usr/local/bin/job.sh", Contents: strings.Repeat("echo example\n", 80)}
+	for i := range 1000 {
+		e := Entry{Title: fmt.Sprintf("Job %d", i), Type: "Script", Files: []File{f, f, f}}
+		e.Files[2].Contents += fmt.Sprintf("job-%04d", i)
+		if _, err := save(db, e); err != nil {
+			b.Fatal(err)
+		}
+	}
+	b.ResetTimer()
+	for b.Loop() {
+		r, _, err := search(db, "job-0001", false, 0)
+		if err != nil || len(r) != 1 {
+			b.Fatal(err)
+		}
+	}
+}
