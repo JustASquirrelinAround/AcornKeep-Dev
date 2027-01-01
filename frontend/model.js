@@ -118,3 +118,12 @@ export async function readFiles(files) {
   }
   return { accepted, errors };
 }
+
+// Merge an undo into the current draft instead of rolling unrelated edits back.
+export function reinsert(rows, index, removed) {
+  return rows.toSpliced(index, 0, removed);
+}
+export function restoreGroup(before, current) {
+  const added = current.filter(hasText);
+  return [...before, ...added];
+}

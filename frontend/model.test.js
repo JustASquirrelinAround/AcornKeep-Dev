@@ -77,3 +77,12 @@ test("keep good files and name invalid UTF-8, null and large files", async () =>
     ["bad", "binary", "big"],
   );
 });
+test("undo keeps subsequent edits", () => {
+  const prior = model.item({ Text: "original\r\n" });
+  const later = model.item({ Text: "new" });
+  assert.deepEqual(model.reinsert([later], 0, prior), [prior, later]);
+  assert.deepEqual(model.restoreGroup([prior], [later, model.item()]), [
+    prior,
+    later,
+  ]);
+});
