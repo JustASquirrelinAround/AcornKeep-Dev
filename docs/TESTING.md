@@ -5,14 +5,15 @@
 Use Linux with Go 1.27.5 or newer. Run in the development repository.
 
 ```sh
+go mod verify
 go vet ./...
 go test -cover ./...
 go test -race ./...
-go test -run '^$' -bench BenchmarkSearch
+go test -run '^$' -bench BenchmarkSearch -count=3
 CGO_ENABLED=0 go build -o acornkeep .
 ```
 
-The race detector needs a C compiler. The application does not. The optional browser suite uses Python 3 with Playwright and Chromium. Install the Python package in a virtual environment. If Chromium is already on PATH the suite uses it. Otherwise install it with `python -m playwright install chromium`.
+The race detector needs a C compiler. The application does not. The optional browser suite uses Python 3 with Playwright and Chromium. Install the Python package in a virtual environment. The suite prefers Playwright’s Chromium and falls back to chromium on PATH. Install the bundled browser with `python -m playwright install chromium`.
 
 ```sh
 python -m venv /tmp/ak-browser
@@ -29,13 +30,19 @@ Linux amd64, Go 1.27.5 on the host, Chromium with headless Playwright, 1280 × 8
 
 ## Coverage
 
-Final runs of Go tests, the race detector, go vet and the browser suite passed. Go statement coverage was 67.2%. The Docker test verified user 10001, health, setup, saving and persistence across a container restart.
+Final runs of Go tests, the race detector, go vet and the browser suite passed. Go statement coverage reached 72.3% after the audit. The Docker test verified user 10001, health, setup, saving and persistence across a container restart.
 
 - Storage tests cover foreign keys, migration snapshot recovery checks, refusal of newer schemas, validation, stale edits, literal matching and paging.
 - Request tests cover signed-out access, setup, cookie settings, blocked changes without a request token, stored HTML, exact downloads, archive visibility, password reset and login throttling.
 - Browser tests cover the first command, editing, keyboard interaction, uploads and rejection of invalid text, download after another save, step ordering, duplication, conflict recovery, archive, restore, confirmed deletion, sign out and login. The test fixtures include a Windows network path and a PowerShell file with a byte order mark, CRLF and trailing spaces, a macOS plist and a Linux timer.
 - Restart and CLI checks used a disposable data directory. The original session and entry survived a restart. Resetting the password rejected the old session and allowed a new login.
-- A benchmark searched for a unique match in the third file across 1,000 entries with three roughly 1 KiB files each. One run averaged 72.7 ms over 14 searches while other builds were running. This measures the storage query and excerpt, excluding HTTP and rendering.
+- A benchmark searched for a unique match in the third file across 1,000 entries with three roughly 1 KiB files each. Three runs before the audit fixes measured 35.6, 34.7 and 38.4 ms per search. Afterward they measured 35.7, 28.7 and 33.6 ms. The median changed from 35.6 to 33.6 ms. These runs overlap and do not establish a speedup. This measures the storage query and excerpt, excluding HTTP and rendering.
+
+## Audit regression checks
+
+The five Part 1 reproductions failed on aaba70a. Tests now cover retrying a draft with a renewed session, rejection of stale edits and invalid tokens, ranked paging, whole-file copies from collapsed previews, separate Command and Notes, and inspection of live database bytes after an edit and permanent deletion. The upgrade check started with aaba70a and retained the password, session and entry. The version 2 migration test also checks the original Notes and the snapshot.
+
+The browser suite checks both themes at all three widths, including a long timer file and multiple steps. It checks input contrast, touch targets, hidden matches, error focus, clipboard contents, archive Undo and mixed line endings. Request tests cover local login destinations, status pages, concurrent login reservations and database failure on GET and HEAD health checks.
 
 ## Limits
 
@@ -80,7 +87,7 @@ Regression checks for commit `61ca578` passed with Go 1.27.5. These included the
 
 ## Standalone development archives
 
-The Linux amd64 and arm64 archives on the dev-builds branch were built from f43cc55 with Go 1.27.5, CGO_ENABLED=0, -trimpath and stripped symbols. Both binaries passed the snapshot vulnerability scan. Setup, saving and restart were tested in unprivileged containers without Go. The amd64 test ran natively. The arm64 test used QEMU 10.0.13. Downloads from GitHub matched both local SHA-256 checksums.
+The original Linux amd64 and arm64 archives were built from f43cc55 with Go 1.27.5, CGO_ENABLED=0, -trimpath and stripped symbols. Both binaries passed the snapshot vulnerability scan. Setup, saving and restart were tested in unprivileged containers without Go. The amd64 test ran natively. The arm64 test used QEMU 10.0.13. Downloads from GitHub matched both local SHA-256 checksums.
 
 ## Network listener
 

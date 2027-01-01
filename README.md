@@ -8,6 +8,12 @@ Keep a command, a script or a group of configuration files with the steps for se
 
 **Network access:** AcornKeep listens on all IPv4 interfaces on port 8787 by default. Before starting, restrict that port to trusted devices with your firewall. For local access only, run `ACORNKEEP_LISTEN=127.0.0.1:8787 ./acornkeep`. See [network settings](#use-another-computer) for Docker and HTTPS.
 
+## Upgrade an earlier development build
+
+Stop AcornKeep and copy the entire data directory to a safe place. Replace only the executable. The first start creates a private migration snapshot, compacts the database and rebuilds search. Allow room for two additional database copies. Older builds cannot open the upgraded database.
+
+Existing text stays in **Notes**. Move commands to **Command** when you want to copy them separately from the list or entry page. Permanent deletion clears the live record. Older snapshots and backups can still contain it.
+
 ## Start on Linux without Go
 
 Download the [prebuilt development archive and checksums](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/dev-builds). Run `uname -m` to check which file you need.
@@ -82,6 +88,8 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 | macOS | `lpstat -p` | `~/Library/LaunchAgents/index.plist` |
 
 Open **Files** to upload text or add a file by hand. Upload the original for exact bytes. Each file can contain up to 1 MiB of UTF-8 text. The entire save request, including JSON escaping, can be up to 8 MiB. Use **Download** for byte-exact copies. Clipboard line endings can change by platform. Save UTF-16 files as UTF-8 before uploading.
+
+If your session expires while editing, leave the editor open. Sign in from a second tab and select **Save** again in the first. A newer edit in another tab will block the save and leave your draft intact.
 
 Add instructions under **Setup steps**, **Check it works** or **Undo**. Each step can include a command. Search ignores case and extra spaces. Exact phrases appear first, followed by entries containing all the words in any order. Search the **Archive** separately. To delete an entry, archive it, open it in the archive and confirm permanent deletion.
 

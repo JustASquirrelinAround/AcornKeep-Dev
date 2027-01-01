@@ -14,6 +14,9 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Copy with a plain HTTP fallback and download original file bytes.
 - [x] Light and dark layouts for desktop and phone widths.
 - [x] Document local startup and examples for Linux, Windows and macOS.
+- [x] Recover drafts after login, keep result navigation and support archive Undo.
+- [x] Separate Command and Notes, migrate existing entries and clear obsolete text from the live database.
+- [x] Rank phrases, highlight file matches and check both themes at 1280, 390 and 320 px.
 - [ ] Owner review before Milestone 2.
 
 ## Known limits

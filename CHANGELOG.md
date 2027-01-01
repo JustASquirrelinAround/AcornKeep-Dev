@@ -8,6 +8,11 @@
 
 ### Milestone 1
 
+- Split Command and Notes. Copy commands from the list and keep existing text in Notes during the version 2 upgrade.
+- Rebuild search to match extra spaces, multiline commands and words in any order. Prioritize phrases, highlight hits and keep the results page through edits.
+- Put steps before collapsible files, group optional metadata and warn about ambiguous changes to mixed line endings.
+- Keep drafts through sign-in, return to local pages, show field errors, offer Undo after archiving and improve phone navigation, contrast and page titles.
+- Limit failed sign-ins, check database readiness on GET and HEAD, and clear replaced or deleted text from the live database. Snapshots can retain old text.
 - Listen on every IPv4 interface by default. Set `ACORNKEEP_LISTEN=127.0.0.1:8787` for local access only.
 - Provide standalone Linux development archives for amd64 and arm64 with SHA-256 checksums.
 - Set up one owner account with a one-time code. Sign in for seven days or reset the password on the host.
