@@ -1101,3 +1101,9 @@ main .button {
     align-items: center;
   }
 }
+.single {list-style:none;padding-left:0}
+.single li{padding:0}
+main:has(.back) .intro{margin-top:26px;margin-bottom:6px}
+main:has(.back) .command{margin-top:8px}
+main:has(.back) .command pre{padding:12px 14px}
+main:has(.back) .notes .copy{background:none;color:var(--muted);border-color:transparent;text-decoration:underline}

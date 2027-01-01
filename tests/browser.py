@@ -320,7 +320,7 @@ def test(browser, code):
     stale.get_by_text("This entry changed", exact=False).wait_for()
     assert stale.locator("[name=Notes]").input_value() == "Keep these changes"
     stale.close()
-    p.locator(".code .copy").first.click()
+    p.locator(".code.command .copy").first.click()
     p.get_by_text("Copied", exact=True).wait_for()
     click("Edit")
     extras()

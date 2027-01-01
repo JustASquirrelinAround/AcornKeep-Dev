@@ -1,26 +1,26 @@
+{{define "stepList"}}{{if .}}
+<ol {{if eq (len .) 1}}class="single"{{end}}>{{range .}}
+  <li>{{if .Text}}<div class="plain">{{.Text}}</div>{{end}}{{if .Command}}
+    <div class="command"><pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}</div>{{end}}</li>{{end}}</ol>
+{{end}}{{end}}
 {{define "detail"}}
 {{with .Entry}}
 <header>
   <h1>{{.Title}}</h1><a class="button" href="/edit?id={{.ID}}&q={{$.Q}}&page={{$.Page}}">Edit</a></header>
-<div class="meta">{{.Type}}{{range .Platforms}} · {{.}}{{end}}</div>
-{{if .Purpose}}
-<p class="plain">{{.Purpose}}</p>{{end}}
+{{$typed := ne .Type "General"}}
+{{if or $typed .Server .Platforms}}
+<div class="meta">{{if $typed}}{{.Type}}{{if or .Server .Platforms}}. {{end}}{{end}}{{if .Server}}Runs on {{.Server}}{{if .Platforms}} ({{join .Platforms ", "}}){{end}}{{else}}{{join .Platforms ", "}}{{end}}</div>
+{{end}}
+{{if index .Steps 0}}<h2>Do this first</h2>{{template "stepList" (index .Steps 0)}}{{end}}
+{{$intro := and .Purpose (or (not (same .Title .Purpose)) (not (or .Command .Notes)))}}
+{{if $intro}}<p class="plain intro">To {{.Purpose}}{{if .Command}}, run:{{else if .Notes}}, remember:{{end}}</p>{{end}}
 {{if .Command}}
-<section class="code">
-  <header><h2>Command</h2>{{template "copy" .Command}}</header>
-  <pre><code>{{.Command}}</code></pre>
-</section>{{end}}
-{{if .Notes}}
-<section class="notes">
-  <header><h2>Notes</h2>{{template "copy" .Notes}}</header>
-  <p class="plain">{{.Notes}}</p>
-</section>{{end}}
-{{range $i,$g:=.Steps}}{{if $g}}
-<h2>{{index groups $i}}</h2>
-<ol>{{range $g}}
-  <li>
-    <div class="plain">{{.Text}}</div>{{if .Command}}
-    <div class="command"><pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}</div>{{end}}</li>{{end}}</ol>{{end}}{{end}}
+<section class="code command" aria-label="Command">
+  <pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}
+</section>{{else if .Notes}}{{template "notes" .Notes}}{{end}}
+{{if index .Steps 1}}<h2>Check it works</h2>{{template "stepList" (index .Steps 1)}}{{end}}
+{{if index .Steps 2}}<h2>Undo it</h2>{{template "stepList" (index .Steps 2)}}{{end}}
+{{if and .Notes .Command}}{{template "notes" .Notes}}{{end}}
 {{if .Files}}
 <h2>Files</h2>{{end}}
 {{range $i,$f:=.Files}}
@@ -50,3 +50,9 @@
     <button class="danger" formaction="/delete?id={{.ID}}" name="confirm" value="yes">Confirm deletion</button>
   </details>{{end}}</form>
 {{end}}{{end}}
+
+{{define "notes"}}
+<section class="notes">
+  <header><h2>Notes</h2>{{template "copy" .}}</header>
+  <p class="plain">{{.}}</p>
+</section>{{end}}

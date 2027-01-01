@@ -12,7 +12,6 @@ import (
 	"io/fs"
 	"mime"
 	"net/http"
-	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -22,9 +21,8 @@ import (
 var files embed.FS
 var assets, _ = fs.Sub(files, "web")
 var templates = template.Must(template.New("app").Funcs(template.FuncMap{
-	"json":   func(v any) string { b, _ := json.Marshal(v); return string(b) },
-	"groups": func() []string { return groups }, "types": func() []string { return types },
-	"platforms": func() []string { return platforms }, "has": slices.Contains[[]string, string],
+	"json": func(v any) string { b, _ := json.Marshal(v); return string(b) },
+	"join": strings.Join, "same": func(a, b string) bool { return strings.EqualFold(strings.TrimSpace(a), strings.TrimSpace(b)) },
 	"inc": func(i int) int { return i + 1 }, "dec": func(i int) int { return i - 1 },
 }).ParseFS(assets, "*.html"))
 
