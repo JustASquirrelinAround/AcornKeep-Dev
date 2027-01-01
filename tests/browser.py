@@ -153,6 +153,15 @@ def test(browser, code):
                     section.get_by_text("Add step", exact=True).press("Enter")
                     section.locator("[name=Command]").fill(command)
         save()
+        if i==3:
+            click("Edit")
+            click("Files")
+            p.locator("[type=file]").set_input_files({"name":"mixed.txt","mimeType":"text/plain","buffer":b"one\ntwo\r\nthree\n"})
+            p.fill("[name=Contents]","one\nchanged\nthree\n")
+            save()
+            with p.expect_download() as d:
+                click("Download")
+            assert d.value.path().read_bytes()==b"one\nchanged\r\nthree\n"
         if i in (1, 2, 6):
             click("Edit")
             save()

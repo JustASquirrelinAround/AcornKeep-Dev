@@ -77,9 +77,44 @@ function edit(form) {
   }
   function read(field) {
     if (field.value === field.initial) return field.original;
-    if (field.original?.includes("\r\n"))
-      return field.value.replaceAll("\n", "\r\n");
-    return field.value;
+    if (!field.original?.includes("\r")) return field.value;
+    const endings = field.original.match(/\r\n?|\n/g);
+    if (new Set(endings).size === 1)
+      return field.value.replaceAll("\n", endings[0]);
+
+    // Match unchanged lines on either side of an edit. For inline changes
+    // retain the separator at each line number, including inside the edit.
+    const before = field.initial.split("\n");
+    const after = field.value.split("\n");
+    const shift = before.length - after.length;
+    let start = 0,
+      end = after.length;
+    while (
+      start < Math.min(before.length, end) &&
+      before[start] === after[start]
+    )
+      start++;
+    while (
+      end > start &&
+      end + shift > start &&
+      before[end - 1 + shift] === after[end - 1]
+    )
+      end--;
+    if (shift && end - start > 1 && end - start + shift > 1) {
+      if (
+        !confirm(
+          "This text mixes line endings. Edits across several lines may change some endings. Save anyway?",
+        )
+      )
+        throw new DOMException("Save canceled.", "AbortError");
+    }
+    return after
+      .map((line, i) => {
+        if (i === after.length - 1) return line;
+        const original = i >= end ? i + shift : i;
+        return line + (endings[original] ?? endings[0]);
+      })
+      .join("");
   }
   const basic = ["Title", "Command", "Notes", "Purpose", "Type"];
   for (const key of basic) load(one(`[name="${key}"]`, form), entry[key]);
@@ -162,29 +197,37 @@ function edit(form) {
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (submit.disabled) return;
-    for (const key of basic) entry[key] = read(one(`[name="${key}"]`, form));
-    entry.Platforms = all("[name=platform]:checked").map((f) => f.value);
-    entry.Files = items(files);
-    entry.Steps = groups.map(items);
-    const missing = all("[name=Name]",files).find(f=>!f.value.trim()) ||
-      all(".steps section",form).find(row=>all("[name]",row).every(f=>!f.value.trim()))?.querySelector("textarea");
-    submit.disabled = true;
-    error.textContent = "";
     try {
-      const send = () => fetch("/save", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "X-CSRF-Token": form.elements.csrf.value,
-        },
-        body: JSON.stringify(entry),
-      });
+      for (const key of basic) entry[key] = read(one(`[name="${key}"]`, form));
+      entry.Platforms = all("[name=platform]:checked").map((f) => f.value);
+      entry.Files = items(files);
+      entry.Steps = groups.map(items);
+      const missing =
+        all("[name=Name]", files).find((f) => !f.value.trim()) ||
+        all(".steps section", form)
+          .find((row) => all("[name]", row).every((f) => !f.value.trim()))
+          ?.querySelector("textarea");
+      submit.disabled = true;
+      error.textContent = "";
+      const send = () =>
+        fetch("/save", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRF-Token": form.elements.csrf.value,
+          },
+          body: JSON.stringify(entry),
+        });
       let response = await send();
       if (response.status === 403) {
         // A different tab can renew the session while this form is still open.
-        const current = await fetch("/csrf", { mode: "same-origin", redirect: "manual" });
+        const current = await fetch("/csrf", {
+          mode: "same-origin",
+          redirect: "manual",
+        });
         if (!current.ok) {
-          error.textContent = "Sign in in another tab, then return here and select Save.";
+          error.textContent =
+            "Sign in in another tab, then return here and select Save.";
           return;
         }
         form.elements.csrf.value = await current.text();
@@ -193,22 +236,23 @@ function edit(form) {
       const result = await response.text();
       if (!response.ok) {
         error.textContent = result;
-        if (response.status===422 && missing && entry.Title.trim()){
+        if (response.status === 422 && missing && entry.Title.trim()) {
           missing.closest("details").open = true;
           missing.focus();
         }
-      }
-      else if (/^\d+$/.test(result)) {
+      } else if (/^\d+$/.test(result)) {
         dirty = false;
-        const target = new URL("/entry",location.origin);
-        target.searchParams.set("id",result);
+        const target = new URL("/entry", location.origin);
+        target.searchParams.set("id", result);
         const previous = new URLSearchParams(location.search);
-        for (const key of ["q","page"]) {
-          if (previous.has(key)) target.searchParams.set(key,previous.get(key));
+        for (const key of ["q", "page"]) {
+          if (previous.has(key))
+            target.searchParams.set(key, previous.get(key));
         }
         location.assign(target);
       } else error.textContent = "Sign in again before saving.";
-    } catch {
+    } catch (err) {
+      if (err.name === "AbortError") return;
       error.textContent =
         "Could not save. Check your connection and try again.";
     } finally {
@@ -220,13 +264,15 @@ function edit(form) {
 for (const toggle of all(".expand")) {
   const preview = document.getElementById(toggle.getAttribute("aria-controls"));
   const measure = () => {
-    toggle.hidden = !preview.classList.contains("expanded") && preview.scrollHeight <= preview.clientHeight;
+    toggle.hidden =
+      !preview.classList.contains("expanded") &&
+      preview.scrollHeight <= preview.clientHeight;
   };
   toggle.onclick = () => {
     const open = preview.classList.toggle("expanded");
     toggle.setAttribute("aria-expanded", String(open));
     toggle.textContent = open ? "Show less" : "Show all";
-    if (!open) preview.scrollIntoView({block:"nearest"});
+    if (!open) preview.scrollIntoView({ block: "nearest" });
   };
   new ResizeObserver(measure).observe(preview);
   measure();
