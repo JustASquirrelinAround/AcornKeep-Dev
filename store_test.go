@@ -130,3 +130,45 @@ func BenchmarkSearch(b *testing.B) {
 		}
 	}
 }
+
+func TestRankedSearch(t *testing.T) {
+	db := database(t)
+	cmd := "tar -czf /mnt/nas/photos.tgz \\\n  /home/sam/photos"
+	first, err := save(db, Entry{Title: "Backup photos", Type: "General", Notes: cmd})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, q := range []string{"backup photos", "photos backup", "Backup photos ", "backup   photos", strings.ReplaceAll(cmd, "\n", " ")} {
+		r, _, err := search(db, q, false, 0)
+		if err != nil || len(r) != 1 || r[0].Excerpt == "" {
+			t.Fatalf("%q: %v %v", q, r, err)
+		}
+	}
+	for range pageSize + 2 {
+		if _, err = save(db, Entry{Title: "photos before backup", Type: "General"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err = db.Exec("UPDATE entries SET modified=1"); err != nil {
+		t.Fatal(err)
+	}
+	seen := map[int64]bool{}
+	for page := 0; page < 2; page++ {
+		r, more, err := search(db, "backup photos", false, page)
+		if err != nil || more != (page == 0) || len(r) == 0 {
+			t.Fatal("page", page, err)
+		}
+		if page == 0 && r[0].ID != first {
+			t.Fatal("exact match should be first")
+		}
+		for _, hit := range r {
+			if seen[hit.ID] || !strings.Contains(strings.ToLower(hit.Excerpt), "backup") {
+				t.Fatal(hit)
+			}
+			seen[hit.ID] = true
+		}
+	}
+	if len(seen) != pageSize+3 {
+		t.Fatal("missing result")
+	}
+}

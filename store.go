@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	_ "github.com/ncruces/go-sqlite3/driver"
 	_ "github.com/ncruces/go-sqlite3/embed"
@@ -20,7 +21,44 @@ CREATE TABLE owner(id INTEGER PRIMARY KEY CHECK(id=1), password BLOB NOT NULL);
 CREATE TABLE sessions(token TEXT PRIMARY KEY, owner_id INTEGER REFERENCES owner(id), expires INTEGER NOT NULL);
 CREATE TABLE entries(id INTEGER PRIMARY KEY AUTOINCREMENT, version INTEGER NOT NULL DEFAULT 1, archived INTEGER NOT NULL DEFAULT 0, modified INTEGER NOT NULL, body TEXT NOT NULL, searchable TEXT NOT NULL);
 CREATE INDEX recent ON entries(archived,modified DESC);
-`}
+`,
+	// Version 2 also prevents earlier writers from dropping the new Command field.
+	"CREATE INDEX entry_order ON entries(archived,modified DESC,id DESC); DROP INDEX recent;",
+}
+
+func normalized(text string) string {
+	return strings.Join(strings.Fields(strings.ToLower(text)), " ")
+}
+
+func (e Entry) searchText() string {
+	fields := e.fields()
+	for i, s := range fields {
+		fields[i] = normalized(s)
+	}
+	return strings.Join(fields, "\n")
+}
+
+// Read one document at a time, including archived entries. Never rewrite the body.
+func rebuildSearch(tx *sql.Tx) error {
+	var id int64
+	for {
+		var body []byte
+		err := tx.QueryRow("SELECT id,body FROM entries WHERE id>? ORDER BY id LIMIT 1", id).Scan(&id, &body)
+		if errors.Is(err, sql.ErrNoRows) {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+		var e Entry
+		if err = json.Unmarshal(body, &e); err != nil {
+			return err
+		}
+		if _, err = tx.Exec("UPDATE entries SET searchable=? WHERE id=?", e.searchText(), id); err != nil {
+			return err
+		}
+	}
+}
 
 func openDB(path string) (*sql.DB, error) {
 	u := url.URL{Scheme: "file", Path: path}
@@ -61,6 +99,12 @@ func migrate(db *sql.DB, path string) error {
 		if _, err = tx.Exec(migrations[v] + fmt.Sprintf("PRAGMA user_version=%d;", v+1)); err != nil {
 			tx.Rollback()
 			return err
+		}
+		if v+1 == 2 {
+			if err = rebuildSearch(tx); err != nil {
+				tx.Rollback()
+				return err
+			}
 		}
 		if err = tx.Commit(); err != nil {
 			return err
@@ -157,7 +201,7 @@ func save(db *sql.DB, e Entry) (int64, error) {
 	if err != nil {
 		return 0, err
 	}
-	index := strings.ToLower(strings.Join(e.fields(), "\n"))
+	index := e.searchText()
 	now := time.Now().UnixNano()
 	if id == 0 {
 		r, err := db.Exec("INSERT INTO entries(body,searchable,modified) VALUES(?,?,?)", string(body), index, now)
@@ -199,23 +243,30 @@ func excerpt(e Entry, q string) string {
 			fields = append(fields, f.Name)
 		}
 	}
-	for _, s := range fields {
-		if s == "" {
-			continue
-		}
-		lower := strings.ToLower(s)
-		if i := strings.Index(lower, q); i >= 0 {
-			start := max(0, len([]rune(lower[:i]))-26)
-			a := []rune(s)
-			end := min(len(a), start+115)
-			out := string(a[start:end])
-			if start > 0 {
-				out = "…" + out
+	terms := []string{q}
+	if strings.Contains(q, " ") {
+		terms = append(terms, strings.Fields(q)...)
+	}
+	for _, term := range terms {
+		for _, field := range fields {
+			if field == "" {
+				continue
 			}
-			if end < len(a) {
-				out += "…"
+			text := strings.Join(strings.Fields(field), " ")
+			lower := strings.ToLower(text)
+			if i := strings.Index(lower, term); i >= 0 {
+				start := max(0, utf8.RuneCountInString(lower[:i])-26)
+				a := []rune(text)
+				end := min(len(a), start+115)
+				out := string(a[start:end])
+				if start > 0 {
+					out = "…" + out
+				}
+				if end < len(a) {
+					out += "…"
+				}
+				return out
 			}
-			return out
 		}
 	}
 	return ""
@@ -224,8 +275,26 @@ func excerpt(e Entry, q string) string {
 const pageSize = 20
 
 func search(db *sql.DB, q string, archive bool, page int) ([]Result, bool, error) {
-	q = strings.ToLower(q)
-	rows, err := db.Query("SELECT id, body, modified FROM entries WHERE archived=? AND (?='' OR instr(searchable,?)>0) ORDER BY modified DESC LIMIT ? OFFSET ?", archive, q, q, pageSize+1, page*pageSize)
+	q = normalized(q)
+	query := "SELECT id,body,modified FROM entries WHERE archived=?"
+	args := []any{archive}
+	words := strings.Fields(q)
+	if len(words) > 0 {
+		query += " AND instr(searchable,?)>0"
+		args = append(args, words[0])
+	}
+	if len(words) > 1 {
+		// Keep literal punctuation and avoid generating SQL from arbitrary query text.
+		rest, _ := json.Marshal(words[1:])
+		query += ` AND NOT EXISTS (SELECT 1 FROM json_each(?) WHERE instr(entries.searchable,value)=0)
+ ORDER BY (instr(searchable,?)>0) DESC,`
+		args = append(args, string(rest), q)
+	} else {
+		query += " ORDER BY "
+	}
+	query += " modified DESC,id DESC LIMIT ? OFFSET ?"
+	args = append(args, pageSize+1, page*pageSize)
+	rows, err := db.Query(query, args...)
 	if err != nil {
 		return nil, false, err
 	}
