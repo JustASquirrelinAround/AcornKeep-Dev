@@ -306,27 +306,33 @@ function highlight(query) {
     .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   const phrase = new RegExp(words.join("\\s+"), "iu");
   const anyWord = new RegExp(words.join("|"), "iu");
-  let first;
-  for (const el of all(
-    "main h1, .meta, .plain, pre code, .code strong, .file-meta span, .result small",
-  )) {
+  const fields = all(
+    "main h1, .meta, .plain, pre code, .code strong, .file-meta span, .result small, .result strong",
+  );
+  const exact = fields.some((el) => phrase.test(el.textContent));
+  const pattern = new RegExp((exact ? phrase : anyWord).source, "giu");
+  let firstFile,
+    above = false;
+  for (const el of fields) {
     const text = el.textContent;
-    const match = phrase.exec(text) || anyWord.exec(text);
-    if (!match) continue;
-    const mark = document.createElement("mark");
-    mark.textContent = match[0];
-    el.replaceChildren(
-      text.slice(0, match.index),
-      mark,
-      text.slice(match.index + match[0].length),
-    );
-    const preview = el.closest(".preview");
-    if (preview && !preview.nextElementSibling.hidden) {
-      preview.nextElementSibling.click();
-      first ??= mark;
+    const fragment = document.createDocumentFragment();
+    let offset = 0;
+    for (const match of text.matchAll(pattern)) {
+      const mark = document.createElement("mark");
+      mark.textContent = match[0];
+      fragment.append(text.slice(offset, match.index), mark);
+      offset = match.index + match[0].length;
+      const file = el.closest(".code:has(.preview)");
+      if (!file) above = true;
+      else firstFile ??= { file, mark };
     }
+    if (offset) el.replaceChildren(fragment, text.slice(offset));
   }
-  first?.scrollIntoView({ block: "center" });
+  if (!above && firstFile) {
+    const toggle = one(".expand", firstFile.file);
+    if (!toggle.hidden) toggle.click();
+    firstFile.mark.scrollIntoView({ block: "center" });
+  }
 }
 const query = new URLSearchParams(location.search).get("q");
 if (query?.trim() && !editor && !one(".access")) highlight(query);

@@ -255,6 +255,8 @@ def test(browser, code):
     assert p.locator("li").first.inner_text().startswith("Save the timer")
     assert p.locator(".copy").count() == 5
     assert p.locator("pre mark").first.inner_text() == "photos.timer"
+    assert not p.locator(".preview.expanded").count()
+    assert p.evaluate("scrollY") == 0
     shot("detail")
     click("Dark mode")
     shot("dark")
