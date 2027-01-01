@@ -2,7 +2,8 @@
 <html lang="en"><head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{if .Entry.Title}}{{.Entry.Title}} | {{end}}AcornKeep</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <title>{{if eq .Mode "problem"}}Entry unavailable{{else if eq .Mode "setup"}}Set up{{else if eq .Mode "login"}}Sign in{{else if eq .Mode "editor"}}{{if .Entry.ID}}Edit {{.Entry.Title}}{{else}}New Entry{{end}}{{else if .Entry.Title}}{{.Entry.Title}}{{else if .Archive}}Archive{{else}}Entries{{end}} | AcornKeep</title>
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/app.css">
     <script defer src="/app.js"></script>
@@ -44,6 +45,7 @@
         <label>Setup code<input name="code" autocomplete="one-time-code" required></label>
         <label>New password<input type="password" required name="password" autocomplete="new-password" minlength="10"></label>
         <small>Use at least 10 characters (up to 72 bytes).</small>
+        <label class="show-password"><input type="checkbox" id="show-password">Show password</label>
         {{else}}
         <h1>Sign in</h1>
         <label>Password<input name="password" type="password" autocomplete="current-password" required></label>{{end}}

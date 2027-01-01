@@ -50,6 +50,9 @@ for (const button of all(".copy")) {
   };
 }
 
+one("#show-password")?.addEventListener("change", (event) => {
+  one("[name=password]").type = event.target.checked ? "text" : "password";
+});
 const editor = one("#editor");
 if (editor) edit(editor);
 function edit(form) {
@@ -121,7 +124,7 @@ function edit(form) {
   function order(parent) {
     all("section", parent).forEach((row, i) => {
       if (!one(".up", row)) return;
-      one("h3",row).textContent = "Step "+(i+1);
+      one("h3", row).textContent = "Step " + (i + 1);
       one(".up", row).disabled = !i;
       one(".down", row).disabled = !row.nextElementSibling;
     });
@@ -130,7 +133,8 @@ function edit(form) {
     const template = parent === files ? "#file" : "#step";
     const row = one(template).content.firstElementChild.cloneNode(true);
     for (const field of all("[name]", row)) load(field, data[field.name]);
-    if(parent===files && (data.Syntax || data.Owner || data.Mode)) one("details",row).open=true;
+    if (parent === files && (data.Syntax || data.Owner || data.Mode))
+      one("details", row).open = true;
     parent.append(row);
     one(".remove", row).onclick = () => {
       if (
@@ -282,24 +286,33 @@ for (const toggle of all(".expand")) {
 
 // Use text nodes so even a match containing markup remains inert.
 function highlight(query) {
-  const words=query.trim().split(/\s+/).map(word=>word.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));
-  const phrase=new RegExp(words.join("\\s+"),"iu");
-  const anyWord=new RegExp(words.join("|"),"iu");
+  const words = query
+    .trim()
+    .split(/\s+/)
+    .map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const phrase = new RegExp(words.join("\\s+"), "iu");
+  const anyWord = new RegExp(words.join("|"), "iu");
   let first;
-  for (const el of all("main h1, .meta, .plain, pre code, .code strong, .file-meta span, .result small")) {
-    const text=el.textContent;
-    const match=phrase.exec(text)||anyWord.exec(text);
-    if(!match)continue;
-    const mark=document.createElement("mark");
-    mark.textContent=match[0];
-    el.replaceChildren(text.slice(0,match.index),mark,text.slice(match.index+match[0].length));
-    const preview=el.closest(".preview");
-    if(preview && !preview.nextElementSibling.hidden){
+  for (const el of all(
+    "main h1, .meta, .plain, pre code, .code strong, .file-meta span, .result small",
+  )) {
+    const text = el.textContent;
+    const match = phrase.exec(text) || anyWord.exec(text);
+    if (!match) continue;
+    const mark = document.createElement("mark");
+    mark.textContent = match[0];
+    el.replaceChildren(
+      text.slice(0, match.index),
+      mark,
+      text.slice(match.index + match[0].length),
+    );
+    const preview = el.closest(".preview");
+    if (preview && !preview.nextElementSibling.hidden) {
       preview.nextElementSibling.click();
-      first??=mark;
+      first ??= mark;
     }
   }
-  first?.scrollIntoView({block:"center"});
+  first?.scrollIntoView({ block: "center" });
 }
 const query = new URLSearchParams(location.search).get("q");
-if(query?.trim() && !editor && !one(".access")) highlight(query);
+if (query?.trim() && !editor && !one(".access")) highlight(query);

@@ -8,6 +8,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/http"
 	"net/url"
@@ -119,6 +120,12 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if r.Method != "GET" && r.Method != "POST" {
 		http.Error(w, "Method unavailable.", 405)
+		return
+	}
+	if path == "/favicon.ico" || path == "/favicon.svg" {
+		w.Header().Set("Content-Type", "image/svg+xml")
+		icon, _ := fs.ReadFile(assets, "favicon.svg")
+		w.Write(icon)
 		return
 	}
 	if path == "/app.css" || path == "/app.js" || path == "/theme.js" {

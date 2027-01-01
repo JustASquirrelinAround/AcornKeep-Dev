@@ -66,10 +66,16 @@ def test(browser, code):
 
     p.goto(base)
     shot("setup")
+    assert context.request.get(base + "/favicon.ico").ok
+    click("Show password")
+    assert p.locator("[name=password]").get_attribute("type") == "text"
+    click("Show password")
+    assert p.locator("[name=password]").get_attribute("type") == "password"
     fill("code", code)
     fill("password", secret)
     p.keyboard.press("Enter")
     p.wait_for_url(base + "/")
+    assert p.title() == "Entries | AcornKeep"
     shot("empty")
     for i, (title, notes, kind, platform) in enumerate(entries):
         click("New Entry")
@@ -99,18 +105,18 @@ def test(browser, code):
         p.get_by_label(platform, exact=True).check()
         if i in (1, 2, 6):
             click("Files")
-            if i==1:
+            if i == 1:
                 click("Add file")
                 click("Files")
                 click("Save")
                 p.get_by_text("Enter a name for file 1.").wait_for()
-                assert p.evaluate("document.activeElement.name")=="Name"
+                assert p.evaluate("document.activeElement.name") == "Name"
                 click("Remove file")
                 click("Setup steps")
                 click("Add step")
                 click("Save")
-                p.get_by_text("fill in or remove step 1.",exact=False).wait_for()
-                assert p.evaluate("document.activeElement.name")=="Text"
+                p.get_by_text("fill in or remove step 1.", exact=False).wait_for()
+                assert p.evaluate("document.activeElement.name") == "Text"
                 click("Remove step")
             picker = p.locator("[type=file]")
             picker.set_input_files(
@@ -123,7 +129,9 @@ def test(browser, code):
                 6: (
                     "photos.timer",
                     "/etc/systemd/system/photos.timer",
-                    b"[Unit]\nDescription=Sync photos overnight\n\n[Timer]\nOnCalendar=*-*-* 02:00:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n" + b"# Example timer line\n" * 62 + b"# End of timer\n",
+                    b"[Unit]\nDescription=Sync photos overnight\n\n[Timer]\nOnCalendar=*-*-* 02:00:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n"
+                    + b"# Example timer line\n" * 62
+                    + b"# End of timer\n",
                 ),
             }[i]
             picker.set_input_files(
@@ -137,20 +145,22 @@ def test(browser, code):
                 )
                 assert not p.locator("[name=Owner]").is_visible()
                 click("More details")
-                fill("Owner","studio")
-                fill("Mode","0644")
-                fill("Syntax","INI")
-                fill("Note","Keep the timer with its service.")
+                fill("Owner", "studio")
+                fill("Mode", "0644")
+                fill("Syntax", "INI")
+                fill("Note", "Keep the timer with its service.")
                 click("Setup steps")
                 click("Add step")
                 fill("Text", "Enable the timer after saving the unit file.")
-                p.locator(".steps [name=Command]").first.fill("systemctl enable --now photos.timer")
+                p.locator(".steps [name=Command]").first.fill(
+                    "systemctl enable --now photos.timer"
+                )
                 click("Add step")
                 p.locator("[name=Text]").last.fill(
                     "Save the timer in the system folder."
                 )
                 p.get_by_text("Move up", exact=True).last.click()
-                assert p.locator(".steps h3").all_inner_texts()==["Step 1","Step 2"]
+                assert p.locator(".steps h3").all_inner_texts() == ["Step 1", "Step 2"]
                 for label, command in (
                     ("Check it works", "systemctl status photos.timer"),
                     ("Undo", "systemctl disable --now photos.timer"),
@@ -160,42 +170,51 @@ def test(browser, code):
                     section.get_by_text("Add step", exact=True).press("Enter")
                     section.locator("[name=Command]").fill(command)
         save()
-        if i==3:
+        if i == 3:
             click("Edit")
             click("Files")
-            p.locator("[type=file]").set_input_files({"name":"mixed.txt","mimeType":"text/plain","buffer":b"one\ntwo\r\nthree\n"})
-            p.fill("[name=Contents]","one\nchanged\nthree\n")
+            p.locator("[type=file]").set_input_files(
+                {
+                    "name": "mixed.txt",
+                    "mimeType": "text/plain",
+                    "buffer": b"one\ntwo\r\nthree\n",
+                }
+            )
+            p.fill("[name=Contents]", "one\nchanged\nthree\n")
             save()
             with p.expect_download() as d:
                 click("Download")
-            assert d.value.path().read_bytes()==b"one\nchanged\r\nthree\n"
+            assert d.value.path().read_bytes() == b"one\nchanged\r\nthree\n"
         if i in (1, 2, 6):
             click("Edit")
-            if i==6:
+            if i == 6:
                 assert p.locator("[name=Owner]").is_visible()
-                assert p.locator("[name=Contents]").get_attribute("rows")=="10"
+                assert p.locator("[name=Contents]").get_attribute("rows") == "10"
             save()
             with p.expect_download() as d:
                 click("Download")
             assert d.value.path().read_bytes() == data
             if i == 6:
-                assert p.locator("ol").first.bounding_box()["y"] < p.locator(".preview").bounding_box()["y"]
-                p.get_by_text("Show all",exact=True).press("Enter")
+                assert (
+                    p.locator("ol").first.bounding_box()["y"]
+                    < p.locator(".preview").bounding_box()["y"]
+                )
+                p.get_by_text("Show all", exact=True).press("Enter")
                 assert p.locator(".preview").text_content().endswith("# End of timer\n")
-                p.get_by_text("Show less",exact=True).press("Space")
+                p.get_by_text("Show less", exact=True).press("Space")
             else:
                 assert not p.locator(".expand").is_visible()
             assert p.get_by_text(path, exact=True).is_visible()
         click("Entries")
-    assert p.locator(".listing > .copy").count()==7
-    assert p.locator(".result .copy").count()==0
-    assert p.locator(".mono").count()>0
+    assert p.locator(".listing > .copy").count() == 7
+    assert p.locator(".result .copy").count() == 0
+    assert p.locator(".mono").count() > 0
     p.locator(".listing > .copy").first.press("Enter")
-    p.get_by_text("Copied",exact=True).wait_for()
+    p.get_by_text("Copied", exact=True).wait_for()
     p.locator("[name=q]").focus()
     p.keyboard.press("Control+v")
-    assert p.locator("[name=q]").input_value()==entries[-1][1]
-    fill("q","")
+    assert p.locator("[name=q]").input_value() == entries[-1][1]
+    fill("q", "")
     p.reload()
     shot("entries")
     click("Dark mode")
@@ -204,12 +223,12 @@ def test(browser, code):
     fill("q", "photos.timer")
     p.keyboard.press("Enter")
     p.wait_for_url("**/?q=photos.timer")
-    assert p.locator(".result mark").first.inner_text()=="photos.timer"
+    assert p.locator(".result mark").first.inner_text() == "photos.timer"
     shot("search")
     click(entries[-1][0])
     assert p.locator("li").first.inner_text().startswith("Save the timer")
     assert p.locator(".copy").count() == 5
-    assert p.locator("pre mark").first.inner_text()=="photos.timer"
+    assert p.locator("pre mark").first.inner_text() == "photos.timer"
     shot("detail")
     click("Dark mode")
     shot("dark")
@@ -233,7 +252,7 @@ def test(browser, code):
     assert p.locator("[name=Notes]").input_value() == "<script>alert(0)</script>"
     login = context.new_page()
     login.goto(p.url)
-    login.fill("[name=password]",secret)
+    login.fill("[name=password]", secret)
     login.click(".access .primary")
     login.wait_for_url("**/edit?**")
     login.close()
@@ -248,16 +267,16 @@ def test(browser, code):
     assert stale.locator("[name=Notes]").input_value() == "Keep these changes"
     stale.close()
     p.locator(".code .copy").first.click()
-    p.get_by_text("Copied",exact=True).wait_for()
+    p.get_by_text("Copied", exact=True).wait_for()
     click("Edit")
     p.locator("[name=Notes]").focus()
     p.keyboard.press("Control+a")
     p.keyboard.press("Control+v")
-    assert p.locator("[name=Notes]").input_value()==entries[-1][1]
+    assert p.locator("[name=Notes]").input_value() == entries[-1][1]
     fill("Notes", "")
     save()
     click("Duplicate")
-    assert p.locator("[name=Command]").first.input_value()==entries[-1][1]
+    assert p.locator("[name=Command]").first.input_value() == entries[-1][1]
     save()
     p.get_by_role("button", name="Archive", exact=True).click()
     click("Archive")
@@ -265,7 +284,7 @@ def test(browser, code):
     click("Restore")
     click("Copy of Nightly photo sync")
     p.get_by_role("button", name="Archive", exact=True).click()
-    assert p.get_by_role("status").inner_text()=="Entry archived."
+    assert p.get_by_role("status").inner_text() == "Entry archived."
     click("Undo")
     click("Copy of Nightly photo sync")
     p.get_by_role("button", name="Archive", exact=True).click()
@@ -273,14 +292,18 @@ def test(browser, code):
     click("Copy of Nightly photo sync")
     click("Delete permanently")
     click("Confirm deletion")
+    assert p.title() == "Archive | AcornKeep"
     shot("archive")
     click("Entries")
     shot("mobile-list")
     p.set_viewport_size({"width": 320, "height": 740})
     shot("narrow")
-    assert p.locator("aside a, aside button").evaluate_all("els => els.every(el=>el.offsetHeight>=44)")
+    assert p.locator("aside a, aside button").evaluate_all(
+        "els => els.every(el=>el.offsetHeight>=44)"
+    )
     click("Dark mode")
     click("New Entry")
+    assert p.title() == "New Entry | AcornKeep"
     shot("new-dark")
     click("Sign out")
     shot("login-dark")
@@ -300,7 +323,7 @@ def test(browser, code):
         assert p.locator(".result").count() == 1
         p.locator(".result").first.press("Enter")
         p.wait_for_url("**/entry?**")
-        if text=="End of timer":
+        if text == "End of timer":
             p.locator(".preview.expanded mark").wait_for()
             assert p.locator(".preview mark").bounding_box()["y"] < 740
         p.get_by_text("Entries", exact=True).press("Enter")
