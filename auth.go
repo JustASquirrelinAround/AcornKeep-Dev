@@ -170,6 +170,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			p.Mode = "login"
+			p.Expired = true
 			p.Error = "Your session expired. Sign in and try again."
 			renderStatus(w, p, http.StatusForbidden)
 			return

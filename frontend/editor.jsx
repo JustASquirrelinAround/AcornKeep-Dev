@@ -132,7 +132,7 @@ function Editor() {
         setEntry((prev) => ({ ...prev, Files: prev.Files.concat(accepted) })),
       );
       setMessage("Added " + accepted.map((f) => f.Name).join(", ") + ".");
-      if (!dropped) show(accepted[0]._id);
+      if (!dropped && !saving.current) show(accepted[0]._id);
     });
   }
   async function save(shortcut = false) {
@@ -143,8 +143,7 @@ function Editor() {
     try {
       await uploads.current;
       const value = { ...latest.current };
-      if (shortcut && !value.Title.trim() && !original.ID)
-        value.Title = suggest(value.Purpose);
+      if (shortcut && !value.Title.trim()) value.Title = suggest(value.Purpose);
       const problem = validate(value);
       if (problem) {
         fail(problem);
@@ -168,6 +167,7 @@ function Editor() {
   const latest = useRef(e);
   latest.current = e;
   function keydown(event) {
+    if (saving.current) return;
     if (event.isComposing || event.keyCode === 229) return;
     const key = event.key,
       mod = event.ctrlKey || event.metaKey;
@@ -398,9 +398,28 @@ function Editor() {
           <Button
             id="undo-action"
             onClick={() => {
-              change(undo.restore());
+              const patch = undo.restore();
+              if (
+                (patch.Server !== undefined &&
+                  e.Server &&
+                  patch.Server !== e.Server) ||
+                (patch.Type && e.Type !== "General" && patch.Type !== e.Type)
+              ) {
+                setError(
+                  "Clear the replacement value before undoing this removal.",
+                );
+                return;
+              }
+              change(patch);
+              setError("");
               setUndo(null);
-              focus(step === 1 ? second + "-entry" : "extras");
+              focus(
+                step === 1
+                  ? second + "-entry"
+                  : step === 2
+                    ? "Title-entry"
+                    : "extras",
+              );
             }}
           >
             Undo
@@ -432,13 +451,13 @@ function Editor() {
       <Button onClick={() => picker.current.click()}>Choose a file</Button>
     </>
   );
-  const description = [
-    e.Purpose && "To " + short(e.Purpose),
-    e[second] &&
-      (e.Purpose ? (note ? "remember " : "run ") : "") + short(e[second]),
-  ]
-    .filter(Boolean)
-    .join(", ");
+  const description = (e.Purpose || e[second]) && (
+    <>
+      {e.Purpose && <>To {short(e.Purpose)}</>}
+      {e.Purpose && e[second] && (note ? ", remember " : ", run ")}
+      {note ? short(e.Notes) : <code className="mono">{short(e.Command)}</code>}
+    </>
+  );
   return (
     <form onSubmit={(ev) => ev.preventDefault()} autoComplete="off">
       <fieldset disabled={busy} className="flow">

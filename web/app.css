@@ -7,7 +7,7 @@
   --text: #28211e;
   --muted: #695b55;
   --border: #e6ddd7;
-  --control: #938176;
+  --control: #897367;
   --accent: #b43810;
   --active: #ffe5d8;
   --solid: #c73f10;
@@ -841,6 +841,7 @@ mark {
   display: grid;
   grid-column: 1/-1;
   grid-template-columns: subgrid;
+  column-gap: 18px;
   align-items: baseline;
   margin: 0;
 }
@@ -1129,8 +1130,8 @@ main:has(.back) .notes .copy {
   padding-right: 106px;
 }
 .preview:not(.expanded) {
-  max-height: calc(10lh + 24px);
-  padding-block: 12px;
+  max-height: calc(10lh + 12px);
+  padding-block: 12px 0;
 }
 .expand {
   margin-top: 10px;
@@ -1172,4 +1173,46 @@ main .command .copy {
     gap: 5px;
     padding-inline: 4px;
   }
+}
+.flow :is(.sentence textarea, input[name="Title"]):focus-visible {
+  outline-offset: 0;
+  outline-width: 2px;
+  border-bottom-color: transparent;
+}
+.flow input[name="Title"] {
+  margin-top: 9px;
+}
+.summary .mono {
+  font-family: var(--fixed);
+  background: var(--paper);
+  padding: 1px 4px;
+  box-decoration-break: clone;
+}
+.standalone {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.standalone p {
+  margin-top: 0;
+}
+.standalone .copy {
+  flex: none;
+}
+.flow [role="alert"] {
+  font-size: 16px;
+}
+.flow .start summary {
+  display: list-item;
+}
+.flow button {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.flow :is(label, textarea, input, select, button) {
+  scroll-margin-block: 24px;
+}
+:root[data-theme="dark"] .flow .part label:has(:checked) {
+  border-color: var(--accent);
 }

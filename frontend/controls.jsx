@@ -116,11 +116,13 @@ export function Where({ entry, change, servers, platforms }) {
         spellCheck={false}
       />
       <div className="actions">
-        {servers?.map((server) => (
-          <Button key={server} onClick={() => change({ Server: server })}>
-            {server}
-          </Button>
-        ))}
+        {servers
+          ?.filter((s) => s !== entry.Server)
+          .map((server) => (
+            <Button key={server} onClick={() => change({ Server: server })}>
+              {server}
+            </Button>
+          ))}
       </div>
       <fieldset>
         <legend>Platform</legend>

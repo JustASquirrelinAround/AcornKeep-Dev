@@ -27,13 +27,13 @@ var templates = template.Must(template.New("app").Funcs(template.FuncMap{
 }).ParseFS(assets, "*.html"))
 
 type Page struct {
-	CSRF, Mode, Error, Q        string
-	Signed, Archive, More       bool
-	Page                        int
-	Entry                       Entry
-	Servers                     []string
-	Results                     []Result
-	ArchivedID, ArchivedVersion int64
+	CSRF, Mode, Error, Q           string
+	Expired, Signed, Archive, More bool
+	Page                           int
+	Entry                          Entry
+	Servers                        []string
+	Results                        []Result
+	ArchivedID, ArchivedVersion    int64
 }
 
 func (p Page) EditorOptions() map[string][]string {

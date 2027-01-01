@@ -17,7 +17,8 @@
 {{if .Command}}
 <section class="code command" aria-label="Command">
   <pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}
-</section>{{else if .Notes}}{{template "notes" .Notes}}{{end}}
+</section>{{else if .Notes}}
+<section class="notes standalone" aria-label="Notes"><p class="plain">{{.Notes}}</p>{{template "copy" .Notes}}</section>{{end}}
 {{if index .Steps 1}}<h2>Check it works</h2>{{template "stepList" (index .Steps 1)}}{{end}}
 {{if index .Steps 2}}<h2>Undo it</h2>{{template "stepList" (index .Steps 2)}}{{end}}
 {{if and .Notes .Command}}{{template "notes" .Notes}}{{end}}
