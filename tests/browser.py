@@ -54,8 +54,8 @@ def test(browser, code):
     def shot(name):
         assert not errors, errors
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
-        if p.locator(".search input").count():
-            assert p.locator(".search input").evaluate("""input => {
+        if p.locator(".search input[name=q]").count():
+            assert p.locator(".search input[name=q]").evaluate("""input => {
                 const style = getComputedStyle(input);
                 function luminance(color) {
                     const values = color.match(/[0-9]+/g).map(n => n/255)

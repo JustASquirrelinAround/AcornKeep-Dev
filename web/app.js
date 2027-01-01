@@ -54,7 +54,7 @@ one("#show-password")?.addEventListener("change", (event) => {
   one("[name=password]").type = event.target.checked ? "text" : "password";
 });
 // Search inputs can drop pasted line breaks and join adjacent words.
-one(".search input")?.addEventListener("paste", (event) => {
+one(".search input[name=q]")?.addEventListener("paste", (event) => {
   const text = event.clipboardData.getData("text/plain");
   if (/[\r\n]/.test(text)) {
     event.preventDefault();
