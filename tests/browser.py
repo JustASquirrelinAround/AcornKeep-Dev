@@ -188,10 +188,10 @@ def test(browser, code):
     p.get_by_text("then return here", exact=False).wait_for()
     assert p.locator("[name=Notes]").input_value() == "<script>alert(0)</script>"
     login = context.new_page()
-    login.goto(base + "/login")
+    login.goto(p.url)
     login.fill("[name=password]",secret)
     login.click(".access .primary")
-    login.wait_for_url(base+"/")
+    login.wait_for_url("**/edit?**")
     login.close()
     p.once("dialog", lambda d: d.dismiss())
     click("Cancel")

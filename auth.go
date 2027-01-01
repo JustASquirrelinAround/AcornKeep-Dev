@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"net/url"
 	"os"
 	"time"
 	"unicode/utf8"
@@ -162,6 +163,19 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	a.entries(w, r, p)
 }
 
+// Build redirects from known read routes. Never forward a supplied host or scheme.
+func returnPath(raw string) string {
+	u, err := url.ParseRequestURI(raw)
+	if err != nil || u.IsAbs() || u.Host != "" {
+		return "/"
+	}
+	switch u.Path {
+	case "/", "/entry", "/new", "/edit", "/duplicate", "/download":
+		return (&url.URL{Path: u.Path, RawQuery: u.Query().Encode()}).RequestURI()
+	}
+	return "/"
+}
+
 func (a *app) signIn(w http.ResponseWriter, r *http.Request, p Page) {
 	path := r.URL.Path
 	hash, err := a.hash()
@@ -175,6 +189,11 @@ func (a *app) signIn(w http.ResponseWriter, r *http.Request, p Page) {
 		target = "/setup"
 	}
 	if path != target {
+		if !setup && r.Method == "GET" {
+			if next := returnPath(r.URL.RequestURI()); next != "/" {
+				target += "?next=" + url.QueryEscape(next)
+			}
+		}
 		http.Redirect(w, r, target, 303)
 		return
 	}
@@ -208,7 +227,7 @@ func (a *app) signIn(w http.ResponseWriter, r *http.Request, p Page) {
 				return
 			}
 			cookie(w, r, "session", session, week)
-			http.Redirect(w, r, "/", 303)
+			http.Redirect(w, r, returnPath(r.URL.Query().Get("next")), 303)
 			return
 		}
 	}

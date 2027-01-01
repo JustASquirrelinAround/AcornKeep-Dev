@@ -84,3 +84,14 @@ func TestAccess(t *testing.T) {
 		t.Fatal("rate limit")
 	}
 }
+
+func TestReturnPath(t *testing.T) {
+	for _, raw := range []string{"https://example.com/entry", "//example.com", "/%2Fexample.com", "/logout", "/delete", "/save", "/\\example.com", "/entry%0a"} {
+		if returnPath(raw) != "/" {
+			t.Error(raw)
+		}
+	}
+	if returnPath("/entry?id=1") != "/entry?id=1" {
+		t.Fatal("entry not preserved")
+	}
+}
