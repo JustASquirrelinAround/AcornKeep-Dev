@@ -1101,9 +1101,75 @@ main .button {
     align-items: center;
   }
 }
-.single {list-style:none;padding-left:0}
-.single li{padding:0}
-main:has(.back) .intro{margin-top:26px;margin-bottom:6px}
-main:has(.back) .command{margin-top:8px}
-main:has(.back) .command pre{padding:12px 14px}
-main:has(.back) .notes .copy{background:none;color:var(--muted);border-color:transparent;text-decoration:underline}
+.single {
+  list-style: none;
+  padding-left: 0;
+}
+.single li {
+  padding: 0;
+}
+main:has(.back) .intro {
+  margin-top: 26px;
+  margin-bottom: 6px;
+}
+main:has(.back) .command {
+  margin-top: 8px;
+}
+main:has(.back) .command pre {
+  padding: 12px 14px;
+}
+main:has(.back) .notes .copy {
+  background: none;
+  color: var(--muted);
+  border-color: transparent;
+  text-decoration: underline;
+}
+.headings {
+  margin-right: 0;
+  padding-right: 106px;
+}
+.preview:not(.expanded) {
+  max-height: calc(10lh + 24px);
+  padding-block: 12px;
+}
+.expand {
+  margin-top: 10px;
+}
+main .copy,
+main .code .actions .button,
+main .listing .copy,
+main .command .copy {
+  min-height: 38px;
+  padding: 6px 10px;
+  font-size: 14px;
+}
+@media (max-width: 720px) {
+  main .copy,
+  main .code .actions .button,
+  main .listing .copy,
+  main .command .copy {
+    min-height: 44px;
+  }
+  .command {
+    display: flex;
+    align-items: start;
+    padding: 5px 6px 5px 0;
+    gap: 2px;
+  }
+  .command button {
+    margin-right: 0;
+  }
+  .command button svg {
+    display: none;
+  }
+  main:has(.back) .command pre {
+    padding: 10px;
+  }
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  aside .brand {
+    font-size: 19px;
+    gap: 5px;
+    padding-inline: 4px;
+  }
+}
