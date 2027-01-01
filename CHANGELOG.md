@@ -8,6 +8,7 @@
 
 ### Milestone 1
 
+- Provide standalone Linux development archives for amd64 and arm64 with SHA-256 checksums.
 - Set up one owner account with a one-time code. Sign in for seven days or reset the password on the host.
 - Save a command with a title. Add purpose, type, platforms, files and ordered setup, check and undo steps as needed.
 - Edit or duplicate an entry. Archive it, restore it or confirm permanent deletion. Older tabs cannot overwrite a newer save.

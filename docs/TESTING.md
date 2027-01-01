@@ -77,3 +77,7 @@ The review used govulncheck v1.11.0 with the [Go team's advisory snapshot](https
 The updated graph returned zero matches across 15 module versions checked against GitHub's public advisories. The Go module, source and binary scans also reported zero findings. An upgrade check used a disposable database created by commit `e3648c0`. The saved entry, active session and original password worked after the upgrade. The reset command then invalidated the old session and allowed login with the new password.
 
 Regression checks for commit `61ca578` passed with Go 1.27.5. These included the Go suite (67.2% statement coverage), the race detector, go vet, both Chromium clipboard paths, and container setup, save and restart as user 10001. The binary built from the clean commit passed a separate vulnerability scan.
+
+## Standalone development archives
+
+The Linux amd64 and arm64 archives on the dev-builds branch were built from f43cc55 with Go 1.27.5, CGO_ENABLED=0, -trimpath and stripped symbols. Both binaries passed the snapshot vulnerability scan. Setup, saving and restart were tested in unprivileged containers without Go. The amd64 test ran natively. The arm64 test used QEMU 10.0.13. Downloads from GitHub matched both local SHA-256 checksums.

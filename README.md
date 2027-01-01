@@ -6,7 +6,26 @@ Keep a command, a script or a group of configuration files with the steps for se
 
 **Milestone 1 is available for review.** Use fictional data while testing. This development build has no automatic backups, restore or secret detection. There is no published release. The proposed MIT license awaits owner approval.
 
-## Start on Linux
+## Start on Linux without Go
+
+Download the [prebuilt development archive and checksums](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/dev-builds). Run `uname -m` to check which file you need.
+
+| Linux architecture | Download |
+| --- | --- |
+| x86_64 (Intel or AMD) | [acornkeep-dev-linux-amd64.tar](https://raw.githubusercontent.com/JustASquirrelinAround/AcornKeep-Dev/dev-builds/acornkeep-dev-linux-amd64.tar) |
+| aarch64 or arm64 | [acornkeep-dev-linux-arm64.tar](https://raw.githubusercontent.com/JustASquirrelinAround/AcornKeep-Dev/dev-builds/acornkeep-dev-linux-arm64.tar) |
+
+From the download folder, run these commands. For ARM, replace `amd64` with `arm64`.
+
+```sh
+tar -xf acornkeep-dev-linux-amd64.tar
+cd acornkeep-dev
+./acornkeep
+```
+
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787) on the same computer. Enter the setup code from the terminal and choose your password. Stop with Ctrl+C and restart from the same directory. Your notebook is in `./data`.
+
+## Build from source on Linux
 
 Use Go 1.27.5 or newer and Git. The first build downloads Go modules. The resulting binary contains SQLite and the web assets. No Node.js, database service or internet connection is needed at runtime.
 
