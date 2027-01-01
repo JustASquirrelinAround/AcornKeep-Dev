@@ -24,7 +24,7 @@ CREATE INDEX recent ON entries(archived,modified DESC);
 `,
 	// Version 2 also prevents earlier writers from dropping the new Command field.
 	"CREATE INDEX entry_order ON entries(archived,modified DESC,id DESC); DROP INDEX recent;",
-	// Version 3 protects Server and Sentence from older writers.
+	// Version 3 protects Server from older writers.
 	"",
 }
 
@@ -125,7 +125,6 @@ type File struct{ Name, Path, Syntax, Contents, Note, Owner, Mode string }
 type Step struct{ Text, Command string }
 type Entry struct {
 	Server                               string
-	Sentence                             bool
 	ID, Version                          int64
 	Archived                             bool
 	Title, Purpose, Command, Notes, Type string

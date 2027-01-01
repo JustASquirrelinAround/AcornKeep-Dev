@@ -38,6 +38,10 @@ type Page struct {
 	ArchivedID, ArchivedVersion int64
 }
 
+func (p Page) EditorOptions() map[string][]string {
+	return map[string][]string{"types": types, "platforms": platforms, "servers": p.Servers}
+}
+
 func render(w http.ResponseWriter, p Page) { renderStatus(w, p, http.StatusOK) }
 
 func (p Page) problem(w http.ResponseWriter, status int, message string) {

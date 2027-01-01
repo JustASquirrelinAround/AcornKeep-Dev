@@ -52,6 +52,8 @@ def test(browser, code):
         p.locator('[name="' + key + '"]').first.fill(text)
 
     def shot(name):
+        if "/new" in p.url or "/edit" in p.url:
+            p.locator(".flow").wait_for()
         assert not errors, errors
         assert p.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
         if p.locator(".search input[name=q]").count():
@@ -89,16 +91,35 @@ def test(browser, code):
     p.wait_for_url(base + "/")
     assert p.title() == "Entries | AcornKeep"
     shot("empty")
-    for i, (title, notes, kind, platform) in enumerate(entries):
+
+    def button(name, page=p):
+        page.get_by_role("button", name=name, exact=True).first.click()
+
+    def extras(page=p):
+        button("Change: Add details (optional)", page)
+
+    def notes_panel(page=p):
+        extras(page)
+        button("Notes", page)
+
+    def upload(name, data):
+        return {"name": name, "mimeType": "text/plain", "buffer": data}
+
+    for i, (title, command, kind, platform) in enumerate(entries):
         click("New Entry")
+        if i == 0:
+            click("Next")
+            p.get_by_role("alert").wait_for()
+            assert p.evaluate("document.activeElement.name") == "Purpose"
+        if i == 6:
+            fill("Purpose", "sync photos every night")
+        fill("Command", command)
+        p.keyboard.press("Enter")
+        if i == 6:
+            assert p.locator("[name=Title]").input_value() == "Sync photos every night"
         fill("Title", title)
         if i == 0:
-            click("Save")
-            p.get_by_role("alert").wait_for()
-            assert p.locator("[name=Title]").input_value() == title
-        fill("Command", notes)
-        if i == 0:
-            save()
+            p.keyboard.press("Enter")
             click("Entries")
             fill("q", "-h /ho")
             p.keyboard.press("Enter")
@@ -108,33 +129,29 @@ def test(browser, code):
             click("Entries")
             p.locator("[name=q]").focus()
             p.keyboard.press("Control+v")
-            assert p.locator("[name=q]").input_value() == notes
+            assert p.locator("[name=q]").input_value() == command
             print("Clipboard passed. Secure context", p.evaluate("isSecureContext"))
             click(title)
             click("Edit")
-        click("Purpose, type and platform")
+            button("Add: Add details (optional)")
+        else:
+            button("Add details")
+        button("Type")
         p.locator("select").select_option(kind)
+        button("Where it runs")
         p.get_by_label(platform, exact=True).check()
         if i in (1, 2, 6):
-            click("Files")
             if i == 1:
-                click("Add file")
-                click("Files")
-                click("Save")
-                p.get_by_text("Enter a name for file 1.").wait_for()
+                click("Write a file")
+                fill("Path", "/example")
+                button("Save")
+                p.get_by_text("Enter a file name.").wait_for()
                 assert p.evaluate("document.activeElement.name") == "Name"
-                click("Remove file")
-                click("Setup steps")
-                click("Add step")
-                click("Save")
-                p.get_by_text("fill in or remove step 1.", exact=False).wait_for()
-                assert p.evaluate("document.activeElement.name") == "Text"
-                click("Remove step")
-            picker = p.locator("[type=file]")
-            picker.set_input_files(
-                {"name": "bad.txt", "mimeType": "text/plain", "buffer": b"\xff\xfe\x01"}
-            )
-            p.get_by_text("Choose a UTF-8", exact=False).wait_for()
+                button("Remove New file")
+                button("Undo")
+                button("Change: New file")
+                assert p.locator("[name=Path]").input_value() == "/example"
+                button("Remove New file")
             name, path, data = {
                 1: ("index.plist", "~/Library/LaunchAgents/index.plist", plist),
                 2: ("Backup.ps1", r"\\studio\archive\Backup.ps1", win),
@@ -146,56 +163,52 @@ def test(browser, code):
                     + b"# End of timer\n",
                 ),
             }[i]
-            picker.set_input_files(
-                {"name": name, "mimeType": "text/plain", "buffer": data}
+            p.locator("[type=file]").set_input_files(
+                [upload("bad.txt", b"\xff\xfe"), upload(name, data)]
             )
+            p.get_by_text("bad.txt: Choose a UTF-8", exact=False).wait_for()
             fill("Path", path)
             if i == 6:
-                fill(
-                    "Purpose",
-                    "Copy new photos to the studio archive every night at 2 am.",
-                )
                 assert not p.locator("[name=Owner]").is_visible()
-                click("More details")
-                fill("Owner", "studio")
-                fill("Mode", "0644")
-                fill("Syntax", "INI")
-                fill("Note", "Keep the timer with its service.")
-                click("Setup steps")
-                click("Add step")
+                click("More file details")
+                for k, v in [
+                    ("Owner", "studio"),
+                    ("Mode", "0644"),
+                    ("Syntax", "INI"),
+                    ("Note", "Keep the timer with its service."),
+                ]:
+                    fill(k, v)
+                button("Change: Where it runs")
+                fill("Server", "nas")
+                button("Steps to do first")
                 fill("Text", "Enable the timer after saving the unit file.")
-                p.locator(".steps [name=Command]").first.fill(
-                    "systemctl enable --now photos.timer"
-                )
-                click("Add step")
+                button("Add its command")
+                fill("Command", "systemctl enable --now photos.timer")
+                p.locator("[name=Text]").press("Enter")
                 p.locator("[name=Text]").last.fill(
                     "Save the timer in the system folder."
                 )
-                p.get_by_text("Move up", exact=True).last.click()
-                assert p.locator(".steps h3").all_inner_texts() == ["Step 1", "Step 2"]
+                button("Move step 2 up")
+                assert p.evaluate("document.activeElement.name") == "Text"
+                assert p.locator("[name=Text]").first.input_value().startswith("Save")
                 click("Add step")
-                p.get_by_text("Remove step", exact=True).last.click()
-                assert p.locator(".steps h3").all_inner_texts() == ["Step 1", "Step 2"]
-                for label, command in (
-                    ("Check it works", "systemctl status photos.timer"),
-                    ("Undo", "systemctl disable --now photos.timer"),
-                ):
-                    section = p.locator("details").filter(has_text=label)
-                    section.locator("summary").press("Enter")
-                    section.get_by_text("Add step", exact=True).press("Enter")
-                    section.locator("[name=Command]").fill(command)
+                button("Remove step 3")
+                assert p.locator(".steps [name=Text]").count() == 2
+                for label, cmd in [
+                    ("How to check it works", "systemctl status photos.timer"),
+                    ("How to undo it", "systemctl disable --now photos.timer"),
+                ]:
+                    button(label)
+                    button("Add its command")
+                    fill("Command", cmd)
         save()
         if i == 3:
             click("Edit")
-            click("Files")
+            extras()
             p.locator("[type=file]").set_input_files(
-                {
-                    "name": "mixed.txt",
-                    "mimeType": "text/plain",
-                    "buffer": b"one\ntwo\r\nthree\n",
-                }
+                upload("mixed.txt", b"one\ntwo\r\nthree\n")
             )
-            p.fill("[name=Contents]", "one\nchanged\nthree\n")
+            fill("Contents", "one\nchanged\nthree\n")
             save()
             with p.expect_download() as d:
                 click("Download")
@@ -203,8 +216,12 @@ def test(browser, code):
         if i in (1, 2, 6):
             click("Edit")
             if i == 6:
+                extras()
+                button("Change: photos.timer")
                 assert p.locator("[name=Owner]").is_visible()
-                assert p.locator("[name=Contents]").get_attribute("rows") == "10"
+                assert p.locator("[name=Contents]").evaluate(
+                    "el=>el.scrollHeight>el.clientHeight"
+                )
             save()
             with p.expect_download() as d:
                 click("Download")
@@ -220,6 +237,7 @@ def test(browser, code):
                 p.locator(".code .copy").last.click()
                 p.get_by_text("Copied", exact=True).wait_for()
                 click("Edit")
+                notes_panel()
                 p.locator("[name=Notes]").focus()
                 p.keyboard.press("Control+v")
                 assert p.locator("[name=Notes]").input_value() == data.decode()
@@ -278,6 +296,8 @@ def test(browser, code):
     click("Edit")
     stale = context.new_page()
     stale.goto(p.url)
+    notes_panel(stale)
+    notes_panel()
     stale.locator("[name=Notes]").fill("Keep these changes")
     fill("Notes", "<script>alert(0)</script>")
     context.clear_cookies(name="session")
@@ -303,6 +323,8 @@ def test(browser, code):
     p.locator(".code .copy").first.click()
     p.get_by_text("Copied", exact=True).wait_for()
     click("Edit")
+    extras()
+    button("Change: Notes")
     p.locator("[name=Notes]").focus()
     p.keyboard.press("Control+a")
     p.keyboard.press("Control+v")
@@ -310,7 +332,10 @@ def test(browser, code):
     fill("Notes", "")
     save()
     click("Duplicate")
+    p.locator("[name=Title]").wait_for()
+    button("Change: Finish the sentence")
     assert p.locator("[name=Command]").first.input_value() == entries[-1][1]
+    click("Next")
     save()
     p.get_by_role("button", name="Archive", exact=True).click()
     click("Archive")
@@ -368,9 +393,13 @@ def test(browser, code):
         p.wait_for_url(base + "/")
     click("New Entry")
     assert not p.locator("details[open]").count()
-    fill("Title", "Backup photos")
+
     command = "tar -czf /mnt/nas/photos.tgz \\\n/home/sam/photos"
     fill("Command", command)
+    click("Next")
+    fill("Title", "Backup photos")
+    button("Add details")
+    button("Notes")
     notes = "Keep  both\n  lines"
     fill("Notes", notes)
     save()

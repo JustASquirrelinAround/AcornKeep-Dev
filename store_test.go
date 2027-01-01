@@ -301,7 +301,7 @@ func TestServerUpgrade(t *testing.T) {
 		t.Fatal(body, err, files)
 	}
 	for i, s := range []string{"x", "a", "b", "c", "d", "a", "  ", " nas ", "archive"} {
-		e := Entry{Title: "Test", Type: "General", Server: s, Sentence: true}
+		e := Entry{Title: "Test", Type: "General", Server: s}
 		if e.validate() == "" {
 			t.Fatal("server counted as content")
 		}

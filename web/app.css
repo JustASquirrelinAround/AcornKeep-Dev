@@ -461,9 +461,6 @@ summary {
 summary::marker {
   color: var(--accent);
 }
-#editor > label:last-of-type {
-  margin-bottom: 22px;
-}
 fieldset {
   border: none;
   padding: 0;
@@ -486,38 +483,8 @@ input[type="checkbox"] {
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
-#editor section {
-  background: var(--rail);
-  padding: 1px 16px 16px;
-  border-radius: 7px;
-  margin-bottom: 14px;
-}
-.upload {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-}
-.upload input {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
 details small {
   margin-top: 8px;
-}
-.save {
-  position: sticky;
-  bottom: 0;
-  background: var(--bg);
-  border-top: 1px solid var(--border);
-  padding: 15px 0;
-}
-.save button {
-  min-width: 94px;
-}
-.save a {
-  margin-left: 10px;
 }
 [role="alert"]:not(:empty) {
   margin-bottom: 14px;
@@ -767,5 +734,224 @@ mark {
   }
   .listing .copy svg {
     display: none;
+  }
+}
+.flow,
+.flow > ol,
+.flow li > div,
+.flow label {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.flow > ol {
+  list-style: none;
+  margin-top: 16px;
+}
+.flow li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 18px;
+  padding: 24px 0;
+  margin: 0;
+  border-bottom: 1px solid var(--border);
+}
+.flow li:not([aria-current]) {
+  align-items: center;
+}
+.number {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--control);
+  border-radius: 50%;
+  height: 36px;
+  font-weight: 700;
+  color: var(--muted);
+}
+[aria-current="step"] .number {
+  background: var(--solid);
+  border-color: transparent;
+  color: var(--ink);
+  margin-top: 6px;
+}
+.flow h2,
+.flow h3 {
+  font-size: 20px;
+  margin: 0;
+}
+.flow h3 {
+  font-size: 18px;
+}
+.flow .summary,
+.part header > div {
+  min-width: 0;
+  flex: 1;
+}
+.flow .summary h2 {
+  color: var(--muted);
+  font-weight: 500;
+}
+.flow label {
+  display: block;
+  font-size: 17px;
+  margin-bottom: 14px;
+}
+.flow :is(input, textarea, select) {
+  font-size: 18px;
+  font-weight: 400;
+  margin-top: 5px;
+}
+.flow textarea {
+  resize: none;
+  overflow: hidden;
+}
+.flow textarea[name="Contents"] {
+  height: 15em;
+  overflow: auto;
+  resize: vertical;
+}
+.flow :is(button, a),
+.start summary {
+  font-size: 16px;
+  min-height: 44px;
+}
+.flow .link,
+.flow a {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 3px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+}
+.flow .go {
+  margin-top: 18px;
+  gap: 12px 18px;
+}
+.go .primary {
+  min-width: 108px;
+}
+.flow .sentence {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+}
+.flow .sentence label {
+  display: grid;
+  grid-column: 1/-1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  margin: 0;
+}
+.flow label > span:first-child {
+  font-weight: 700;
+}
+.flow .sentence label > span:first-child {
+  font-size: 26px;
+}
+.flow .sentence textarea,
+.flow input[name="Title"] {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 0;
+  font-size: 22px;
+  padding: 8px;
+  margin: 0;
+}
+.flow .sentence [role="alert"] {
+  grid-column: 2;
+}
+.flow input[name="Title"] {
+  font-weight: 600;
+}
+.flow .start {
+  border: none;
+  margin-top: 8px;
+}
+.start summary {
+  color: var(--muted);
+  padding: 10px 0;
+}
+.flow .part,
+.steps section {
+  border-bottom: 1px solid var(--border);
+  padding: 16px 0;
+}
+.flow .part header:has(+ label),
+.steps {
+  margin-bottom: 12px;
+}
+.flow .steps > button {
+  margin-top: 12px;
+}
+.flow .part fieldset label {
+  display: inline-flex;
+  min-height: 44px;
+  border: 1px solid var(--control);
+  padding: 7px 12px;
+  border-radius: 6px;
+  margin-right: 8px;
+}
+.flow fieldset input {
+  margin: 0;
+}
+.flow .part fieldset label:has(:checked) {
+  background: var(--active);
+  font-weight: 650;
+}
+.flow .offer,
+.flow [role="status"] {
+  border-left: 3px solid var(--accent);
+  padding: 8px 14px;
+  margin-top: 16px;
+}
+.flow .offer .actions {
+  margin-top: 8px;
+}
+.drop {
+  position: fixed;
+  inset: 12px;
+  z-index: 5;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  border: 3px dashed var(--accent);
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .flow li {
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 10px;
+    padding: 18px 0;
+  }
+  .number {
+    height: 28px;
+    font-size: 16px;
+  }
+  .flow .sentence,
+  .flow .sentence label {
+    display: block;
+  }
+  .flow .sentence label > span:first-child {
+    font-size: 21px;
+  }
+  .flow .sentence label + label {
+    margin-top: 12px;
+  }
+  .flow .sentence textarea,
+  .flow input[name="Title"] {
+    font-size: 18px;
+    padding-inline: 3px;
+  }
+  .flow .go {
+    gap: 8px 14px;
+  }
+  .flow .go .primary {
+    min-width: 86px;
+  }
+  .flow .go .link {
+    order: 3;
   }
 }
