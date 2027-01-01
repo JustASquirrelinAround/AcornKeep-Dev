@@ -184,10 +184,12 @@ def test(browser, code):
     fill("q", "photos.timer")
     p.keyboard.press("Enter")
     p.wait_for_url("**/?q=photos.timer")
+    assert p.locator(".result mark").first.inner_text()=="photos.timer"
     shot("search")
     click(entries[-1][0])
     assert p.locator("li").first.inner_text().startswith("Save the timer")
     assert p.locator(".copy").count() == 5
+    assert p.locator("pre mark").first.inner_text()=="photos.timer"
     shot("detail")
     click("Dark mode")
     shot("dark")
@@ -269,6 +271,7 @@ def test(browser, code):
         r"C:\Scripts\Backup.ps1",
         "local.studio.index",
         "systemctl disable",
+        "End of timer",
     ):
         fill("q", text)
         p.get_by_role("button", name="Search", exact=True).press("Enter")
@@ -276,6 +279,9 @@ def test(browser, code):
         assert p.locator(".result").count() == 1
         p.locator(".result").first.press("Enter")
         p.wait_for_url("**/entry?**")
+        if text=="End of timer":
+            p.locator(".preview.expanded mark").wait_for()
+            assert p.locator(".preview mark").bounding_box()["y"] < 740
         p.get_by_text("Entries", exact=True).press("Enter")
         p.wait_for_url(base + "/")
     assert not errors, errors

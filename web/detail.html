@@ -1,7 +1,7 @@
 {{define "detail"}}
 {{with .Entry}}
 <header>
-  <h1>{{.Title}}</h1><a class="button primary" href="/edit?id={{.ID}}&q={{$.Q}}&page={{$.Page}}">Edit</a></header>
+  <h1>{{.Title}}</h1><a class="button" href="/edit?id={{.ID}}&q={{$.Q}}&page={{$.Page}}">Edit</a></header>
 <div class="meta">{{.Type}}{{range .Platforms}} · {{.}}{{end}}</div>
 {{if .Purpose}}
 <p class="plain">{{.Purpose}}</p>{{end}}
@@ -28,14 +28,17 @@
   <header><strong>{{.Name}}</strong>
     <div class="actions">{{template "copy" .Contents}}<a class="button" href="/download?id={{$.Entry.ID}}&file={{$i}}">Download</a>
     </div></header>
-  {{if .Path}}
-  <div class="path">{{.Path}}</div>{{end}}
-  {{if or .Syntax .Owner .Mode}}
-  <div class="path">{{.Syntax}} {{if .Owner}} Owner: {{.Owner}}{{end}} {{if .Mode}} Mode: {{.Mode}}{{end}}</div>{{end}}
+  {{if or .Path .Syntax .Owner .Mode}}
+  <div class="file-meta">
+    {{if .Path}}<span>{{.Path}}</span>{{end}}
+    {{if .Syntax}}<span>{{.Syntax}}</span>{{end}}
+    {{if .Owner}}<span>Owner: {{.Owner}}</span>{{end}}
+    {{if .Mode}}<span>Mode: {{.Mode}}</span>{{end}}
+  </div>{{end}}
+  {{if .Note}}<p class="plain file-note">{{.Note}}</p>{{end}}
   <pre class="preview" id="preview-{{$i}}"><code>{{.Contents}}</code></pre>
   <button type="button" class="expand" aria-controls="preview-{{$i}}" aria-expanded="false" hidden>Show all</button>
-</section>{{if .Note}}
-<p class="plain">{{.Note}}</p>{{end}}{{end}}
+</section>{{end}}
 <form method="post" class="actions end" action="{{if .Archived}}/restore{{else}}/archive{{end}}?id={{.ID}}">
   {{template "csrf" $}}<input type="hidden" name="version" value="{{.Version}}">
   <a class="button" href="/duplicate?id={{.ID}}">Duplicate</a>

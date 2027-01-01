@@ -675,3 +675,9 @@ code {
 [hidden] { display:none!important }
 .preview:not(.expanded) { max-height: 18rem; overflow:hidden }
 .expand { margin: 0 16px 12px }
+
+.file-meta {display:flex;flex-wrap:wrap;gap:4px 18px;padding:9px 16px;border-bottom:1px solid var(--border);color:var(--muted);font:13px/1.5 monospace;white-space:pre-wrap}
+.file-note {margin:12px 16px 0}
+.notes header {margin-top:22px}
+.notes h2 {margin:0}
+mark {background:#ffdb86;color:#40290c;border-radius:2px;scroll-margin:5rem}
