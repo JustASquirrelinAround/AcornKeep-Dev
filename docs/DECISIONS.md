@@ -1,6 +1,6 @@
 # Milestone 1 decisions
 
-The project follows the [plan](PLAN.md). No architecture changes were needed.
+The project follows the [plan](PLAN.md).
 
 ## One binary
 
@@ -31,3 +31,13 @@ SQLite secure_delete clears replaced and deleted records in the live database on
 ## Continuous integration
 
 The owner moved basic CI from Milestone 5 into the Milestone 1 review. GitHub Actions checks main and pull requests to main using read-only repository permissions. It verifies dependencies, runs vet, Go tests and the race detector, builds the standalone executable and runs the Chromium suite. Release packaging and publication remain separate.
+
+## Three-step editor
+
+New Entry, Edit and Duplicate share one React editor. Local state keeps drafts, file uploads, undo and keyboard focus together as sections open and close. Other pages still use Go templates and a small script. Committing the minified bundle keeps Node out of the Go and Docker builds. CI installs pinned dependencies from the lock file, runs the module tests and checks that a rebuild matches the committed bundle.
+
+The sentence maps To to Purpose, run to Command and remember to Notes. The title is suggested only until edited. Optional transformations require an explicit choice. A file or setup step can start an entry without filling either blank. The owner chose a single layout during development, so there is no legacy rendering mode or Sentence flag.
+
+Schema version 3 protects Server from earlier writers that would drop the field on save. It takes the normal snapshot and changes only the version. Existing documents need no rewrite or reindexing. Suggestions use recent unarchived entries. Server is a label, never a network destination.
+
+The two Latin variable fonts come from Fontsource's Atkinson Hyperlegible Next and Mono packages at 6.0.1. Font and bundled JavaScript license texts are in `licenses/`. The Docker build mounts the filtered source read-only while compiling so it needs fewer intermediate layers on hosts using the vfs storage driver.

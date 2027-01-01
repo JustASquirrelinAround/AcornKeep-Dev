@@ -44,7 +44,9 @@ One entry covers one setup, such as a backup job with its timer, service and scr
 | Server | Optional text. Milestone 2 should turn saved names into systems. |
 | Systems, tags, favorite | Optional |
 
-- New Entry opens with Title, Command, Notes and Save. Other sections open when the user asks for them.
+- New Entry starts with a sentence. “To” stores Purpose. “run” stores Command. “remember” stores Notes. Either blank can stand alone. A file or setup step can also start an entry.
+- Name it suggests a title from the purpose until the user changes the name. The entry can be saved here. Add details opens one optional section at a time. Edit starts with summaries and Duplicate opens at the name.
+- Server is searchable text. Suggest up to five recent distinct names from active entries. Never connect to the named server.
 - An entry needs a title and at least one piece of content.
 - Users can edit, duplicate, archive, restore and permanently delete entries. Permanent deletion asks for confirmation.
 - Warn before discarding unsaved changes. Keep the form contents when validation fails.
@@ -92,7 +94,7 @@ Nothing is saved as an entry until the user confirms. Delete the uploaded scan a
 
 ### 3.3 Search
 
-- Search titles, purpose, notes, steps, commands, file names, paths, file contents, systems and tags.
+- Search titles, purpose, server, notes, steps, commands, file names, paths, file contents, systems and tags.
 - Match literal text such as `/etc/systemd/system`, `mount -a`, `C:\Scripts\Backup.ps1`, `%APPDATA%` and `pihole-FTL`.
 - Ignore extra whitespace. Rank literal phrases first, then match all words in any order.
 - Show a short, safe excerpt of the match.
@@ -155,7 +157,7 @@ One backup format is used for manual and automatic backups: a versioned, compres
 
 - Go, with the web app, scan and password reset in one program
 - SQLite with a pure-Go driver, foreign keys enabled and numbered migrations
-- Server-rendered HTML with small amounts of bundled JavaScript
+- Server-rendered HTML with bundled JavaScript. React handles only New Entry, Edit and Duplicate. Commit the production bundle so building with Go or Docker needs no Node installation.
 - A plain text editor with a fixed-width font first. Add a code editor later only if testing shows a need.
 - Linux amd64 and arm64
 - Docker for the web app, running as an unprivileged user with `/data` and `/backups` volumes. No privileged mode, Docker socket or host system mounts.

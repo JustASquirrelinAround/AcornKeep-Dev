@@ -1183,6 +1183,10 @@ main .command .copy {
   margin-top: 9px;
 }
 .summary .mono {
+  display: inline-block;
+  max-width: 100%;
+  white-space: pre-wrap;
+  vertical-align: baseline;
   font-family: var(--fixed);
   background: var(--paper);
   padding: 1px 4px;

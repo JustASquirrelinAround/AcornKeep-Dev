@@ -413,6 +413,129 @@ def test(browser, code):
         assert p.locator("[name=q]").input_value() == " ".join(expected.split())
         p.keyboard.press("Enter")
         p.locator(".result").first.click()
+    # Keyboard, undo, pasted commands, and an unsaved draft.
+    click("New Entry")
+    fill("Purpose", "inspect logs")
+    p.locator("[name=Purpose]").press("Enter")
+    assert p.evaluate("document.activeElement.name") == "Command"
+    fill("Command", "$ first\n$ second")
+    button("Remove the $")
+    assert p.locator("[name=Command]").input_value() == "first\nsecond"
+    button("Undo")
+    assert p.locator("[name=Command]").input_value() == "$ first\n$ second"
+    button("Remove the $")
+    button("Run the last, do the rest first")
+    assert p.locator("[name=Command]").input_value() == "second"
+    button("Undo")
+    button("Keep together")
+    fill("Command", "echo hello")
+    p.keyboard.press("Control+Enter")
+    assert p.locator("[name=Title]").input_value() == "Inspect logs"
+    fill("Title", "My log check")
+    button("Change: Finish the sentence")
+    fill("Purpose", "check logs")
+    click("Next")
+    assert p.locator("[name=Title]").input_value() == "My log check"
+    button("Add details")
+    button("Steps to do first")
+    fill("Text", "first")
+    p.keyboard.press("Enter")
+    p.keyboard.type("second")
+    button("Remove step 1")
+    fill("Text", "updated second")
+    button("Undo")
+    assert p.locator("[name=Text]").evaluate_all("els=>els.map(x=>x.value)") == [
+        "first",
+        "updated second",
+    ]
+    p.keyboard.press("Control+Enter")
+    p.wait_for_url("**/entry?**")
+    assert "updated second" in p.locator("ol").inner_text()
+
+    click("New Entry")
+    fill("Purpose", "reach the router")
+    click("No command, just a note")
+    fill("Notes", "Use port 8443")
+    p.keyboard.press("Enter")
+    p.keyboard.type("on the home network")
+    click("I have a command")
+    assert (
+        p.locator("[name=Command]").input_value()
+        == "Use port 8443\non the home network"
+    )
+    click("No command, just a note")
+    p.keyboard.press("Control+s")
+    p.wait_for_url("**/entry?**")
+    assert p.locator(".notes p").count() == 1 and not p.locator(".command").count()
+    assert p.locator("h1").inner_text() == "Reach the router"
+
+    click("New Entry")
+    p.locator("[name=Purpose]").wait_for()
+    p.evaluate("""() => {
+      document.activeElement.blur();
+      const clipboardData=new DataTransfer()
+      clipboardData.setData("text/plain","echo test");
+      document.body.dispatchEvent(new ClipboardEvent("paste",{clipboardData,bubbles:true}))
+    }""")
+    assert p.locator("[name=Command]").input_value() == "echo test"
+    fill("Command", "")
+    p.evaluate("""() => {
+      const dataTransfer=new DataTransfer()
+      dataTransfer.items.add(new File(["First\\nsecond"],"drop.txt"))
+      document.body.dispatchEvent(new DragEvent("drop",{dataTransfer,bubbles:true}))
+    }""")
+    p.get_by_text("Added drop.txt.").wait_for()
+    assert p.locator("[aria-current=step]").inner_text().startswith("1")
+    click("Next")
+    fill("Title", "Dropped file")
+    save()
+    assert p.locator(".preview").text_content() == "First\nsecond"
+
+    # Prefer a full phrase above files, even with repeated hits in a script.
+    csrf = p.locator("[name=csrf]").first.input_value()
+    sample = dict(
+        Title="Nightly photos sync",
+        Type="General",
+        Command="photos sync && photos sync",
+        Files=[
+            dict(Name="script", Contents="photos\n" * 65 + "<script>alert(1)</script>")
+        ],
+    )
+    result = context.request.post(
+        base + "/save", data=sample, headers={"X-CSRF-Token": csrf}
+    )
+    assert result.ok
+    p.goto(base + "/entry?id=" + result.text() + "&q=photos+sync")
+    assert p.locator(".command mark").count() == 2
+    assert not p.locator(".preview mark").count()
+    assert not p.locator(".preview.expanded").count()
+    p.goto(base + "/entry?id=" + result.text() + "&q=photos")
+    assert p.locator(".preview mark").count() == 65
+    assert not p.locator(".preview.expanded").count()
+    assert p.evaluate("scrollY") == 0
+    assert not p.locator(".preview script").count()
+    assert not p.locator("script[src='/editor.js']").count()
+    for asset in ("next", "mono"):
+        assert (
+            context.request.get(base + "/" + asset + ".woff2").headers["content-type"]
+            == "font/woff2"
+        )
+
+    # Reauthentication on ordinary form submissions must leave data intact.
+    context.clear_cookies(name="session")
+    with p.expect_response("**/archive?id=*") as response:
+        button("Archive")
+    assert response.value.status == 403
+    p.get_by_text("Your session expired.", exact=False).wait_for()
+    context.clear_cookies(name="visitor")
+    fill("password", secret)
+    with p.expect_response("**/login") as response:
+        p.keyboard.press("Enter")
+    assert response.value.status == 403
+    fill("password", secret)
+    p.keyboard.press("Enter")
+    p.wait_for_url(base + "/")
+    assert p.get_by_text("Nightly photos sync", exact=True).is_visible()
     assert not errors, errors
     context.close()
 

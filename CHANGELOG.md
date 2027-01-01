@@ -8,6 +8,12 @@
 
 ### Milestone 1
 
+- Write a sentence, name the entry and add optional details. Copy, edit and duplicate entries with the same field values.
+- Offer to remove terminal prompts and split simple command lists. Support undo, keyboard shortcuts and file drops.
+- Save a searchable server name with schema version 3. Existing documents stay untouched.
+- Keep the first relevant search result in view and highlight repeated matches. Show a fresh sign-in form on expired actions.
+- Use red navigation, bundled Atkinson fonts and a reading order that puts prerequisites before the main command.
+
 - Add Go and Chromium checks for pull requests and changes to main.
 - Split Command and Notes. Copy commands from the list and keep existing text in Notes during the version 2 upgrade.
 - Rebuild search to match extra spaces, multiline commands and words in any order. Prioritize phrases, highlight hits and keep the results page through edits.

@@ -94,3 +94,22 @@ The original Linux amd64 and arm64 archives were built from f43cc55 with Go 1.27
 ## Network listener
 
 With ACORNKEEP_LISTEN unset, the standalone binary answered the health check on loopback and both non-loopback IPv4 addresses on the test host. With ACORNKEEP_LISTEN=127.0.0.1:8787, only loopback answered. These checks used the same host and did not test a separate computer or the site's firewall.
+
+## Three-step editor
+
+Use Node 24 for editor development. Run the following from the repository root before the Go and browser checks. The last command checks for an out-of-date bundle.
+
+```sh
+cd frontend
+npm ci --ignore-scripts
+npm test
+npm run build
+git diff --exit-code -- ../web/editor.js
+cd ..
+```
+
+Go tests cover version 3 snapshots, unchanged JSON, server search and suggestions, and expired sessions. Go statement coverage for this change was 72.0%. Module tests cover name suggestions, restoring original line endings, validation, filtering empty rows, file rejection, undo and conservative paste suggestions. The browser suite exercises command and note entry, keyboard shortcuts, step order, undo after further edits, mixed uploads and file drops. It retains checks for stale edits, recovery, downloads and plain HTTP copying. The old inline error for an entirely empty step was replaced by a check that empty rows are omitted.
+
+The visual review used Chromium at 1280, 820, 390 and 320 px in both themes. Check each stage, each expanded detail, the edit summary, a complete scheduled job and a note. Verify there is no horizontal page overflow and phone controls have at least 44 px of height. Check that Copy stays alongside short commands and the file preview ends on a whole line. Sampled text and control colors met the 4.5:1 and 3:1 targets respectively.
+
+The source Docker build used the trust bundle described above. The image ran setup, save and restart as user 10001. The Go and Docker builds used the checked-in editor bundle. Neither requires Node.

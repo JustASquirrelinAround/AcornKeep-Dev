@@ -10,9 +10,7 @@ Keep a command, a script or a group of configuration files with the steps for se
 
 ## Upgrade an earlier development build
 
-Stop AcornKeep and copy the entire data directory to a safe place. Replace only the executable. The first start creates a private migration snapshot, compacts the database and rebuilds search. Allow room for two additional database copies. Older builds cannot open the upgraded database.
-
-Existing text stays in **Notes**. Move commands to **Command** when you want to copy them separately from the list or entry page. Permanent deletion clears the live record. Older snapshots and backups can still contain it.
+Stop AcornKeep and copy the entire data directory to a safe place. Replace only the executable. Schema version 3 takes a migration snapshot to protect the new Server field. Older builds cannot open the upgraded database. Use test data during development. All entries use the same sentence layout. Permanent deletion clears the live record. Older snapshots and backups can still contain it.
 
 ## Start on Linux without Go
 
@@ -77,9 +75,13 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 
 ## Save your first command
 
-1. Select **New Entry**, enter a title and paste the command into **Command**. Add an explanation in **Notes** if needed.
-2. Select **Save**. Select **Entries**, search for part of the command and open the result.
-3. Select **Copy**. Paste into a text editor to check the result.
+1. Select **New Entry**. Type `check disk space` after **To**. Press Enter and type `df -h` after **run**.
+2. Press Enter again. Keep the suggested name or change it, then choose **Save**. For a note, choose **No command, just a note** in the first step.
+3. Open **Entries**, search for `df -h` and choose **Copy**. Paste into a text editor to check the result.
+
+A name and one piece of content are enough. Skip either blank. Use **Start with a file or steps** to skip both. Use **Add details** for notes, files, steps, type, platform or a server name. Server names are labels. AcornKeep never connects to them.
+
+Ctrl+Enter continues from the sentence and saves from the other steps. Ctrl+S saves from anywhere. On macOS use Command instead of Ctrl. Shift+Enter inserts a line in an instruction or purpose. If a pasted command includes prompts or several simple commands, review any suggestions before applying them. Undo is available until the next removal or transformation, or until you save.
 
 | Platform to document | Example command | Example file path |
 | --- | --- | --- |
@@ -87,12 +89,23 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 | Windows | `Get-Service` | `C:\Scripts\Backup.ps1` |
 | macOS | `lpstat -p` | `~/Library/LaunchAgents/index.plist` |
 
-Open **Files** to upload text or add a file by hand. Upload the original for exact bytes. Each file can contain up to 1 MiB of UTF-8 text. The entire save request, including JSON escaping, can be up to 8 MiB. Use **Download** for byte-exact copies. Clipboard line endings can change by platform. Save UTF-16 files as UTF-8 before uploading.
+Select **Choose a file**, drop files onto the page or select **Write a file**. Upload the original for exact bytes. Each file can contain up to 1 MiB of UTF-8 text. The entire save request, including JSON escaping, can be up to 8 MiB. Use **Download** for byte-exact copies. Clipboard line endings can change by platform. Save UTF-16 files as UTF-8 before uploading.
 
 If your session expires while editing, leave the editor open. Sign in from a second tab and select **Save** again in the first. A newer edit in another tab will block the save and leave your draft intact.
 
-Add instructions under **Setup steps**, **Check it works** or **Undo**. Each step can include a command. Search ignores case and extra spaces. Exact phrases appear first, followed by entries containing all the words in any order. Search the **Archive** separately. To delete an entry, archive it, open it in the archive and confirm permanent deletion.
+Add instructions under **Steps to do first**, **How to check it works** or **How to undo it**. Each step can include a command. Search ignores case and extra spaces. Exact phrases appear first, followed by entries containing all the words in any order. Search the **Archive** separately. To delete an entry, archive it, open it in the archive and confirm permanent deletion.
 
 ## Development
 
 Read [AGENTS.md](AGENTS.md) and the [plan](docs/PLAN.md). See the [checklist](docs/CHECKLIST.md), [test notes](docs/TESTING.md), [decisions](docs/DECISIONS.md) and [changelog](CHANGELOG.md).
+
+To change the editor, use Node.js 24 and run the following in the project directory. Commit the rebuilt `web/editor.js` with the source. Rebuild the Go binary to embed changes.
+
+```sh
+cd frontend
+npm ci --ignore-scripts
+npm test
+npm run build
+cd ..
+CGO_ENABLED=0 go build -o acornkeep .
+```

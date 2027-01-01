@@ -18,6 +18,8 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Separate Command and Notes, migrate existing entries and clear obsolete text from the live database.
 - [x] Rank phrases, highlight file matches and check both themes at 1280, 390 and 320 px.
 - [x] Add a read-only CI workflow for the Go and browser checks.
+- [x] Three-step editor, recent server labels, note mode, optional command cleanup and undo.
+- [x] Local fonts, editor build verification and layout checks at 1280, 820, 390 and 320 px.
 - [ ] Owner review before Milestone 2.
 
 ## Known limits
