@@ -128,7 +128,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Write(icon)
 		return
 	}
-	if path == "/app.css" || path == "/app.js" || path == "/theme.js" {
+	if path == "/editor.js" || path == "/app.css" || path == "/app.js" || path == "/theme.js" {
 		http.FileServer(http.FS(assets)).ServeHTTP(w, r)
 		return
 	}

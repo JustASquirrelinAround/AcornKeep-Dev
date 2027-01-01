@@ -1,3 +1,4 @@
 /data/
 /acornkeep
 *.db*
+/frontend/node_modules/
