@@ -81,8 +81,8 @@ function edit(form) {
       return field.value.replaceAll("\n", "\r\n");
     return field.value;
   }
-  const basic = ["Title", "Notes", "Purpose", "Type"];
-  for (const key of basic) load(form.elements[key], entry[key]);
+  const basic = ["Title", "Command", "Notes", "Purpose", "Type"];
+  for (const key of basic) load(one(`[name="${key}"]`, form), entry[key]);
   function order(parent) {
     all("section", parent).forEach((row, i) => {
       if (!one(".up", row)) return;
@@ -162,7 +162,7 @@ function edit(form) {
   form.onsubmit = async (event) => {
     event.preventDefault();
     if (submit.disabled) return;
-    for (const key of basic) entry[key] = read(form.elements[key]);
+    for (const key of basic) entry[key] = read(one(`[name="${key}"]`, form));
     entry.Platforms = all("[name=platform]:checked").map((f) => f.value);
     entry.Files = items(files);
     entry.Steps = groups.map(items);

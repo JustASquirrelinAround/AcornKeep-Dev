@@ -33,7 +33,8 @@ One entry covers one setup, such as a backup job with its timer, service and scr
 | --- | --- |
 | Title | Required |
 | What is this for? | Plain text |
-| Notes or command | Plain text. Markdown is optional. |
+| Command | Optional fixed-width text with Copy |
+| Notes | Optional plain text with its own Copy |
 | Files | Zero or more text files |
 | Setup steps | Ordered text, each with an optional command |
 | Check it works | Ordered text, each with an optional command |
@@ -42,7 +43,7 @@ One entry covers one setup, such as a backup job with its timer, service and scr
 | Platform | Linux, Windows, macOS or Other. Optional, multiple allowed. |
 | Systems, tags, favorite | Optional |
 
-- New Entry opens with Title, Notes or command, and Save. Other sections open when the user asks for them.
+- New Entry opens with Title, Command, Notes and Save. Other sections open when the user asks for them.
 - An entry needs a title and at least one piece of content.
 - Users can edit, duplicate, archive, restore and permanently delete entries. Permanent deletion asks for confirmation.
 - Warn before discarding unsaved changes. Keep the form contents when validation fails.
@@ -92,6 +93,7 @@ Nothing is saved as an entry until the user confirms. Delete the uploaded scan a
 
 - Search titles, purpose, notes, steps, commands, file names, paths, file contents, systems and tags.
 - Match literal text such as `/etc/systemd/system`, `mount -a`, `C:\Scripts\Backup.ps1`, `%APPDATA%` and `pihole-FTL`.
+- Ignore extra whitespace. Rank literal phrases first, then match all words in any order.
 - Show a short, safe excerpt of the match.
 - Filter by system, tag, type, platform and favorite. Hide archived entries unless the user includes them.
 - Page the results.

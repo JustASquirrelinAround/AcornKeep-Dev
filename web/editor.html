@@ -4,7 +4,8 @@
 <form method="post" id="editor" data-entry="{{.Entry | json}}">
   {{template "csrf" .}}
   <label>Title<input name="Title" required autofocus></label>
-  <label>Notes or command<textarea name="Notes" rows="6" spellcheck="false"></textarea></label>
+  <label>Command<textarea name="Command" rows="3" spellcheck="false"></textarea></label>
+  <label>Notes<textarea name="Notes" rows="4"></textarea></label>
   <details {{if or .Entry.Purpose .Entry.Platforms (ne .Entry.Type "General")}}open{{end}}>
     <summary>Purpose, type and platform</summary>
     <label>What is this for?<textarea name="Purpose" rows="2"></textarea></label>

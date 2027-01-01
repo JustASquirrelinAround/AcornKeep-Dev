@@ -2,6 +2,7 @@ package main
 
 import (
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"path/filepath"
@@ -170,5 +171,57 @@ func TestRankedSearch(t *testing.T) {
 	}
 	if len(seen) != pageSize+3 {
 		t.Fatal("missing result")
+	}
+}
+
+func TestUpgradeNotesAndCommand(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "old.db")
+	old, err := sql.Open("sqlite3", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = old.Exec(migrations[0] + "PRAGMA user_version=1;"); err != nil {
+		t.Fatal(err)
+	}
+	notes := "  legacy\r\n   notes  \n"
+	raw, _ := json.Marshal(map[string]string{"Title": "Upgrade", "Type": "General", "Notes": notes})
+	if _, err = old.Exec("INSERT INTO entries(body,modified,searchable) VALUES(?,1,'old')", string(raw)); err != nil {
+		t.Fatal(err)
+	}
+	old.Close()
+	db, err := openDB(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	e, err := get(db, 1)
+	if err != nil || e.Command != "" || e.Notes != notes {
+		t.Fatal("migration changed notes", err)
+	}
+	snapshots, _ := filepath.Glob(path + ".v1.*.bak")
+	var v int
+	if err = db.QueryRow("PRAGMA user_version").Scan(&v); err != nil || v != 2 || len(snapshots) != 1 {
+		t.Fatal("upgrade safeguard", err)
+	}
+	if r, _, err := search(db, "legacy notes", false, 0); err != nil || len(r) != 1 {
+		t.Fatal("old index", err)
+	}
+	e.Notes = ""
+	e.Command = " echo test\r\n  "
+	if e.validate() != "" {
+		t.Fatal("command alone rejected")
+	}
+	if _, err = save(db, e); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = save(db, e); !errors.Is(err, conflict) {
+		t.Fatal("stale command")
+	}
+	got, err := get(db, 1)
+	if err != nil || got.Command != e.Command {
+		t.Fatal("changed command", err)
+	}
+	if r, _, err := search(db, "echo", false, 0); err != nil || len(r) != 1 {
+		t.Fatal("missing command", err)
 	}
 }

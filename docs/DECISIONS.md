@@ -19,3 +19,7 @@ Schema versions use SQLite's user_version. Existing nonempty databases get a sna
 Setup requires a one-time code to prevent a visitor claiming a new installation. Bcrypt protects the owner password. Sessions use random tokens with only digests stored in SQLite. Request tokens and Go's origin checks prevent another site from submitting changes. The same-origin referrer policy keeps external sites from receiving notebook URLs while allowing origin checks over plain HTTP. The content policy blocks framing and unbundled scripts. Direct client addresses limit password attempts to eight per minute. Behind a proxy, clients share this limit.
 
 The owner chose `0.0.0.0:8787` as the default so a headless server can be set up from another computer. The wildcard uses IPv4 explicitly to avoid publishing on IPv6 too. Restrict access to trusted devices at the firewall. For host-only access use `ACORNKEEP_LISTEN=127.0.0.1:8787` or publish the Docker port on host loopback. The unprivileged runtime image contains just the executable and data directories.
+
+## Separate Command and Notes
+
+The owner approved separate fields so Copy can take just the command. Version 2 keeps all previous text in Notes and leaves Command empty. Older builds refuse version 2 to prevent accidental loss of Command. The same migration rebuilds search text with normalized whitespace. It preserves the JSON documents, including their whitespace and file bytes.

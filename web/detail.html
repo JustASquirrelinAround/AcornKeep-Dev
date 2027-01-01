@@ -5,10 +5,15 @@
 <div class="meta">{{.Type}}{{range .Platforms}} · {{.}}{{end}}</div>
 {{if .Purpose}}
 <p class="plain">{{.Purpose}}</p>{{end}}
-{{if .Notes}}
+{{if .Command}}
 <section class="code">
-  <header>
-    <h2>Notes or command</h2>{{template "copy" .Notes}}</header><pre><code>{{.Notes}}</code></pre>
+  <header><h2>Command</h2>{{template "copy" .Command}}</header>
+  <pre><code>{{.Command}}</code></pre>
+</section>{{end}}
+{{if .Notes}}
+<section class="notes">
+  <header><h2>Notes</h2>{{template "copy" .Notes}}</header>
+  <p class="plain">{{.Notes}}</p>
 </section>{{end}}
 {{range $i,$g:=.Steps}}{{if $g}}
 <h2>{{index groups $i}}</h2>

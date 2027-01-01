@@ -71,7 +71,7 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 
 ## Save your first command
 
-1. Select **New Entry**, enter a title and paste the command into **Notes or command**.
+1. Select **New Entry**, enter a title and paste the command into **Command**. Add an explanation in **Notes** if needed.
 2. Select **Save**. Select **Entries**, search for part of the command and open the result.
 3. Select **Copy**. Paste into a text editor to check the result.
 
@@ -83,7 +83,7 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 
 Open **Files** to upload text or add a file by hand. Upload the original for exact bytes. Each file can contain up to 1 MiB of UTF-8 text. The entire save request, including JSON escaping, can be up to 8 MiB. Use **Download** for byte-exact copies. Clipboard line endings can change by platform. Save UTF-16 files as UTF-8 before uploading.
 
-Add instructions under **Setup steps**, **Check it works** or **Undo**. Each step can include a command. Search matches literal text without regard to case. Search the **Archive** separately. To delete an entry, archive it, open it in the archive and confirm permanent deletion.
+Add instructions under **Setup steps**, **Check it works** or **Undo**. Each step can include a command. Search ignores case and extra spaces. Exact phrases appear first, followed by entries containing all the words in any order. Search the **Archive** separately. To delete an entry, archive it, open it in the archive and confirm permanent deletion.
 
 ## Development
 

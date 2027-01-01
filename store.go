@@ -116,12 +116,12 @@ func migrate(db *sql.DB, path string) error {
 type File struct{ Name, Path, Syntax, Contents, Note, Owner, Mode string }
 type Step struct{ Text, Command string }
 type Entry struct {
-	ID, Version                 int64
-	Archived                    bool
-	Title, Purpose, Notes, Type string
-	Platforms                   []string
-	Files                       []File
-	Steps                       [3][]Step
+	ID, Version                          int64
+	Archived                             bool
+	Title, Purpose, Command, Notes, Type string
+	Platforms                            []string
+	Files                                []File
+	Steps                                [3][]Step
 }
 
 var types = []string{"General", "Script", "Scheduled job", "Service", "Config change"}
@@ -140,7 +140,7 @@ func (e Entry) validate() string {
 			return "Choose a listed platform."
 		}
 	}
-	content := strings.TrimSpace(e.Purpose+e.Notes) != ""
+	content := strings.TrimSpace(e.Purpose+e.Command+e.Notes) != ""
 	for _, f := range e.Files {
 		if strings.TrimSpace(f.Name) == "" {
 			return "Give each file a name."
@@ -165,7 +165,7 @@ func (e Entry) validate() string {
 }
 
 func (e Entry) fields() []string {
-	a := []string{e.Title, e.Purpose, e.Notes, e.Type}
+	a := []string{e.Title, e.Purpose, e.Command, e.Notes, e.Type}
 	a = append(a, e.Platforms...)
 	for _, f := range e.Files {
 		a = append(a, f.Name, f.Path, f.Contents, f.Note, f.Owner, f.Mode, f.Syntax)
@@ -238,7 +238,7 @@ type Result struct {
 func excerpt(e Entry, q string) string {
 	fields := e.fields()
 	if q == "" {
-		fields = []string{e.Purpose, e.Notes}
+		fields = []string{e.Purpose, e.Command, e.Notes}
 		for _, f := range e.Files {
 			fields = append(fields, f.Name)
 		}

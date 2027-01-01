@@ -78,7 +78,7 @@ def test(browser, code):
             click("Save")
             p.get_by_role("alert").wait_for()
             assert p.locator("[name=Title]").input_value() == title
-        fill("Notes", notes)
+        fill("Command", notes)
         if i == 0:
             save()
             click("Entries")
@@ -125,7 +125,7 @@ def test(browser, code):
                 click("Setup steps")
                 click("Add step")
                 fill("Text", "Enable the timer after saving the unit file.")
-                fill("Command", "systemctl enable --now photos.timer")
+                p.locator(".steps [name=Command]").first.fill("systemctl enable --now photos.timer")
                 click("Add step")
                 p.locator("[name=Text]").last.fill(
                     "Save the timer in the system folder."
@@ -193,15 +193,22 @@ def test(browser, code):
     click("Cancel")
     assert "/edit" in p.url
     save()
-    assert p.locator("pre").first.inner_text() == "<script>alert(0)</script>"
+    assert p.locator(".notes p").inner_text() == "<script>alert(0)</script>"
     stale.get_by_text("Save", exact=True).click()
     stale.get_by_text("This entry changed", exact=False).wait_for()
     assert stale.locator("[name=Notes]").input_value() == "Keep these changes"
     stale.close()
+    p.locator(".code .copy").first.click()
+    p.get_by_text("Copied",exact=True).wait_for()
     click("Edit")
-    fill("Notes", entries[-1][1])
+    p.locator("[name=Notes]").focus()
+    p.keyboard.press("Control+a")
+    p.keyboard.press("Control+v")
+    assert p.locator("[name=Notes]").input_value()==entries[-1][1]
+    fill("Notes", "")
     save()
     click("Duplicate")
+    assert p.locator("[name=Command]").first.input_value()==entries[-1][1]
     save()
     p.get_by_role("button", name="Archive", exact=True).click()
     click("Archive")
