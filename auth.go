@@ -145,6 +145,11 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 		return
 	}
+	if path == "/csrf" && r.Method == "GET" {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		fmt.Fprint(w, p.CSRF)
+		return
+	}
 	if path == "/logout" && r.Method == "POST" {
 		if _, err := a.db.Exec("DELETE FROM sessions WHERE token=?", digest(token)); err != nil {
 			failure(w)

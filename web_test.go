@@ -51,6 +51,10 @@ func TestAccess(t *testing.T) {
 	token := digest("csrf" + session.Value)
 	body := `{"Type":"General","Title":"example","Notes":"<script>alert()</script>","Files":[{"Name":"../file","Contents":"abc\r\n"}]}`
 	request("/save", body, "", 403)
+	request("/save", body, "wrong", 403)
+	if request("/csrf", "", "", 200) != token {
+		t.Fatal("wrong session token")
+	}
 	request("/save", body, token, 200)
 	request("/save", `{"Type":"General","Title":"example"}`, token, 422)
 	request("/save", `{"Type":"General","ID":1,"Version":9,"Title":"stale","Notes":"x"}`, token, 409)

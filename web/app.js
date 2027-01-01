@@ -169,7 +169,7 @@ function edit(form) {
     submit.disabled = true;
     error.textContent = "";
     try {
-      const response = await fetch("/save", {
+      const send = () => fetch("/save", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -177,6 +177,17 @@ function edit(form) {
         },
         body: JSON.stringify(entry),
       });
+      let response = await send();
+      if (response.status === 403) {
+        // A different tab can renew the session while this form is still open.
+        const current = await fetch("/csrf", { mode: "same-origin", redirect: "manual" });
+        if (!current.ok) {
+          error.textContent = "Sign in in another tab, then return here and select Save.";
+          return;
+        }
+        form.elements.csrf.value = await current.text();
+        response = await send();
+      }
       const result = await response.text();
       if (!response.ok) error.textContent = result;
       else if (/^\d+$/.test(result)) {
