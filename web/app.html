@@ -50,6 +50,11 @@
       </form>
       {{else if eq .Mode "list"}}
       <h1>{{if .Archive}}Archive{{else}}Entries{{end}}</h1>
+      {{if .ArchivedID}}
+      <form class="actions" method="post" action="/restore?id={{.ArchivedID}}">
+        {{template "csrf" .}}<input type="hidden" name="version" value="{{.ArchivedVersion}}">
+        <span role="status">Entry archived.</span><button>Undo</button>
+      </form>{{end}}
       <form class="search">{{if .Archive}}<input type="hidden" name="archive" value="1">{{end}}
         <label>{{template "icon" "search"}}<input name="q" type="search" placeholder="Search entries" aria-label="Search" value="{{.Q}}"></label>
         <button>Search</button>

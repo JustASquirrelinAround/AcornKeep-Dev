@@ -216,6 +216,10 @@ def test(browser, code):
     click("Restore")
     click("Copy of Nightly photo sync")
     p.get_by_role("button", name="Archive", exact=True).click()
+    assert p.get_by_role("status").inner_text()=="Entry archived."
+    click("Undo")
+    click("Copy of Nightly photo sync")
+    p.get_by_role("button", name="Archive", exact=True).click()
     click("Archive")
     click("Copy of Nightly photo sync")
     click("Delete permanently")

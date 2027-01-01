@@ -29,11 +29,12 @@ var templates = template.Must(template.New("app").Funcs(template.FuncMap{
 }).ParseFS(assets, "*.html"))
 
 type Page struct {
-	CSRF, Mode, Error, Q  string
-	Signed, Archive, More bool
-	Page                  int
-	Entry                 Entry
-	Results               []Result
+	CSRF, Mode, Error, Q        string
+	Signed, Archive, More       bool
+	Page                        int
+	Entry                       Entry
+	Results                     []Result
+	ArchivedID, ArchivedVersion int64
 }
 
 func render(w http.ResponseWriter, p Page) {
@@ -102,6 +103,10 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 			return
 		}
 		target := "/"
+		if path == "/archive" {
+			version, _ := strconv.ParseInt(v, 10, 64)
+			target = fmt.Sprintf("/?archived=%d&version=%d", id, version+1)
+		}
 		if path == "/delete" {
 			target = "/?archive=1"
 		}
@@ -120,6 +125,12 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 		return
 	case "/":
 		p.Mode = "list"
+		if n, _ := strconv.ParseInt(q.Get("archived"), 10, 64); n > 0 {
+			e, err := get(a.db, n)
+			if err == nil && e.Archived && strconv.FormatInt(e.Version, 10) == q.Get("version") {
+				p.ArchivedID, p.ArchivedVersion = n, e.Version
+			}
+		}
 		var err error
 		p.Results, p.More, err = search(a.db, p.Q, p.Archive, p.Page)
 		if err != nil {
