@@ -291,13 +291,29 @@ func result(id int64, e Entry, q string) Result {
 			continue
 		}
 		for _, file := range e.Files {
-			if snippet := excerpt(Entry{Files: []File{file}}.fields(), term); snippet != "" {
+			if snippet := fileMatch(file, term); snippet != "" {
 				r.Found = "Found in " + file.Name + ": " + snippet
 				return r
 			}
 		}
-		r.Found = "Found: " + excerpt(e.fields(), term)
+		if !strings.Contains(normalized(r.Excerpt), term) {
+			r.Excerpt = excerpt(e.fields(), term)
+		}
+		r.Found = "Found: " + r.Excerpt
 		break
 	}
 	return r
+}
+
+// Show the matching configuration line without spilling into adjacent settings.
+func fileMatch(f File, term string) string {
+	if snippet := excerpt([]string{f.Name, f.Path, f.Note, f.Owner, f.Mode, f.Syntax}, term); snippet != "" {
+		return snippet
+	}
+	for line := range strings.Lines(f.Contents) {
+		if strings.Contains(strings.ToLower(line), term) {
+			return excerpt([]string{line}, term)
+		}
+	}
+	return ""
 }
