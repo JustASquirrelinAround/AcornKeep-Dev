@@ -192,7 +192,13 @@ function edit(form) {
       if (!response.ok) error.textContent = result;
       else if (/^\d+$/.test(result)) {
         dirty = false;
-        location.assign("/entry?id=" + result);
+        const target = new URL("/entry",location.origin);
+        target.searchParams.set("id",result);
+        const previous = new URLSearchParams(location.search);
+        for (const key of ["q","page"]) {
+          if (previous.has(key)) target.searchParams.set(key,previous.get(key));
+        }
+        location.assign(target);
       } else error.textContent = "Sign in again before saving.";
     } catch {
       error.textContent =

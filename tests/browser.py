@@ -175,6 +175,10 @@ def test(browser, code):
     shot("phone")
     click("Edit")
     shot("editor")
+    assert "q=photos.timer" in p.url and "page=0" in p.url
+    click("Cancel")
+    assert "q=photos.timer" in p.url
+    click("Edit")
     stale = context.new_page()
     stale.goto(p.url)
     stale.locator("[name=Notes]").fill("Keep these changes")
@@ -193,6 +197,7 @@ def test(browser, code):
     click("Cancel")
     assert "/edit" in p.url
     save()
+    assert "q=photos.timer" in p.url and "page=0" in p.url
     assert p.locator(".notes p").inner_text() == "<script>alert(0)</script>"
     stale.get_by_text("Save", exact=True).click()
     stale.get_by_text("This entry changed", exact=False).wait_for()

@@ -34,7 +34,7 @@
     <div role="alert">
     </div>
     <div class="actions">
-      <button class="primary">Save</button><a href="{{if .Entry.ID}}/entry?id={{.Entry.ID}}{{else}}/{{end}}">Cancel</a>
+      <button class="primary">Save</button><a href="{{if .Entry.ID}}/entry?id={{.Entry.ID}}&q={{.Q}}&page={{.Page}}{{else}}/{{end}}">Cancel</a>
     </div>
   </div>
 </form>
