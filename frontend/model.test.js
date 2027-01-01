@@ -63,3 +63,17 @@ test("omit empty rows without changing whitespace or saving UI state", () => {
     ["where", "notes", "setup", "type"],
   );
 });
+test("keep good files and name invalid UTF-8, null and large files", async () => {
+  const raw = "\ufeffa\r\n";
+  const { accepted, errors } = await model.readFiles([
+    new File([raw], "ok"),
+    new File([new Uint8Array([255])], "bad"),
+    new File(["\0"], "binary"),
+    new File(["a".repeat(1048577)], "big"),
+  ]);
+  assert.equal(accepted[0].Contents, raw);
+  assert.deepEqual(
+    errors.map((x) => x.split(":")[0]),
+    ["bad", "binary", "big"],
+  );
+});

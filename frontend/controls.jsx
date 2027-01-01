@@ -241,3 +241,28 @@ export function Steps({ rows, change, remove, focus, issue }) {
     </div>
   );
 }
+export function FileFields({ row, change, issue }) {
+  const field = (name, label, options = {}) => (
+    <Field {...{ name, label, row, change, issue, ...options }} />
+  );
+  return (
+    <>
+      {field("Name", "File name")}
+      {field("Path", "Where it goes", { spellCheck: false })}
+      {field("Contents", "Contents", { lines: true, mono: true })}
+      <details
+        open={
+          Boolean(row.Note || row.Syntax || row.Owner || row.Mode) || undefined
+        }
+      >
+        <summary>More file details</summary>
+        {field("Note", "Note", { lines: true })}
+        {field("Syntax", "Syntax")}
+        <div className="pair">
+          {field("Owner", "Owner")}
+          {field("Mode", "Permission mode")}
+        </div>
+      </details>
+    </>
+  );
+}
