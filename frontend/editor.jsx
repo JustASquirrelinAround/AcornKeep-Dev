@@ -26,6 +26,7 @@ import { persist } from "./request.js";
 const root = document.getElementById("editor");
 const original = draft(JSON.parse(root.dataset.entry));
 const duplicate = location.pathname === "/duplicate";
+const editing = Boolean(original.ID && !duplicate);
 const options = JSON.parse(root.dataset.options);
 const short = (text) => (text?.length > 100 ? text.slice(0, 99) + "…" : text);
 const idFor = (key) =>
@@ -36,7 +37,9 @@ const idFor = (key) =>
 function Editor() {
   const [entry, setEntry] = useState(original);
   const [step, setStep] = useState(initialStep(original, duplicate));
-  const [note, setNote] = useState(!original.Command && !!original.Notes);
+  const [note, setNote] = useState(
+    !original.Command && !original.CommandDescription && !!original.Notes,
+  );
   const [named, setNamed] = useState(Boolean(original.ID || duplicate));
   const e = named
     ? entry
@@ -56,7 +59,7 @@ function Editor() {
     picker = useRef(null),
     uploads = useRef(Promise.resolve());
   const [target, focusAt] = useState(
-    step === 1
+    step === 1 && !editing
       ? { id: "Purpose-entry" }
       : step === 2
         ? { id: "Title-entry" }
@@ -186,12 +189,13 @@ function Editor() {
     if (key !== "Enter") return;
     if (mod) {
       event.preventDefault();
-      step === 1 ? next() : save();
+      step === 1 && !editing ? next() : save();
       return;
     }
     if (event.shiftKey || step === 3 || event.target.closest(".steps")) return;
     const action = enterAction(event.target.name, event.target.value);
     if (!action) return;
+    if (editing && action === "next") return;
     event.preventDefault();
     if (action === "focus") focus(second + "-entry");
     if (action === "next") next();
@@ -309,12 +313,15 @@ function Editor() {
     setDetail(null);
     focus("undo-action");
   }
-  function applyOffer(command, rows = []) {
+  function applyOffer(command, rows = [], comment = "") {
+    const description = [e.CommandDescription, comment]
+      .filter(Boolean)
+      .join("\n");
     const ids = new Set(rows.map((r) => r._id));
     const before = e.Command;
-    const steps = e.Steps.with(0, [...rows, ...e.Steps[0]]);
+    const steps = e.Steps.with(0, [...e.Steps[0], ...rows]);
     if (rows.length) setUsed([...new Set([...used, "setup"])]);
-    change({ Command: command, Steps: steps });
+    change({ Command: command, CommandDescription: description, Steps: steps });
     remember(rows.length ? "Commands split." : "Prompt removed.", () => {
       const now = latest.current;
       const keep = now.Steps[0].filter(
@@ -323,6 +330,10 @@ function Editor() {
       if (!keep.length && rows.length && !used.includes("setup"))
         setUsed((list) => list.filter((k) => k !== "setup"));
       return {
+        CommandDescription:
+          now.CommandDescription === description
+            ? e.CommandDescription
+            : now.CommandDescription,
         Command: now.Command === command ? before : before + "\n" + now.Command,
         Steps: now.Steps.with(0, keep),
       };
@@ -332,7 +343,7 @@ function Editor() {
   const offer =
     !note && ((!original.ID && !duplicate) || e.Command !== original.Command);
   const prompt = offer && !dismiss.prompt && /^\$ /m.test(e.Command);
-  const split = offer && !prompt && !dismiss.split && splitCommands(e.Command);
+  const split = !note && !prompt && !dismiss.split && splitCommands(e.Command);
   function summary(key) {
     if (key === "where")
       return [e.Server, ...e.Platforms].filter(Boolean).join(", ");
@@ -482,7 +493,8 @@ function Editor() {
       <Button onClick={addFile}>Write a file</Button>
     </>
   );
-  const withSetup = !note && e.Steps[0].length > 0;
+  const withSetup = e.Steps[0].length > 0;
+  const sequence = editing || withSetup || !!e.CommandDescription;
   const description = (e.Purpose || e[second]) && (
     <>
       {e.Purpose && <strong>{short(e.Purpose)}</strong>}
@@ -514,10 +526,10 @@ function Editor() {
             enabled
             open={() => go(1)}
           >
-            <div className={withSetup ? "sequence" : "sentence"}>
+            <div className={sequence ? "sequence" : "sentence"}>
               <Field
                 name="Purpose"
-                label={note ? "Topic" : withSetup ? "Purpose" : "To"}
+                label={note ? "Topic" : sequence ? "Purpose" : "To"}
                 lines
                 row={e}
                 issue={issue}
@@ -532,10 +544,21 @@ function Editor() {
                   {panel("setup")}
                 </section>
               )}
+              {!note &&
+                (withSetup || (sequence && e.CommandDescription != null)) && (
+                  <Field
+                    name="CommandDescription"
+                    label="Main command description"
+                    placeholder="Optional"
+                    lines
+                    row={e}
+                    change={change}
+                  />
+                )}
               <Field
                 key={second}
                 name={second}
-                label={note ? "Note" : withSetup ? "Main command" : "run"}
+                label={note ? "Note" : sequence ? "Main command" : "run"}
                 lines
                 mono={!note}
                 row={e}
@@ -568,7 +591,11 @@ function Editor() {
                 <div className="actions">
                   <Button
                     onClick={() =>
-                      applyOffer(split.last, split.setup.map(item))
+                      applyOffer(
+                        split.last,
+                        split.setup.map(item),
+                        split.description,
+                      )
                     }
                   >
                     Split into steps
@@ -582,7 +609,7 @@ function Editor() {
                 </div>
               </div>
             ) : null}
-            {!e[note ? "Command" : "Notes"] && (
+            {!e.CommandDescription && !e[note ? "Command" : "Notes"] && (
               <Button
                 className="link"
                 onClick={() => {
@@ -604,14 +631,18 @@ function Editor() {
               </div>
             )}
             {actions(
-              <>
-                <Button className="primary" onClick={next}>
-                  Next
-                </Button>
-                <Button className="quickSave" onClick={() => save()}>
-                  {busy ? "Saving…" : "Save"}
-                </Button>
-              </>,
+              editing ? (
+                saveButton
+              ) : (
+                <>
+                  <Button className="primary" onClick={next}>
+                    Next
+                  </Button>
+                  <Button className="quickSave" onClick={() => save()}>
+                    {busy ? "Saving…" : "Save"}
+                  </Button>
+                </>
+              ),
             )}
           </Stage>
           <Stage
@@ -671,7 +702,7 @@ function Editor() {
                   names[k] || e.Files.find((f) => f._id === k).Name || "File",
               )
               .join(", ")}
-            enabled={content(e) && (step === 0 || !!keys.length)}
+            enabled={content(e) && (editing || !!keys.length)}
             open={() => go(3)}
           >
             <div id="extras">

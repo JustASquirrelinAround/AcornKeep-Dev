@@ -11,6 +11,7 @@ test("retain comments, whitespace and continued lines", () => {
   assert.deepEqual(splitCommands("# save\r\n" + command + "\r\ncheck"), {
     setup: [{ Text: "save", Command: command }],
     last: "check",
+    description: "",
   });
   assert.equal(splitCommands("abc\n".repeat(12)).setup.length, 11);
 });
@@ -36,4 +37,34 @@ test("decline scripts, ambiguous input and long lists", () => {
     'one "two\nthree"',
   ])
     assert.equal(splitCommands(text), undefined, text);
+});
+test("associate each timer comment with the following command", () => {
+  const text = [
+    "# Load the new timer",
+    "sudo systemctl daemon-reload",
+    "# Turn it on now and at every boot",
+    "sudo systemctl enable --now photos.timer",
+    "# Check the next run time",
+    "systemctl list-timers photos.timer",
+  ];
+  const expected = {
+    setup: [
+      { Text: text[0].slice(2), Command: text[1] },
+      { Text: text[2].slice(2), Command: text[3] },
+    ],
+    description: text[4].slice(2),
+    last: text[5],
+  };
+  for (const newline of ["\n", "\r\n"]) {
+    assert.deepEqual(splitCommands(text.join(newline)), expected);
+    assert.deepEqual(
+      splitCommands(text.join("\\" + newline).replace(/^#/gm, "\\#")),
+      expected,
+    );
+  }
+  assert.deepEqual(splitCommands("one\r\n# first\r\n# second\r\ntwo"), {
+    setup: [{ Text: "", Command: "one" }],
+    description: "first\r\nsecond",
+    last: "two",
+  });
 });

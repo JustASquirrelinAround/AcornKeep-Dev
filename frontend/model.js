@@ -14,10 +14,15 @@ export const hasText = (row) =>
     ([key, value]) => !key.startsWith("_") && filled(value),
   );
 export const content = (e) =>
-  [e.Command, e.Purpose, e.Notes].some(filled) ||
+  [e.Command, e.Purpose, e.Notes, e.CommandDescription].some(filled) ||
   e.Files.some(hasText) ||
   e.Steps.some((group) => group.some(hasText));
-export const initialStep = (e, duplicate) => (duplicate ? 2 : e.ID ? 0 : 1);
+export function initialStep(e, duplicate) {
+  if (duplicate) return 2;
+  if (!e.ID || e.Command || e.CommandDescription || e.Steps?.[0]?.length)
+    return 1;
+  return 0;
+}
 
 export const display = (s) => s.replace(/\r\n?/g, "\n");
 // Preserve the separators on corresponding lines, including the unchanged suffix.

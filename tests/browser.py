@@ -471,6 +471,55 @@ def test(browser, code):
     assert p.locator(".code code").inner_text() == "edited last"
     assert "Prepare" in p.locator("ol").inner_text()
 
+    # A block saved before splitting must still be splittable on Edit.
+    timer = """# Load the new timer
+sudo systemctl daemon-reload
+# Turn it on now and at every boot
+sudo systemctl enable --now photos.timer
+# Check the next run time
+systemctl list-timers photos.timer"""
+    click("New Entry")
+    fill("Purpose", "configure the photo timer")
+    fill("Command", timer)
+    button("Keep together")
+    save()
+    click("Edit")
+    button("Split into steps")
+    button("Undo")
+    assert p.locator("#Command-entry").input_value() == timer
+    button("Split into steps")
+    save()
+    assert p.locator(".code code").inner_text() == "systemctl list-timers photos.timer"
+    assert p.get_by_text("Check the next run time", exact=True).is_visible()
+    click("Edit")
+    steps = p.locator(".steps [name=Command]")
+    assert steps.evaluate_all("els=>els.map(e=>e.value)") == timer.splitlines()[1:4:2]
+    assert p.locator(".steps [name=Text]").evaluate_all("els=>els.map(e=>e.value)") == [
+        "Load the new timer",
+        "Turn it on now and at every boot",
+    ]
+    assert (
+        p.locator("[name=CommandDescription]").input_value()
+        == "Check the next run time"
+    )
+    assert p.locator("#Command-entry").input_value() == timer.splitlines()[-1]
+    shot("timer-edit")
+    steps.first.fill("changed first")
+    steps.last.fill("changed second")
+    fill("CommandDescription", "Check the schedule")
+    p.locator("#Command-entry").fill("changed last")
+    save()
+    assert p.locator("ol code").all_text_contents() == [
+        "changed first",
+        "changed second",
+    ]
+    assert p.locator(".code code").inner_text() == "changed last"
+    click("Entries")
+    fill("q", "Check the schedule")
+    p.locator("[name=q]").press("Enter")
+    p.locator(".result").first.wait_for()
+    assert "Configure the photo timer" in p.locator(".result").first.inner_text()
+
     # Keyboard, undo, pasted commands, and an unsaved draft.
     click("New Entry")
     fill("Purpose", "inspect logs")

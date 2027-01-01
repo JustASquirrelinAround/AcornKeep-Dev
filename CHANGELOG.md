@@ -8,6 +8,8 @@
 
 ### Milestone 1
 
+- Open setup steps and the main command together in Edit. Offer splitting for saved command lists, including lists with a comment above the final command. Keep descriptions out of copied commands.
+
 - Start with a file directly in New Entry. Use its name as the suggested title when the purpose is blank.
 - Edit setup steps and the main command together after splitting a paste. Group optional fields by purpose and show saved descriptions as written.
 - Keep Save visible while scrolling on phones.

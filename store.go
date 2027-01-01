@@ -124,6 +124,7 @@ func migrate(db *sql.DB, path string) error {
 type File struct{ Name, Path, Syntax, Contents, Note, Owner, Mode string }
 type Step struct{ Text, Command string }
 type Entry struct {
+	CommandDescription                   string `json:",omitempty"`
 	Server                               string
 	ID, Version                          int64
 	Archived                             bool
@@ -149,7 +150,7 @@ func (e Entry) validate() string {
 			return "Choose a listed platform."
 		}
 	}
-	content := strings.TrimSpace(e.Purpose+e.Command+e.Notes) != ""
+	content := strings.TrimSpace(e.Purpose+e.Command+e.CommandDescription+e.Notes) != ""
 	for i, f := range e.Files {
 		if strings.TrimSpace(f.Name) == "" {
 			return fmt.Sprintf("Enter a name for file %d.", i+1)
@@ -174,7 +175,7 @@ func (e Entry) validate() string {
 }
 
 func (e Entry) fields() []string {
-	a := []string{e.Title, e.Purpose, e.Command, e.Notes, e.Type, e.Server}
+	a := []string{e.Title, e.Purpose, e.Command, e.CommandDescription, e.Notes, e.Type, e.Server}
 	a = append(a, e.Platforms...)
 	for _, f := range e.Files {
 		a = append(a, f.Name, f.Path, f.Contents, f.Note, f.Owner, f.Mode, f.Syntax)
@@ -249,7 +250,7 @@ type Result struct {
 func excerpt(e Entry, q string) (string, bool) {
 	fields := e.fields()
 	if q == "" {
-		fields = []string{e.Purpose, e.Command, e.Notes}
+		fields = []string{e.Purpose, e.Command, e.CommandDescription, e.Notes}
 		for _, f := range e.Files {
 			fields = append(fields, f.Name)
 		}

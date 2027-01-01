@@ -4,6 +4,8 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 
 ## Milestone 1
 
+- [x] Edit setup and main commands together. Split saved blocks and retain descriptions for every command.
+
 - [x] Start with a file, edit split commands together and keep Save visible on phones.
 
 - [x] Separate development and release repositories. Keep the supplied instructions and plan in source control.

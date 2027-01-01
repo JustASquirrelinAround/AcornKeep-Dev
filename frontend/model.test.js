@@ -8,8 +8,10 @@ test("initial step and minimum content", () => {
       model.initialStep(empty),
       model.initialStep({ ID: 1 }),
       model.initialStep(empty, true),
+      model.initialStep({ ID: 1, Command: "a" }),
+      model.initialStep({ ID: 1, Steps: [[{ Text: "a" }]] }),
     ],
-    [1, 0, 2],
+    [1, 0, 2, 1, 1],
   );
   assert.equal(
     model.content({ ...empty, Server: "nas", Title: "Title" }),

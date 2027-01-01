@@ -5,6 +5,15 @@ export function stripPrompts(text) {
 export function splitCommands(text) {
   if (!/[\r\n]/.test(text) || text.startsWith("#!") || text.includes("<<"))
     return;
+  // Some Markdown exports escape both the comment marker and every line break.
+  // Only unwrap the complete pattern, leaving shell continuations alone.
+  if (
+    text.startsWith("\\# ") &&
+    /\\\r?\n\\# /.test(text) &&
+    !/(?<!\\)\r?\n(?!$)/.test(text.replaceAll("\r\n", "\n"))
+  ) {
+    text = text.replace(/^\\# /gm, "# ").replace(/\\(?=\r?\n)/g, "");
+  }
   const parts = [];
   let comment = "",
     command = "";
@@ -54,6 +63,10 @@ export function splitCommands(text) {
     if (parts.length > 12) return;
     comment = command = "";
   }
-  if (command || comment || parts.length < 2 || parts.at(-1).Text) return;
-  return { setup: parts.slice(0, -1), last: parts.at(-1).Command };
+  if (command || comment || parts.length < 2) return;
+  return {
+    setup: parts.slice(0, -1),
+    last: parts.at(-1).Command,
+    description: parts.at(-1).Text,
+  };
 }
