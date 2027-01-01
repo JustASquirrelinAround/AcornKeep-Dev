@@ -3,31 +3,42 @@
 }
 :root {
   --bg: #fff;
-  --rail: #f4f6f4;
-  --text: #192923;
-  --muted: #566761;
-  --border: #dce2de;
-  --accent: #12654f;
-  --active: #dceee6;
-  --solid: #14634d;
+  --rail: #faf6f3;
+  --text: #28211e;
+  --muted: #695b55;
+  --border: #e6ddd7;
+  --accent: #b43810;
+  --active: #ffe5d8;
+  --solid: #c73f10;
+  --solid-hover: #a9300a;
   --ink: white;
-  --danger: #aa3427;
-  --code: #f7f9f8;
+  --danger: #ab1033;
+  --code: #fbf8f6;
   color-scheme: light;
 }
 :root[data-theme="dark"] {
-  --bg: #141b1a;
-  --rail: #101615;
-  --text: #e6eeea;
-  --muted: #a2b5ae;
-  --border: #32413c;
-  --accent: #86d4b7;
-  --active: #203e34;
-  --solid: #85d2b4;
-  --ink: #10281f;
-  --danger: #ffada4;
-  --code: #1b2522;
+  --bg: #1b1918;
+  --rail: #151312;
+  --text: #f5ede8;
+  --muted: #c5b6ad;
+  --border: #463b35;
+  --accent: #ff9265;
+  --active: #49281c;
+  --solid: #ff7947;
+  --solid-hover: #ff946b;
+  --ink: #2b1006;
+  --danger: #ff96a8;
+  --code: #25211f;
   color-scheme: dark;
+}
+::selection {
+  background: var(--active);
+  color: var(--text);
+}
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 body {
   margin: 0;
@@ -95,9 +106,8 @@ button:disabled {
   border-color: transparent;
 }
 .primary:hover {
-  background: var(--solid);
+  background: var(--solid-hover);
   color: var(--ink);
-  filter: brightness(1.12);
 }
 :focus-visible,
 .upload:focus-within {
