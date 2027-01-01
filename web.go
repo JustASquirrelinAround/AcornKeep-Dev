@@ -37,13 +37,22 @@ type Page struct {
 	ArchivedID, ArchivedVersion int64
 }
 
-func render(w http.ResponseWriter, p Page) {
+func render(w http.ResponseWriter, p Page) { renderStatus(w, p, http.StatusOK) }
+
+func (p Page) problem(w http.ResponseWriter, status int, message string) {
+	p.Mode = "problem"
+	p.Error = message
+	renderStatus(w, p, status)
+}
+
+func renderStatus(w http.ResponseWriter, p Page, status int) {
 	var out bytes.Buffer
 	if err := templates.ExecuteTemplate(&out, "app.html", p); err != nil {
 		http.Error(w, "Page unavailable. Try reloading.", 500)
 		return
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	w.WriteHeader(status)
 	out.WriteTo(w)
 }
 
@@ -86,16 +95,16 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 			err = changed(a.db.Exec("UPDATE entries SET archived=?,version=version+1 WHERE id=? AND version=?", path == "/archive", id, v))
 		case "/delete":
 			if r.PostForm.Get("confirm") != "yes" {
-				http.Error(w, "Confirm deletion first.", 400)
+				p.problem(w, 400, "Confirm deletion first.")
 				return
 			}
 			err = changed(a.db.Exec("DELETE FROM entries WHERE id=? AND version=? AND archived=1", id, v))
 		default:
-			http.NotFound(w, r)
+			p.problem(w, 404, "This page or entry could not be found.")
 			return
 		}
 		if errors.Is(err, conflict) {
-			http.Error(w, err.Error(), 409)
+			p.problem(w, 409, "The entry changed or was deleted. Open the list and try again.")
 			return
 		}
 		if err != nil {
@@ -143,7 +152,7 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 	case "/entry", "/edit", "/duplicate", "/download":
 		e, err := get(a.db, id)
 		if errors.Is(err, sql.ErrNoRows) {
-			http.NotFound(w, r)
+			p.problem(w, 404, "This page or entry could not be found.")
 			return
 		}
 		if err != nil {
@@ -155,7 +164,7 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 		if path == "/download" {
 			i, err := strconv.Atoi(q.Get("file"))
 			if err != nil || i < 0 || i >= len(e.Files) {
-				http.NotFound(w, r)
+				p.problem(w, 404, "This page or entry could not be found.")
 				return
 			}
 			f := e.Files[i]
@@ -181,7 +190,7 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 		}
 		p.Entry = e
 	default:
-		http.NotFound(w, r)
+		p.problem(w, 404, "This page or entry could not be found.")
 		return
 	}
 	render(w, p)

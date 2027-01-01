@@ -67,6 +67,11 @@ func TestAccess(t *testing.T) {
 		t.Fatal("changed file")
 	}
 	request("/delete?id=1", "version=1&csrf="+token, "", 400)
+	for _, page := range []string{request("/entry?id=999", "", "", 404), request("/archive?id=1", "version=5&csrf="+token, "", 409)} {
+		if !strings.Contains(page, "Back to entries") || !strings.Contains(page, "<aside>") {
+			t.Fatal("unstyled error")
+		}
+	}
 	request("/archive?id=1", "version=1&csrf="+token, "", 303)
 	if strings.Contains(request("/", "", "", 200), "example") {
 		t.Fatal("archive leaked")

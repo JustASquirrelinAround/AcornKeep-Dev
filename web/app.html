@@ -48,6 +48,10 @@
         <p role="alert">{{.Error}}</p>
         <button class="primary">{{if eq .Mode "setup"}}Create account{{else}}Sign in{{end}}</button>
       </form>
+      {{else if eq .Mode "problem"}}
+      <h1>Entry unavailable</h1>
+      <p role="alert">{{.Error}}</p>
+      <a href="/">Back to entries</a>
       {{else if eq .Mode "list"}}
       <h1>{{if .Archive}}Archive{{else}}Entries{{end}}</h1>
       {{if .ArchivedID}}
