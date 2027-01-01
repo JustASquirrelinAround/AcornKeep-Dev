@@ -105,3 +105,47 @@ export function Field({
     </label>
   );
 }
+export function Where({ entry, change, servers, platforms }) {
+  return (
+    <>
+      <Field
+        label="Server"
+        name="Server"
+        row={entry}
+        change={change}
+        spellCheck={false}
+      />
+      <div className="actions">
+        {servers?.map((server) => (
+          <Button key={server} onClick={() => change({ Server: server })}>
+            {server}
+          </Button>
+        ))}
+      </div>
+      <fieldset>
+        <legend>Platform</legend>
+        {platforms.map((platform) => {
+          const selected = entry.Platforms.includes(platform);
+          return (
+            <label key={platform}>
+              <input
+                name="platform"
+                type="checkbox"
+                value={platform}
+                checked={selected}
+                onChange={() =>
+                  change({
+                    Platforms: selected
+                      ? entry.Platforms.filter((p) => p !== platform)
+                      : [...entry.Platforms, platform],
+                  })
+                }
+              />
+              {platform}
+            </label>
+          );
+        })}
+      </fieldset>
+    </>
+  );
+}

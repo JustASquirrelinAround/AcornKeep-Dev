@@ -45,3 +45,21 @@ test("suggest a one-line name without changing the original", () => {
   assert.equal(model.suggest("  sync\r\nphotos "), "Sync photos");
   assert.equal(model.suggest(" "), "");
 });
+test("omit empty rows without changing whitespace or saving UI state", () => {
+  const e = {
+    ...empty,
+    Notes: "hi",
+    Files: [
+      model.item({ Contents: " " }),
+      model.item({ Name: "x", Contents: "  " }),
+    ],
+    Steps: [[{ Text: " ", Command: "", _show: true }], [], []],
+  };
+  assert.deepEqual(model.payload(e).Files, [{ Name: "x", Contents: "  " }]);
+  assert.deepEqual(model.payload(e).Steps, [[], [], []]);
+  assert.deepEqual(model.details(e, true), ["setup"]);
+  assert.deepEqual(
+    model.details({ ...e, Type: "Service", Server: "a" }, false),
+    ["where", "notes", "setup", "type"],
+  );
+});

@@ -64,3 +64,26 @@ export function suggest(purpose) {
   const text = singleLine(purpose).trim();
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+export const groups = ["setup", "check", "undo"];
+export function details(e, note) {
+  const active = [];
+  if (e.Server || e.Platforms.length) active.push("where");
+  if (!note && e.Notes) active.push("notes");
+  groups.forEach((key, i) => {
+    if (e.Steps[i].length) active.push(key);
+  });
+  if (e.Type !== "General") active.push("type");
+  return active;
+}
+export function payload(e) {
+  const filtered = (rows) =>
+    rows
+      .filter(hasText)
+      .map((row) =>
+        Object.fromEntries(
+          Object.entries(row).filter(([key]) => !key.startsWith("_")),
+        ),
+      );
+  return { ...e, Files: filtered(e.Files), Steps: e.Steps.map(filtered) };
+}
