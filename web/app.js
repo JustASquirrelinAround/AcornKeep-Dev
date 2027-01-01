@@ -202,3 +202,18 @@ function edit(form) {
     }
   };
 }
+
+for (const toggle of all(".expand")) {
+  const preview = document.getElementById(toggle.getAttribute("aria-controls"));
+  const measure = () => {
+    toggle.hidden = !preview.classList.contains("expanded") && preview.scrollHeight <= preview.clientHeight;
+  };
+  toggle.onclick = () => {
+    const open = preview.classList.toggle("expanded");
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.textContent = open ? "Show less" : "Show all";
+    if (!open) preview.scrollIntoView({block:"nearest"});
+  };
+  new ResizeObserver(measure).observe(preview);
+  measure();
+}

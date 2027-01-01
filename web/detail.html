@@ -10,6 +10,12 @@
   <header>
     <h2>Notes or command</h2>{{template "copy" .Notes}}</header><pre><code>{{.Notes}}</code></pre>
 </section>{{end}}
+{{range $i,$g:=.Steps}}{{if $g}}
+<h2>{{index groups $i}}</h2>
+<ol>{{range $g}}
+  <li>
+    <div class="plain">{{.Text}}</div>{{if .Command}}
+    <div class="command"><pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}</div>{{end}}</li>{{end}}</ol>{{end}}{{end}}
 {{if .Files}}
 <h2>Files</h2>{{end}}
 {{range $i,$f:=.Files}}
@@ -21,15 +27,10 @@
   <div class="path">{{.Path}}</div>{{end}}
   {{if or .Syntax .Owner .Mode}}
   <div class="path">{{.Syntax}} {{if .Owner}} Owner: {{.Owner}}{{end}} {{if .Mode}} Mode: {{.Mode}}{{end}}</div>{{end}}
-  <pre><code>{{.Contents}}</code></pre>
+  <pre class="preview" id="preview-{{$i}}"><code>{{.Contents}}</code></pre>
+  <button type="button" class="expand" aria-controls="preview-{{$i}}" aria-expanded="false" hidden>Show all</button>
 </section>{{if .Note}}
 <p class="plain">{{.Note}}</p>{{end}}{{end}}
-{{range $i,$g:=.Steps}}{{if $g}}
-<h2>{{index groups $i}}</h2>
-<ol>{{range $g}}
-  <li>
-    <div class="plain">{{.Text}}</div>{{if .Command}}
-    <div class="command"><pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}</div>{{end}}</li>{{end}}</ol>{{end}}{{end}}
 <form method="post" class="actions end" action="{{if .Archived}}/restore{{else}}/archive{{end}}?id={{.ID}}">
   {{template "csrf" $}}<input type="hidden" name="version" value="{{.Version}}">
   <a class="button" href="/duplicate?id={{.ID}}">Duplicate</a>

@@ -671,3 +671,7 @@ code {
     display: none;
   }
 }
+
+[hidden] { display:none!important }
+.preview:not(.expanded) { max-height: 18rem; overflow:hidden }
+.expand { margin: 0 16px 12px }

@@ -110,7 +110,7 @@ def test(browser, code):
                 6: (
                     "photos.timer",
                     "/etc/systemd/system/photos.timer",
-                    b"[Unit]\nDescription=Sync photos overnight\n\n[Timer]\nOnCalendar=*-*-* 02:00:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n",
+                    b"[Unit]\nDescription=Sync photos overnight\n\n[Timer]\nOnCalendar=*-*-* 02:00:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n" + b"# Example timer line\n" * 62 + b"# End of timer\n",
                 ),
             }[i]
             picker.set_input_files(
@@ -146,6 +146,13 @@ def test(browser, code):
             with p.expect_download() as d:
                 click("Download")
             assert d.value.path().read_bytes() == data
+            if i == 6:
+                assert p.locator("ol").first.bounding_box()["y"] < p.locator(".preview").bounding_box()["y"]
+                p.get_by_text("Show all",exact=True).press("Enter")
+                assert p.locator(".preview").inner_text().endswith("# End of timer\\n")
+                p.get_by_text("Show less",exact=True).press("Space")
+            else:
+                assert not p.locator(".expand").is_visible()
             assert p.get_by_text(path, exact=True).is_visible()
         click("Entries")
     shot("entries")
