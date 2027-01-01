@@ -2,44 +2,56 @@
   box-sizing: border-box;
 }
 :root {
-  --bg: #fff;
-  --rail: #faf6f3;
-  --text: #28211e;
-  --muted: #695b55;
-  --border: #e6ddd7;
-  --control: #897367;
-  --accent: #b43810;
-  --active: #ffe5d8;
-  --solid: #c73f10;
-  --solid-hover: #a9300a;
-  --ink: white;
-  --danger: #ab1033;
-  --code: #fbf8f6;
   color-scheme: light;
+  --fixed: AtkinsonMono, ui-monospace, monospace;
+  --danger: #ab1033;
+  --ak-bg: #fffaf6;
+  --ak-text: #28211e;
+  --ak-muted: #695b55;
+  --ak-accent: #b43810;
+  --ak-hero: #46251c;
+  --ak-app-surface: #ffffff;
+  --ak-app-border: #e6ddd7;
+  --ak-app-control: #897367;
+  --ak-app-active: #ffe5d8;
+  --ak-app-solid: #c73f10;
+  --ak-app-solid-hover: #a9300a;
+  --ak-app-ink: #ffffff;
+  --ak-app-command: #fff0e8;
+  --ak-peach: #ffa478;
+  --ak-peach-hover: #ffc19e;
+  --ak-on-peach: #35190f;
+  --ak-on-hero: #fff8f3;
+  --ak-acorn: #ff9565;
+  --ak-acorn-detail: #422419;
+  --ak-header-line: #ffffff26;
+  --ak-nav-divider: #ffffff40;
+  --ak-hero-control-hover: #ffffff18;
 }
 :root[data-theme="dark"] {
-  --bg: #1b1918;
-  --rail: #151312;
-  --text: #f5ede8;
-  --muted: #c5b6ad;
-  --border: #463b35;
-  --control: #93857d;
-  --accent: #ff9265;
-  --active: #49281c;
-  --solid: #ff7947;
-  --solid-hover: #ff946b;
-  --ink: #2b1006;
-  --danger: #ff96a8;
-  --code: #25211f;
   color-scheme: dark;
+  --danger: #ff96a8;
+  --ak-bg: #1b1918;
+  --ak-text: #f5ede8;
+  --ak-muted: #c5b6ad;
+  --ak-accent: #ff9265;
+  --ak-hero: #291913;
+  --ak-app-surface: #1b1918;
+  --ak-app-border: #463b35;
+  --ak-app-control: #93857d;
+  --ak-app-active: #49281c;
+  --ak-app-solid: #ff7947;
+  --ak-app-solid-hover: #ff946b;
+  --ak-app-ink: #2b1006;
+  --ak-app-command: #331f18;
 }
 ::selection {
-  background: var(--active);
-  color: var(--text);
+  background: var(--ak-app-active);
+  color: var(--ak-text);
 }
 input::placeholder,
 textarea::placeholder {
-  color: var(--muted);
+  color: var(--ak-muted);
   opacity: 1;
 }
 body {
@@ -47,8 +59,8 @@ body {
   font:
     15px/1.5 system-ui,
     sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--ak-bg);
+  color: var(--ak-text);
   overflow-wrap: anywhere;
 }
 svg {
@@ -67,7 +79,7 @@ svg {
   left: -9999px;
 }
 a {
-  color: var(--accent);
+  color: var(--ak-accent);
   text-underline-offset: 3px;
 }
 button,
@@ -83,9 +95,9 @@ nav a,
   font-size: 14px;
   font-weight: 550;
   border-radius: 7px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ak-app-border);
   color: inherit;
-  background: var(--bg);
+  background: var(--ak-app-surface);
   text-decoration: none;
   min-height: 38px;
   padding: 7px 14px;
@@ -95,29 +107,29 @@ button:hover,
 nav a:hover,
 .result:hover,
 summary:hover {
-  background: var(--active);
-  color: var(--accent);
+  background: var(--ak-app-active);
+  color: var(--ak-accent);
 }
 button:disabled {
   opacity: 0.5;
   cursor: default;
 }
 .primary {
-  background: var(--solid);
-  color: var(--ink);
+  background: var(--ak-app-solid);
+  color: var(--ak-app-ink);
   border-color: transparent;
 }
 .primary:hover {
-  background: var(--solid-hover);
-  color: var(--ink);
+  background: var(--ak-app-solid-hover);
+  color: var(--ak-app-ink);
 }
 :focus-visible,
 .upload:focus-within {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--ak-accent);
   outline-offset: 2px;
 }
 aside {
-  background: var(--rail);
+  background: var(--ak-app-surface);
   padding: 28px 18px;
   display: flex;
   flex-direction: column;
@@ -127,7 +139,7 @@ aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: 224px;
-  border-right: 1px solid var(--border);
+  border-right: 1px solid var(--ak-app-border);
   overflow: auto;
 }
 .brand,
@@ -147,7 +159,7 @@ nav a {
 .brand svg {
   width: 31px;
   height: 36px;
-  color: var(--accent);
+  color: var(--ak-accent);
 }
 nav,
 footer {
@@ -158,18 +170,18 @@ nav a,
 footer button {
   padding: 10px 14px;
   gap: 12px;
-  color: var(--muted);
+  color: var(--ak-muted);
   width: 100%;
 }
 nav a[aria-current] {
-  background: var(--active);
-  color: var(--accent);
+  background: var(--ak-app-active);
+  color: var(--ak-accent);
   font-weight: 650;
 }
 footer {
   margin-top: auto;
   padding-top: 18px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ak-app-border);
 }
 .signed {
   padding-left: 224px;
@@ -226,9 +238,9 @@ select {
   display: block;
   min-width: 0;
   width: 100%;
-  border: 1px solid var(--control);
+  border: 1px solid var(--ak-app-control);
   border-radius: 6px;
-  background: var(--bg);
+  background: var(--ak-app-surface);
   color: inherit;
   font: 400 15px/1.5 system-ui;
   padding: 10px 12px;
@@ -275,11 +287,10 @@ header,
   position: absolute;
   left: 14px;
   top: 13px;
-  color: var(--muted);
+  color: var(--ak-muted);
 }
 .search input {
   padding-left: 41px;
-  background: var(--code);
 }
 .search button {
   min-height: 44px;
@@ -290,7 +301,7 @@ small {
   display: block;
 }
 .result strong {
-  color: var(--text);
+  color: var(--ak-text);
   font-size: 15px;
   font-weight: 620;
 }
@@ -299,7 +310,7 @@ small,
 .path,
 .back {
   font-size: 14px;
-  color: var(--muted);
+  color: var(--ak-muted);
 }
 .result small {
   display: -webkit-box;
@@ -312,15 +323,15 @@ small,
 .empty {
   text-align: center;
   padding: 10vh 10px;
-  color: var(--muted);
+  color: var(--ak-muted);
 }
 .empty svg {
   width: 40px;
   height: 40px;
-  color: var(--accent);
+  color: var(--ak-accent);
 }
 .empty h2 {
-  color: var(--text);
+  color: var(--ak-text);
   margin-top: 12px;
 }
 .actions,
@@ -354,18 +365,18 @@ pre,
 .code,
 .command {
   margin-top: 18px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--ak-app-border);
   border-radius: 8px;
   overflow: hidden;
-  background: var(--code);
+  background: var(--ak-app-command);
 }
 .code header,
 .path {
   padding: 10px 16px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ak-app-border);
 }
 .code header {
-  background: var(--rail);
+  background: var(--ak-app-surface);
 }
 .code h2 {
   font-size: 15px;
@@ -401,7 +412,7 @@ li {
 }
 .end {
   padding-top: 20px;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ak-app-border);
 }
 .danger,
 [role="alert"],
@@ -410,7 +421,7 @@ li {
   color: var(--danger);
 }
 details {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ak-app-border);
   padding: 0 0 0 2px;
 }
 details[open] {
@@ -426,7 +437,7 @@ summary {
   font-size: 15px;
 }
 summary::marker {
-  color: var(--accent);
+  color: var(--ak-accent);
 }
 fieldset {
   border: none;
@@ -443,7 +454,7 @@ fieldset label {
 input[type="checkbox"] {
   width: 17px;
   height: 17px;
-  accent-color: var(--accent);
+  accent-color: var(--ak-accent);
 }
 .pair {
   align-items: start;
@@ -476,7 +487,7 @@ details small {
     width: 100%;
     position: static;
     border: 0;
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--ak-app-border);
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 12px;
@@ -521,7 +532,7 @@ details small {
     margin-bottom: 12px;
   }
   footer form {
-    border-left: 1px solid var(--border);
+    border-left: 1px solid var(--ak-app-border);
     padding-left: 6px;
     margin-left: 6px;
   }
@@ -621,8 +632,8 @@ code {
   flex-wrap: wrap;
   gap: 4px 18px;
   padding: 9px 16px;
-  border-bottom: 1px solid var(--border);
-  color: var(--muted);
+  border-bottom: 1px solid var(--ak-app-border);
+  color: var(--ak-muted);
   font: 13px/1.5 monospace;
   white-space: pre-wrap;
 }
@@ -636,8 +647,8 @@ code {
   margin: 0;
 }
 mark {
-  background: #ffdb86;
-  color: #40290c;
+  background: var(--ak-peach);
+  color: var(--ak-on-peach);
   border-radius: 2px;
   scroll-margin: 5rem;
 }
@@ -646,7 +657,7 @@ mark {
   display: grid;
   align-items: center;
   grid-template-columns: minmax(0, 1fr) 94px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ak-app-border);
 }
 .listing .result {
   border: 0;
@@ -689,7 +700,7 @@ mark {
   gap: 18px;
   padding: 24px 0;
   margin: 0;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ak-app-border);
 }
 .flow li:not([aria-current]) {
   align-items: center;
@@ -697,16 +708,16 @@ mark {
 .number {
   display: grid;
   place-items: center;
-  border: 1px solid var(--control);
+  border: 1px solid var(--ak-app-control);
   border-radius: 50%;
   height: 36px;
   font-weight: 700;
-  color: var(--muted);
+  color: var(--ak-muted);
 }
 [aria-current="step"] .number {
-  background: var(--solid);
+  background: var(--ak-app-solid);
   border-color: transparent;
-  color: var(--ink);
+  color: var(--ak-app-ink);
   margin-top: 6px;
 }
 .flow h2,
@@ -723,7 +734,7 @@ mark {
   flex: 1;
 }
 .flow .summary h2 {
-  color: var(--muted);
+  color: var(--ak-muted);
   font-weight: 500;
 }
 .flow label {
@@ -789,7 +800,7 @@ mark {
 .flow input[name="Title"] {
   background: transparent;
   border: 0;
-  border-bottom: 2px solid var(--accent);
+  border-bottom: 2px solid var(--ak-accent);
   border-radius: 0;
   font-size: 22px;
   padding: 8px;
@@ -802,7 +813,7 @@ mark {
   font-weight: 600;
 }
 .flow .start {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ak-app-border);
   margin-top: 10px;
   padding-top: 16px;
 }
@@ -822,7 +833,7 @@ mark {
 }
 .flow .part,
 .steps section {
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--ak-app-border);
   padding: 16px 0;
 }
 .flow .part header:has(+ label),
@@ -835,7 +846,7 @@ mark {
 .flow .part fieldset label {
   display: inline-flex;
   min-height: 44px;
-  border: 1px solid var(--control);
+  border: 1px solid var(--ak-app-control);
   padding: 7px 12px;
   border-radius: 6px;
   margin-right: 8px;
@@ -844,12 +855,12 @@ mark {
   margin: 0;
 }
 .flow .part fieldset label:has(:checked) {
-  background: var(--active);
+  background: var(--ak-app-active);
   font-weight: 650;
 }
 .flow .offer,
 .flow [role="status"] {
-  border-left: 3px solid var(--accent);
+  border-left: 3px solid var(--ak-accent);
   padding: 8px 14px;
   margin-top: 16px;
 }
@@ -860,10 +871,10 @@ mark {
   position: fixed;
   inset: 12px;
   z-index: 5;
-  background: var(--bg);
+  background: var(--ak-app-surface);
   display: grid;
   place-items: center;
-  border: 3px dashed var(--accent);
+  border: 3px dashed var(--ak-accent);
   pointer-events: none;
 }
 @media (max-width: 720px) {
@@ -913,15 +924,6 @@ mark {
   font-weight: 200 800;
   font-display: swap;
 }
-:root {
-  --side: #962410;
-  --paper: #fff0e8;
-  --fixed: AtkinsonMono, ui-monospace, monospace;
-}
-:root[data-theme="dark"] {
-  --side: #6e1c0d;
-  --paper: #331f18;
-}
 body,
 input,
 textarea,
@@ -936,49 +938,48 @@ textarea[spellcheck="false"] {
   font-family: var(--fixed);
 }
 body aside {
-  --rail: var(--side);
-  color: white;
-  background: var(--side);
+  color: var(--ak-on-hero);
+  background: var(--ak-hero);
   border-color: transparent;
 }
 .guest aside {
-  background: var(--side);
+  background: var(--ak-hero);
 }
 aside .brand {
   white-space: nowrap;
   letter-spacing: -0.45px;
 }
 aside .brand svg {
-  color: #ffa36e;
+  color: var(--ak-acorn);
 }
 aside footer,
 aside footer form {
-  border-color: #ffffff50;
+  border-color: var(--ak-nav-divider);
 }
 aside nav a,
 aside footer button {
-  color: white;
+  color: var(--ak-on-hero);
 }
 aside nav a[aria-current] {
-  background: #ffffff24;
-  color: white;
-  box-shadow: inset 3px 0 #ffa36e;
+  background: var(--ak-header-line);
+  color: var(--ak-on-hero);
+  box-shadow: inset 3px 0 var(--ak-peach);
 }
 aside :is(nav a, button, .brand):hover {
-  background: #0003;
-  color: white;
+  background: var(--ak-hero-control-hover);
+  color: var(--ak-on-hero);
 }
 aside .new {
-  background: #ffa36e;
-  color: #35130b;
+  background: var(--ak-peach);
+  color: var(--ak-on-peach);
   font-weight: 700;
 }
 aside .new:hover {
-  background: #ffc09f;
-  color: #35130b;
+  background: var(--ak-peach-hover);
+  color: var(--ak-on-peach);
 }
 aside :focus-visible {
-  outline-color: white;
+  outline-color: var(--ak-peach);
 }
 main:has(.back) {
   font-size: 18px;
@@ -1000,22 +1001,22 @@ main:has(.back) .meta {
 main:has(#editor) {
   max-width: 920px;
 }
-.flow .part :is(input, textarea, select),
+.flow :is(.part, .sequence) :is(input, textarea, select),
 .sentence textarea:focus,
 .flow input[name="Title"]:focus,
 .command,
 .code:not(:has(.preview)) {
-  background: var(--paper);
+  background: var(--ak-app-command);
 }
 .flow .link:hover,
 .flow a:hover {
   text-decoration-thickness: 2px;
-  color: var(--accent);
+  color: var(--ak-accent);
 }
 .flow button:not(.link, .primary),
 main button:not(.primary, .link),
 main .button {
-  border-color: var(--control);
+  border-color: var(--ak-app-control);
 }
 .flow [aria-invalid] {
   border-color: var(--danger);
@@ -1066,7 +1067,7 @@ main:has(.back) .command pre {
 }
 main:has(.back) .notes .copy {
   background: none;
-  color: var(--muted);
+  color: var(--ak-muted);
   border-color: transparent;
   text-decoration: underline;
 }
@@ -1129,7 +1130,7 @@ main .command .copy {
   white-space: pre-wrap;
   vertical-align: baseline;
   font-family: var(--fixed);
-  background: var(--paper);
+  background: var(--ak-app-command);
   padding: 1px 4px;
   box-decoration-break: clone;
 }
@@ -1157,7 +1158,7 @@ main .command .copy {
   scroll-margin-block: 24px;
 }
 :root[data-theme="dark"] .flow .part label:has(:checked) {
-  border-color: var(--accent);
+  border-color: var(--ak-accent);
 }
 
 @media (max-width: 720px) {
@@ -1170,8 +1171,8 @@ main .command .copy {
     bottom: var(--keyboard, 0px);
     inset-inline: 0;
     z-index: 4;
-    background: var(--bg);
-    border-top: 1px solid var(--border);
+    background: var(--ak-app-surface);
+    border-top: 1px solid var(--ak-app-border);
     padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
   }
   .flow .actionBar [role="alert"] {
@@ -1229,7 +1230,7 @@ main .command .copy {
   padding: 14px 4px;
   min-width: 0;
   text-decoration: none;
-  color: var(--text);
+  color: var(--ak-text);
 }
 .machine strong {
   font-size: 17px;
@@ -1246,7 +1247,7 @@ main .command .copy {
   border: 0;
 }
 .machine .listing:hover {
-  background: var(--active);
+  background: var(--ak-app-active);
 }
 .more,
 .pages a {
@@ -1289,7 +1290,7 @@ main .phase h2 {
   line-height: 1.4;
 }
 .divided {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--ak-app-border);
   padding-top: 24px;
 }
 .phase ol {
@@ -1328,27 +1329,27 @@ main .tick {
   border: none;
   padding: 0;
   background: none;
-  color: var(--accent);
+  color: var(--ak-accent);
 }
 .tick::before {
   content: "";
   box-sizing: border-box;
   border-radius: 50%;
-  border: 2px solid var(--control);
+  border: 2px solid var(--ak-app-control);
   width: 23px;
   height: 23px;
   line-height: 19px;
   font-size: 16px;
 }
 .tick:hover::before {
-  border-color: var(--accent);
-  background: var(--active);
+  border-color: var(--ak-accent);
+  background: var(--ak-app-active);
 }
 .tick[aria-pressed="true"]::before {
   content: "✓";
-  background: var(--solid);
-  color: var(--ink);
-  border-color: var(--solid);
+  background: var(--ak-app-solid);
+  color: var(--ak-app-ink);
+  border-color: var(--ak-app-solid);
 }
 .progress {
   display: flex;
@@ -1359,7 +1360,7 @@ main .tick {
 }
 .progress button {
   border: none;
-  color: var(--accent);
+  color: var(--ak-accent);
   background: none;
   text-decoration: underline;
 }
@@ -1389,5 +1390,38 @@ main:has(.back) .intro {
   }
   .phase .workstep {
     gap: 4px;
+  }
+}
+main .phase .code.command {
+  background: var(--ak-hero);
+  color: var(--ak-on-hero);
+}
+:root[data-theme="dark"] .phase .code.command {
+  border-color: var(--ak-app-control);
+}
+main .phase .code.command .copy {
+  background: var(--ak-peach);
+  color: var(--ak-on-peach);
+  border-color: transparent;
+  font-weight: 700;
+}
+main .phase .code.command .copy:hover {
+  background: var(--ak-peach-hover);
+}
+.phase .code.command :focus-visible {
+  outline-color: var(--ak-peach);
+  outline-offset: 1px;
+}
+.phase .code header {
+  background: var(--ak-app-command);
+}
+main .pages a:not(.button) {
+  display: block;
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  .pages {
+    flex-direction: column;
+    gap: 2px;
   }
 }
