@@ -18,3 +18,44 @@ export const content = (e) =>
   e.Files.some(hasText) ||
   e.Steps.some((group) => group.some(hasText));
 export const initialStep = (e, duplicate) => (duplicate ? 2 : e.ID ? 0 : 1);
+
+export const display = (s) => s.replace(/\r\n?/g, "\n");
+// Preserve the separators on corresponding lines, including the unchanged suffix.
+export function restore(raw, value, warn) {
+  if (display(raw) === value) return raw;
+  if (!raw.includes("\r")) return value;
+  const separators = raw.match(/\r\n?|\n/g);
+  if (new Set(separators).size === 1)
+    return value.replaceAll("\n", separators[0]);
+  const before = display(raw).split("\n"),
+    after = value.split("\n");
+  const shift = before.length - after.length;
+  let start = 0,
+    end = after.length;
+  while (start < Math.min(before.length, end) && before[start] === after[start])
+    start++;
+  while (
+    end > start &&
+    end + shift > start &&
+    before[end - 1 + shift] === after[end - 1]
+  )
+    end--;
+  if (shift && end - start > 1 && end + shift - start > 1 && !warn())
+    return raw;
+  return after
+    .map((line, i) =>
+      i === after.length - 1
+        ? line
+        : line + (separators[i >= end ? i + shift : i] ?? separators[0]),
+    )
+    .join("");
+}
+export function swap(e) {
+  return { ...e, Command: e.Notes, Notes: e.Command };
+}
+export function enterAction(name, text) {
+  if (name === "Purpose") return "focus";
+  if (name === "Command" && !/[\r\n]|\\$/.test(text)) return "next";
+  if (name === "Text") return "insert";
+  if (name === "Title") return "save";
+}

@@ -24,3 +24,20 @@ test("initial step and minimum content", () => {
   ])
     assert.ok(model.content({ ...empty, ...value }));
 });
+test("mixed line endings, note transfers and keyboard behavior", () => {
+  const raw = "\uFEFFone\ntwo\r\nthree  \n";
+  assert.equal(model.restore(raw, model.display(raw)), raw);
+  assert.equal(
+    model.restore(raw, "one\nchanged\nthree  \n"),
+    "one\nchanged\r\nthree  \n",
+  );
+  assert.equal(
+    model.restore(raw, "a\nb", () => false),
+    raw,
+  );
+  assert.equal(model.swap({ Notes: "", Command: raw }).Notes, raw);
+  for (const text of ["abc\\", "one\ntwo"])
+    assert.equal(model.enterAction("Command", text), undefined);
+  assert.equal(model.enterAction("Notes", "a"), undefined);
+  assert.equal(model.enterAction("Command", "a"), "next");
+});

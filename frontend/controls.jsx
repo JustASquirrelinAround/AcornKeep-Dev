@@ -42,3 +42,66 @@ export function Stage({
     </li>
   );
 }
+import { display, restore } from "./model.js";
+export function Field({
+  label,
+  name,
+  row,
+  change,
+  issue,
+  lines = false,
+  mono = false,
+  children,
+  ...props
+}) {
+  const ref = useRef(null);
+  const raw = row[name] ?? "";
+  const value = display(raw);
+  const id = name + "-" + (row._id ?? "entry");
+  const error = issue?.id === id ? issue.message : null;
+  useLayoutEffect(() => {
+    if (!lines || name === "Contents") return;
+    const box = ref.current;
+    function fit() {
+      box.style.height = "auto";
+      box.style.height = box.scrollHeight + 4 + "px";
+    }
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, [value, lines, name]);
+  const Tag = lines ? "textarea" : "input";
+  return (
+    <label>
+      <span>{label}</span>
+      <Tag
+        {...props}
+        ref={ref}
+        id={id}
+        name={name}
+        autoComplete="off"
+        rows={lines ? 1 : undefined}
+        spellCheck={mono ? false : undefined}
+        className={mono ? "mono" : ""}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? id + "-error" : undefined}
+        value={value}
+        onChange={(ev) =>
+          change({
+            [name]: restore(raw, ev.target.value, () =>
+              confirm(
+                "This edit may change some mixed line endings. Continue?",
+              ),
+            ),
+          })
+        }
+      />
+      {error && (
+        <span role="alert" id={id + "-error"}>
+          {error}
+        </span>
+      )}
+      {children}
+    </label>
+  );
+}
