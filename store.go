@@ -62,7 +62,7 @@ func rebuildSearch(tx *sql.Tx) error {
 
 func openDB(path string) (*sql.DB, error) {
 	u := url.URL{Scheme: "file", Path: path}
-	db, err := sql.Open("sqlite3", u.String()+"?_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)")
+	db, err := sql.Open("sqlite3", u.String()+"?_pragma=secure_delete(ON)&_pragma=foreign_keys(1)&_pragma=busy_timeout(5000)")
 	if err != nil {
 		return nil, err
 	}
@@ -89,6 +89,12 @@ func migrate(db *sql.DB, path string) error {
 		}
 		if info.Size() > 0 {
 			if _, err = db.Exec("VACUUM INTO ?", fmt.Sprintf("%s.v%d.%d.bak", path, v, time.Now().UnixNano())); err != nil {
+				return err
+			}
+		}
+		// Compact pages freed by version 1 before changing the schema.
+		if v == 1 && info.Size() > 0 {
+			if _, err = db.Exec("VACUUM"); err != nil {
 				return err
 			}
 		}

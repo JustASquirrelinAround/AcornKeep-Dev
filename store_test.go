@@ -1,10 +1,12 @@
 package main
 
 import (
+	"bytes"
 	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -223,5 +225,41 @@ func TestUpgradeNotesAndCommand(t *testing.T) {
 	}
 	if r, _, err := search(db, "echo", false, 0); err != nil || len(r) != 1 {
 		t.Fatal("missing command", err)
+	}
+}
+
+func TestDeletedText(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "live.db")
+	db, err := openDB(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close()
+	db.SetMaxIdleConns(0) // Exercise the pragma on each new connection.
+	contains := func(marker string) bool {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return bytes.Contains(data, []byte(marker))
+	}
+	before, after := random(), random()
+	id, err := save(db, Entry{Title: "Test", Notes: strings.Repeat(before, 200)})
+	if err != nil || !contains(before) {
+		t.Fatal("setup", err)
+	}
+	e, err := get(db, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e.Notes = after
+	if _, err = save(db, e); err != nil || contains(before) || !contains(after) {
+		t.Fatal("edit residue", err)
+	}
+	if _, err = db.Exec("UPDATE entries SET archived=1 WHERE id=?", id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = db.Exec("DELETE FROM entries WHERE archived=1 AND id=?", id); err != nil || contains(after) {
+		t.Fatal("delete residue", err)
 	}
 }

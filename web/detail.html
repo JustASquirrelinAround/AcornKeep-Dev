@@ -43,7 +43,7 @@
   {{if .Archived}}
   <details>
     <summary>Delete permanently</summary>
-    <p>This deletes the entry and all its files.</p>
+    <p>This deletes the entry and all its files. Older database snapshots may still contain them.</p>
     <button class="danger" formaction="/delete?id={{.ID}}" name="confirm" value="yes">Confirm deletion</button>
   </details>{{end}}</form>
 {{end}}{{end}}

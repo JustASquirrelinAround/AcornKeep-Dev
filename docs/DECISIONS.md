@@ -23,3 +23,7 @@ The owner chose `0.0.0.0:8787` as the default so a headless server can be set up
 ## Separate Command and Notes
 
 The owner approved separate fields so Copy can take just the command. Version 2 keeps all previous text in Notes and leaves Command empty. Older builds refuse version 2 to prevent accidental loss of Command. The same migration rebuilds search text with normalized whitespace. It preserves the JSON documents, including their whitespace and file bytes.
+
+## Deleted text
+
+SQLite secure_delete clears replaced and deleted records in the live database on every connection. Version 2 compacts the old database after taking its snapshot to reclaim previously freed pages. Allow extra disk space for the snapshot and temporary copy. This does not erase snapshots, other copies or underlying storage media.
