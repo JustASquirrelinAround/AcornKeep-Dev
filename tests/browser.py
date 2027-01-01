@@ -161,6 +161,9 @@ def test(browser, code):
                 )
                 p.get_by_text("Move up", exact=True).last.click()
                 assert p.locator(".steps h3").all_inner_texts() == ["Step 1", "Step 2"]
+                click("Add step")
+                p.get_by_text("Remove step", exact=True).last.click()
+                assert p.locator(".steps h3").all_inner_texts() == ["Step 1", "Step 2"]
                 for label, command in (
                     ("Check it works", "systemctl status photos.timer"),
                     ("Undo", "systemctl disable --now photos.timer"),
@@ -199,6 +202,17 @@ def test(browser, code):
                     p.locator("ol").first.bounding_box()["y"]
                     < p.locator(".preview").bounding_box()["y"]
                 )
+                assert p.locator(".expand").get_attribute("aria-expanded") == "false"
+                assert p.locator(".file-meta").count() == 1
+                assert p.locator(".file-note + .preview").count() == 1
+                p.locator(".code .copy").last.click()
+                p.get_by_text("Copied", exact=True).wait_for()
+                click("Edit")
+                p.locator("[name=Notes]").focus()
+                p.keyboard.press("Control+v")
+                assert p.locator("[name=Notes]").input_value() == data.decode()
+                p.once("dialog", lambda d: d.accept())
+                click("Cancel")
                 p.get_by_text("Show all", exact=True).press("Enter")
                 assert p.locator(".preview").text_content().endswith("# End of timer\n")
                 p.get_by_text("Show less", exact=True).press("Space")
@@ -328,6 +342,24 @@ def test(browser, code):
             assert p.locator(".preview mark").bounding_box()["y"] < 740
         p.get_by_text("Entries", exact=True).press("Enter")
         p.wait_for_url(base + "/")
+    click("New Entry")
+    assert not p.locator("details[open]").count()
+    fill("Title", "Backup photos")
+    command = "tar -czf /mnt/nas/photos.tgz \\\n/home/sam/photos"
+    fill("Command", command)
+    notes = "Keep  both\n  lines"
+    fill("Notes", notes)
+    save()
+    assert p.locator(".notes p").text_content() == notes
+    for selector, expected in ((".notes", notes), (".code", command)):
+        p.locator(selector + " .copy").click()
+        p.locator(selector).get_by_text("Copied", exact=True).wait_for()
+        click("Entries")
+        p.locator("[name=q]").focus()
+        p.keyboard.press("Control+v")
+        assert p.locator("[name=q]").input_value() == " ".join(expected.split())
+        p.keyboard.press("Enter")
+        p.locator(".result").first.click()
     assert not errors, errors
     context.close()
 
@@ -342,7 +374,12 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
     try:
         code = server.stdout.readline().strip().split()[-1]
         browser = pw.chromium.launch(
-            executable_path=shutil.which("chromium"), args=["--no-proxy-server"]
+            executable_path=(
+                None
+                if Path(pw.chromium.executable_path).is_file()
+                else shutil.which("chromium")
+            ),
+            args=["--no-proxy-server"],
         )
         test(browser, code)
         print("Browser checks passed")

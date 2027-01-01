@@ -53,6 +53,20 @@ for (const button of all(".copy")) {
 one("#show-password")?.addEventListener("change", (event) => {
   one("[name=password]").type = event.target.checked ? "text" : "password";
 });
+// Search inputs can drop pasted line breaks and join adjacent words.
+one(".search input")?.addEventListener("paste", (event) => {
+  const text = event.clipboardData.getData("text/plain");
+  if (/[\r\n]/.test(text)) {
+    event.preventDefault();
+    const input = event.target;
+    input.setRangeText(
+      text.replace(/\s+/g, " "),
+      input.selectionStart,
+      input.selectionEnd,
+      "end",
+    );
+  }
+});
 const editor = one("#editor");
 if (editor) edit(editor);
 function edit(form) {
