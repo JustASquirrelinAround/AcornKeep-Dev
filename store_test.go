@@ -263,3 +263,15 @@ func TestDeletedText(t *testing.T) {
 		t.Fatal("delete residue", err)
 	}
 }
+
+func TestItemErrors(t *testing.T) {
+	e := Entry{Title: "Title", Type: "General", Files: []File{{Name: "ok"}, {}}}
+	if !strings.Contains(e.validate(), "file 2") {
+		t.Fatal(e.validate())
+	}
+	e.Files = nil
+	e.Steps[1] = []Step{{Text: "test"}, {}}
+	if !strings.Contains(e.validate(), "Check it works: fill in or remove step 2") {
+		t.Fatal(e.validate())
+	}
+}

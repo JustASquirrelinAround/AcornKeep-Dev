@@ -99,6 +99,19 @@ def test(browser, code):
         p.get_by_label(platform, exact=True).check()
         if i in (1, 2, 6):
             click("Files")
+            if i==1:
+                click("Add file")
+                click("Files")
+                click("Save")
+                p.get_by_text("Enter a name for file 1.").wait_for()
+                assert p.evaluate("document.activeElement.name")=="Name"
+                click("Remove file")
+                click("Setup steps")
+                click("Add step")
+                click("Save")
+                p.get_by_text("fill in or remove step 1.",exact=False).wait_for()
+                assert p.evaluate("document.activeElement.name")=="Text"
+                click("Remove step")
             picker = p.locator("[type=file]")
             picker.set_input_files(
                 {"name": "bad.txt", "mimeType": "text/plain", "buffer": b"\xff\xfe\x01"}

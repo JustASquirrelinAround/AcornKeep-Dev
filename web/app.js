@@ -166,6 +166,8 @@ function edit(form) {
     entry.Platforms = all("[name=platform]:checked").map((f) => f.value);
     entry.Files = items(files);
     entry.Steps = groups.map(items);
+    const missing = all("[name=Name]",files).find(f=>!f.value.trim()) ||
+      all(".steps section",form).find(row=>all("[name]",row).every(f=>!f.value.trim()))?.querySelector("textarea");
     submit.disabled = true;
     error.textContent = "";
     try {
@@ -189,7 +191,13 @@ function edit(form) {
         response = await send();
       }
       const result = await response.text();
-      if (!response.ok) error.textContent = result;
+      if (!response.ok) {
+        error.textContent = result;
+        if (response.status===422 && missing && entry.Title.trim()){
+          missing.closest("details").open = true;
+          missing.focus();
+        }
+      }
       else if (/^\d+$/.test(result)) {
         dirty = false;
         const target = new URL("/entry",location.origin);

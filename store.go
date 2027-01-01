@@ -147,19 +147,19 @@ func (e Entry) validate() string {
 		}
 	}
 	content := strings.TrimSpace(e.Purpose+e.Command+e.Notes) != ""
-	for _, f := range e.Files {
+	for i, f := range e.Files {
 		if strings.TrimSpace(f.Name) == "" {
-			return "Give each file a name."
+			return fmt.Sprintf("Enter a name for file %d.", i+1)
 		}
 		if len(f.Contents) > 1<<20 || strings.ContainsRune(f.Contents, 0) {
 			return "Use UTF-8 text files up to 1 MiB each."
 		}
 		content = true
 	}
-	for _, group := range e.Steps {
-		for _, s := range group {
+	for i, group := range e.Steps {
+		for j, s := range group {
 			if strings.TrimSpace(s.Text+s.Command) == "" {
-				return "Fill in or remove each empty step."
+				return fmt.Sprintf("%s: fill in or remove step %d.", groups[i], j+1)
 			}
 			content = true
 		}
