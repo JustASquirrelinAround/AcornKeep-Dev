@@ -2,6 +2,8 @@
 
 ## Repeat the checks
 
+The GitHub Actions workflow in `.github/workflows/ci.yml` runs these checks on pushes and pull requests to main. Coverage, the search benchmark and the non-loopback browser run are additional local checks.
+
 Use Linux with Go 1.27.5 or newer. Run in the development repository.
 
 ```sh

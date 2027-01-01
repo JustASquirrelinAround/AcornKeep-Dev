@@ -191,7 +191,7 @@ Full systems and tags pages, filters, favorites, revisions and repeat scans.
 **Done when:** importing a second scan shows correct changes and keeps the user's notes, and an older revision can be restored or deleted.
 
 ### Milestone 5: Prepare the release
-Accessibility, writing review, upgrade tests, amd64 and arm64 builds, CI, README, changelog and known limitations.
+Accessibility, writing review, upgrade tests, amd64 and arm64 builds, release CI, README, changelog and known limitations.
 
 **Done when:** the full test list passes and the owner approves a release.
 

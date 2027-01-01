@@ -8,6 +8,7 @@
 
 ### Milestone 1
 
+- Add Go and Chromium checks for pull requests and changes to main.
 - Split Command and Notes. Copy commands from the list and keep existing text in Notes during the version 2 upgrade.
 - Rebuild search to match extra spaces, multiline commands and words in any order. Prioritize phrases, highlight hits and keep the results page through edits.
 - Put steps before collapsible files, group optional metadata and warn about ambiguous changes to mixed line endings.

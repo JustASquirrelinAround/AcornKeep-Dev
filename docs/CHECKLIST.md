@@ -17,6 +17,7 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Recover drafts after login, keep result navigation and support archive Undo.
 - [x] Separate Command and Notes, migrate existing entries and clear obsolete text from the live database.
 - [x] Rank phrases, highlight file matches and check both themes at 1280, 390 and 320 px.
+- [x] Add a read-only CI workflow for the Go and browser checks.
 - [ ] Owner review before Milestone 2.
 
 ## Known limits

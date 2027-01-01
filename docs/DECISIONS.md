@@ -16,7 +16,7 @@ Schema versions use SQLite's user_version. Existing nonempty databases get a sna
 
 ## Access
 
-Setup requires a one-time code to prevent a visitor claiming a new installation. Bcrypt protects the owner password. Sessions use random tokens with only digests stored in SQLite. Request tokens and Go's origin checks prevent another site from submitting changes. The same-origin referrer policy keeps external sites from receiving notebook URLs while allowing origin checks over plain HTTP. The content policy blocks framing and unbundled scripts. Direct client addresses limit password attempts to eight per minute. Behind a proxy, clients share this limit.
+Setup requires a one-time code to prevent a visitor claiming a new installation. Bcrypt protects the owner password. Sessions use random tokens with only digests stored in SQLite. Request tokens and Go's origin checks prevent another site from submitting changes. The same-origin referrer policy keeps external sites from receiving notebook URLs while allowing origin checks over plain HTTP. The content policy blocks framing and unbundled scripts. Direct client addresses limit password attempts to eight failures per minute. Behind a proxy, clients share this limit.
 
 The owner chose `0.0.0.0:8787` as the default so a headless server can be set up from another computer. The wildcard uses IPv4 explicitly to avoid publishing on IPv6 too. Restrict access to trusted devices at the firewall. For host-only access use `ACORNKEEP_LISTEN=127.0.0.1:8787` or publish the Docker port on host loopback. The unprivileged runtime image contains just the executable and data directories.
 
@@ -27,3 +27,7 @@ The owner approved separate fields so Copy can take just the command. Version 2 
 ## Deleted text
 
 SQLite secure_delete clears replaced and deleted records in the live database on every connection. Version 2 compacts the old database after taking its snapshot to reclaim previously freed pages. Allow extra disk space for the snapshot and temporary copy. This does not erase snapshots, other copies or underlying storage media.
+
+## Continuous integration
+
+The owner moved basic CI from Milestone 5 into the Milestone 1 review. GitHub Actions checks main and pull requests to main using read-only repository permissions. It verifies dependencies, runs vet, Go tests and the race detector, builds the standalone executable and runs the Chromium suite. Release packaging and publication remain separate.
