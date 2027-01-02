@@ -1,6 +1,6 @@
 # AcornKeep development downloads
 
-These standalone Linux builds come from [Milestone 2D source 1a2f229](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/1a2f229de9889a228328396db4cd557a0bd6d9ec). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
+These standalone Linux builds come from [Milestone 2E source 95508f5](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/95508f521f43e0938258d370c71907096649d19e). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
 
 Run `uname -m` on your Linux computer to choose a download.
 
@@ -23,7 +23,7 @@ cd acornkeep-dev
 
 This command runs once, without starting the web server or opening the database. Use a new filename each time. Start as your normal user. **Keep the JSON file private.** It contains the original file contents and may contain passwords or keys.
 
-Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/1a2f229de9889a228328396db4cd557a0bd6d9ec/docs/SCAN.md) for coverage and limits. Open scan.json on the Scan page. Choose a machine, check the suggestions you want to keep and select **Import selected**. Review any matching paths and confirm. Secret detection is pending.
+Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/95508f521f43e0938258d370c71907096649d19e/docs/SCAN.md) for coverage and limits. Open scan.json on the Scan page. Choose a machine, check the suggestions you want to keep and select **Import selected**. Review any matching paths and confirm. Review warnings for possible passwords, tokens and private keys. The checks can miss secrets. Files and downloads retain the original text.
 
 ## Start the notebook
 
