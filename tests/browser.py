@@ -786,7 +786,7 @@ systemctl list-timers photos.timer"""
         p.locator(".search").evaluate(
             "el=>el.getBoundingClientRect().top-document.querySelector('.topbar').getBoundingClientRect().bottom"
         )
-        == 24
+        == 9
     )
     assert p.locator(".pages a").first.evaluate(
         """el=>getComputedStyle(el).textDecorationLine==='none' &&

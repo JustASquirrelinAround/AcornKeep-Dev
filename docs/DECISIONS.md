@@ -4,7 +4,7 @@ The project follows the [plan](PLAN.md).
 
 ## Machine shelf
 
-The shelf replaces the five-machine list. Each page shows up to eight machines. The selected machine key travels in links. A first-party preference cookie remembers its short key or the All entries view for a year. Search covers all machines and keeps the previous selection for Clear search. Acorn piles stop at 15. Exact counts remain available in text.
+The shelf shows all matching machines so you can reach any machine directly. Only the grouped results below it use pages of up to eight machines. The selected machine key travels in links. A first-party preference cookie remembers its short key or the All entries view for a year. Search covers all machines and keeps the previous selection for Clear search. Acorn piles stop at 15. Exact counts remain available in text.
 
 The server and editor share ordered rules in web/art.json. Suggestions stay out of the database. Schema version 5 stores explicit machine choices in systems and optional Picture in the entry JSON. Existing bodies stay unchanged during migration. The public SVG contains only bundled illustrations, including the sign-in squirrel.
 

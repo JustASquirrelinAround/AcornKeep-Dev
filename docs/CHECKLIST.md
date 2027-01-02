@@ -71,6 +71,7 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Link secret warnings to the affected lines and announce background results in the open tab.
 - [x] Explain selected scan sources and destinations and let readers switch line wrapping on or off.
 - [x] Add the machine shelf, grouped search, All entries, artwork choices and schema 5 migration.
+- [x] Keep the shelf continuous, compact phone rows, refine machine and squirrel drawings, and support keyboard navigation and search history.
 - [x] Test artwork selection, command wrapping, machine navigation and saved pictures.
 - [ ] Owner review of the revised Milestone 2 build before Milestone 3.
 

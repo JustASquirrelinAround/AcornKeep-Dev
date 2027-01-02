@@ -20,6 +20,7 @@
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
     <symbol id="exit" viewBox="0 0 24 24"><path d="M10 3H3v18h7m-1-9h12m-5-5 5 5-5 5"/></symbol>
   </defs></svg>
+    <a class="skip" href="#content">Skip to content</a>
     <header class="topbar"><div class="bar">
       <a href="/" class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><g transform="rotate(20 18 20)"><path fill="currentColor" stroke="none" d="M5 19Q18 16 31 19C31 34 21 33 18 38C15 33 5 34 5 19"/><path d="M3 16Q3 6 18 6T33 16Q18 12 3 16ZM18 6Q18 2 22 1" stroke-width="3"/><path stroke="var(--ak-acorn-detail)" d="M10 22q0 4 4 7"/></g></svg>AcornKeep</a>
       {{if .Signed}}
@@ -35,7 +36,7 @@
         </form>{{end}}</div>
     </div></header>
     {{if .Signed}}<div aria-live="polite"><a id="scanReady" href="/scan"></a></div>{{end}}
-    <main data-mode="{{.Mode}}" data-archive="{{.Archive}}" tabindex="-1">
+    <main id="content" data-mode="{{.Mode}}" data-archive="{{.Archive}}" tabindex="-1">
       {{if not .Signed}}
       <div class="band">{{template "squirrel" .}}</div>
       <form method="post" class="access" {{if .Expired}}action="/login"{{end}}>{{template "csrf" .}}
@@ -70,17 +71,18 @@
       <section class="machine" id="machine-{{.Key}}">
         <div class="machine-heading"><h2 tabindex="-1">{{.Name}}</h2>
         <span>{{.Count}} {{if $.Q}}match{{if ne .Count 1}}es{{end}}{{else}}entr{{if eq .Count 1}}y{{else}}ies{{end}}{{end}}</span>
-        {{if and .ID (not $.Q) (ne $.Selected "all")}}<button class="change-drawing" aria-expanded="false">Change drawing</button>{{end}}</div>
+        {{if and .ID (not $.Q) (ne $.Selected "all")}}<button class="change-drawing" title="Change drawing" aria-label="Change drawing for {{.Name}}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></button>{{end}}</div>
         {{if and .ID (not $.Q) (ne $.Selected "all")}}{{template "drawing" $}}{{end}}
         <div>
         {{range .Results}}
           <div class="listing">
             <a class="result" href="{{$.EntryLink .ID}}">
               {{template "job" .Icon}}<strong>{{.Title}}</strong>
-              {{if .Preview}}<small {{if .Command}}class="mono"{{end}}>{{.Preview}}</small>{{end}}
+              {{if .Preview}}<small {{if .Command}}class="mono" id="command-{{.ID}}" translate="no"{{end}}>{{.Preview}}</small>{{end}}
               {{if .Found}}<small class="found">{{.Found}}</small>{{else if .Overflow}}<small class="found overflow" hidden>{{.Overflow}}</small>{{end}}
             </a>
-            {{if .Command}}{{template "copy" .Command}}<button class="wrap-command" aria-expanded="false" hidden>Show more</button>{{end}}
+            {{if .Command}}<button type="button" class="copy" data-copy="{{json .Command}}" aria-label="Copy command for {{.Title}}">{{template "icon" "copy"}}<span aria-live="polite">Copy</span></button>
+            <button class="wrap-command" aria-controls="command-{{.ID}}" aria-expanded="false" hidden>Show full command</button>{{end}}
             {{if .SetupCount}}<a class="setup-link" href="{{$.EntryLink .ID}}#setup">{{.SetupCount}} setup step{{if ne .SetupCount 1}}s{{end}}</a>{{end}}
           </div>
         {{end}}
@@ -88,6 +90,7 @@
         </div>
       </section>
       {{end}}
+      {{template "pages" .}}
       {{else}}
       <section class="empty">{{if or .Q .Page}}
         <h2>No matches</h2>Try another search.{{else if .Archive}}

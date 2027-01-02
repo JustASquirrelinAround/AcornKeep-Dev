@@ -8,6 +8,11 @@
 
 ### Milestone 2 machine shelf
 
+- Scroll the full shelf with arrows or swipe. Use Find machine to jump by name. Only the results below the shelf use pages.
+- Show search totals and group ranges. Use Back to return from a group jump.
+- Fit more of the first entry on phones. Give commands the full row and keep Copy beside the title.
+- Refine the drawings and show the current picture while choosing a new one.
+- Add a skip link, visible keyboard focus for picture choices and entry names for screen reader users on Copy buttons.
 - Browse machines by drawing or name. Search across machines, jump to a matching group and clear the search to return to your selection.
 - Show exact entry counts and expand long commands on phones.
 - Choose a machine drawing, color or job picture, or keep automatic suggestions.

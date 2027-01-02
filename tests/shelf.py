@@ -3,6 +3,8 @@
 
 def shelf(p, base):
     p.goto(base + "/?machine=all")
+    p.goto(base)
+    assert p.locator(".shelf-tools a[aria-current]").inner_text() == "All entries"
     p.click("#chooseMachine")
     p.fill("#machines input", "nas")
     p.locator(".directory a").filter(has=p.locator("span:text-is('nas')")).click()
@@ -30,8 +32,24 @@ def shelf(p, base):
     p.press("[name=q]", "Enter")
     p.wait_for_selector(".results-title")
     assert not p.locator(".slot[aria-current]").count()
+    assert p.locator(".slot").count() == 9
+    assert "Showing machines 1–8" in p.inner_text(".results-title")
+    p.press(".arrows button:last-child", "Enter")
+    p.wait_for_selector(".arrows button:first-child:enabled")
+    p.press(".arrows button:first-child", "Enter")
+    p.wait_for_selector(".arrows button:first-child:disabled")
+    p.press(".skip", "Enter")
+    assert p.locator(".machine h2").first.evaluate("e=>e===document.activeElement")
     p.locator(".slot").nth(1).click()
     assert p.locator(".machine h2").nth(1).evaluate("e=>e===document.activeElement")
+    jumped = p.url
+    p.go_back()
+    assert "#" not in p.url
+    p.go_forward()
+    assert p.url == jumped
+    p.locator(".slot").last.click()
+    p.wait_for_selector(".machine h2:focus")
+    assert "Showing machine 9" in p.inner_text(".results-title")
     p.get_by_text("Clear search", exact=True).click()
     p.wait_for_selector(".slot[aria-current]")
     assert p.get_attribute(".slot[aria-current]", "data-key") == key
@@ -40,7 +58,9 @@ def shelf(p, base):
     p.press("#Command-entry", "Enter")
     p.fill("[name=Title]", "Shelf backup")
     p.get_by_text("Change picture", exact=True).click()
+    assert "Automatic" in p.inner_text(".picture-preview")
     p.locator("label:has([value=shield])").click()
+    assert "Selected" in p.inner_text(".picture-preview")
     p.get_by_text("Add details", exact=True).click()
     p.get_by_text("Where it runs", exact=True).click()
     p.fill("#Server-entry input[type=search]", "nas")
@@ -50,6 +70,12 @@ def shelf(p, base):
     p.click(".bar nav a[href='/']")
     p.wait_for_selector(".listing [data-picture=shield]")
     first = p.locator(".listing").first
+    p.set_viewport_size({"width": 320, "height": 568})
+    assert p.locator(".new").bounding_box()["y"] >= p.locator(".account").evaluate(
+        "e=>e.getBoundingClientRect().bottom"
+    )
+    assert first.bounding_box()["y"] <= 370
+    assert "Shelf backup" in first.locator(".copy").get_attribute("aria-label")
     first.locator(".wrap-command").click()
     assert first.locator(".mono").inner_text().count("folder/") == 22
     first.locator(".result").click()

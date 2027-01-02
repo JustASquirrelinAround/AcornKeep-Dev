@@ -193,3 +193,5 @@ The layout review covers setup, sign-in, empty and populated lists, search, arch
 ## Milestone 2 shelf
 
 Run the Go, frontend and browser suites above. The browser suite includes tests/shelf.py. Check both themes at 1280, 390 and 320 pixels. Use a mix of named and unnamed entries and at least nine machines. Check the keyboard controls for the drawing picker, the saved choice after reload, a search across groups, clearing search, a wrapped command and a manual picture override. Compare a version 4 entry body before and after opening the database. Use a disposable copy.
+
+Verify that all nine machines are on one shelf while the first page lists eight groups. Try both arrows, the skip link, a group on each page and browser Back and Forward. Reload All entries. At 320 by 568 pixels, check that the first command is visible and the account controls clear New Entry. Use the arrow keys to move through pictures and verify the focused choice stays between the preview and Save.

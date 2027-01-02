@@ -1382,7 +1382,7 @@ main .pages a:not(.button) {
 }
 @media (max-width: 720px) {
   .pages {
-    flex-direction: column;
+    flex-direction: row;
     gap: 2px;
   }
 }
@@ -1645,17 +1645,66 @@ main[data-mode="list"] > :not(.band, dialog, .visually-hidden),
 .tools input {
   color: var(--ak-text);
 }
-.tools .pages {
-  flex-flow: row wrap;
+
+.skip {
+  position: absolute;
+  left: -9999px;
+}
+.skip:focus {
+  left: 8px;
+  top: 8px;
+  background: var(--ak-bg);
+  padding: 12px;
+  z-index: 100;
+}
+.shelf-tools,
+.arrows {
+  display: flex;
   align-items: center;
-  gap: 12px;
 }
-.tools .pages a {
+.shelf-tools {
+  gap: 18px;
+}
+main .shelf-tools a,
+main .shelf-tools button:not(.primary) {
   color: inherit;
-}
-.tools .pages button {
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
+  padding: 0;
+  border: 0;
+  font-size: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
+.shelf-tools a[aria-current] {
+  font-weight: bold;
+}
+.arrows button,
+.machine-heading button {
+  width: 44px;
+}
+.arrows button:disabled {
+  opacity: 0.45;
+}
+.arrows svg,
+.change-drawing svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.results-title span {
+  display: inline-block;
+  margin-inline-start: 10px;
+  color: var(--ak-muted);
+}
+
 .tools .search input,
 .tools button {
   border-color: var(--on-band);
@@ -1670,8 +1719,7 @@ main[data-mode="list"] > :not(.band, dialog, .visually-hidden),
   align-items: end;
   overflow-x: auto;
   padding-top: 17px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ak-acorn) var(--board);
+  scrollbar-width: none;
 }
 main .stand a.slot {
   flex: 1 0 auto;
@@ -1765,7 +1813,7 @@ main .machine {
 }
 .machine-heading {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
   flex-wrap: wrap;
 }
@@ -1834,6 +1882,8 @@ main .machine button:is(.change-drawing, .wrap-command) {
   margin: 0;
 }
 .machine .result small.mono {
+  justify-self: start;
+  max-width: 100%;
   grid-column: 3/4;
   background: var(--ak-app-command);
   color: var(--ak-text);
@@ -1855,6 +1905,15 @@ main .machine button:is(.change-drawing, .wrap-command) {
 .machine .result .found {
   grid-column: 2/-1;
   margin-top: 12px;
+}
+main .machine .listing > .copy:not(.primary) {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ak-accent);
+}
+main .machine .listing > .copy:is(:hover, :focus-visible),
+main .machine .change-drawing:is(:hover, :focus-visible) {
+  background: var(--ak-app-command);
 }
 .machine .listing > .copy {
   grid-column: 4;
@@ -1968,6 +2027,21 @@ main fieldset.tiles label,
   cursor: pointer;
   min-width: 0;
 }
+.tiles label {
+  scroll-margin-block: 155px calc(var(--bar, 0px) + var(--keyboard, 0px) + 16px);
+}
+.flow .picture-preview {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-wrap: wrap;
+  background: var(--ak-bg);
+  padding-block: 4px;
+  gap: 4px 10px;
+}
+.picture-preview span:not(.job) {
+  font-size: 14px;
+}
 .tiles input {
   position: absolute;
   opacity: 0;
@@ -2016,21 +2090,13 @@ main fieldset.tiles.colors {
   padding: 5px;
 }
 .machine-heading h2 {
+  margin: 0;
   min-width: 0;
 }
 main .drawing .actions button {
   min-height: 44px;
 }
 @media (max-width: 900px) {
-  .tools .pages {
-    gap: 6px 12px;
-    font-size: 14px;
-  }
-  .tools .pages button {
-    min-height: 44px;
-    font-size: 14px;
-    padding-inline: 8px;
-  }
   .illustration .device {
     zoom: 0.4;
   }
@@ -2051,16 +2117,53 @@ main .drawing .actions button {
   .stand {
     width: calc(100% - 32px);
   }
+
   .tools {
-    gap: 6px;
+    padding-top: 9px;
+    gap: 0;
   }
   .stand {
-    padding-top: 6px;
+    padding-top: 0;
   }
-  .band .pages {
-    justify-content: space-between;
+  .shelf-tools {
     width: 100%;
+    justify-content: space-between;
+    gap: 3px;
+    font-size: 14px;
   }
+  .illustration {
+    min-height: 68px;
+    padding-top: 2px;
+  }
+  .illustration .device {
+    zoom: 0.33;
+  }
+  .pile {
+    zoom: 0.39;
+  }
+  .caption {
+    height: 44px;
+    line-height: 44px;
+  }
+  .band:has(.stand) {
+    box-shadow: inset 0 -44px var(--board);
+  }
+  main .machine {
+    margin-top: 4px;
+    gap: 2px;
+  }
+  .results-title span {
+    display: block;
+    margin: 0;
+  }
+  .machine .listing:has(> .copy) .result strong {
+    grid-column: 2/3;
+  }
+  .machine .listing .wrap-command,
+  .machine .result .found {
+    grid-column: 1/-1;
+  }
+
   .machine .listing {
     grid-template-columns: 40px minmax(0, 1fr) auto;
     gap: 4px 8px;
@@ -2082,13 +2185,15 @@ main .drawing .actions button {
     grid-column: 2/-1;
   }
   .machine .result small.mono {
-    grid-column: 2/3;
+    grid-row: 2;
+    grid-column: 1/-1;
+    margin-block: 6px;
     font-size: 14px;
     padding-inline: 6px;
   }
   .machine .listing > .copy {
     grid-column: 3;
-    grid-row: 2;
+    grid-row: 1;
   }
   .machine .listing .setup-link,
   .machine .wrap-command {

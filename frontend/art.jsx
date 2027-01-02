@@ -48,6 +48,9 @@ function Choices({ title, items, value, onChange, kind, color }) {
         <label className={kind === "colors" ? item.id : ""} key={item.id}>
           <input
             name={kind}
+            onFocus={(e) =>
+              e.target.closest("label").scrollIntoView({ block: "nearest" })
+            }
             type="radio"
             value={item.id}
             checked={value === item.id}
@@ -65,9 +68,13 @@ function Choices({ title, items, value, onChange, kind, color }) {
 export function PictureChooser({ entry, change }) {
   const [open, setOpen] = useState(false);
   return (
-    <>
-      <div className="art-summary">
+    <div>
+      <div className="art-summary picture-preview">
         <Job entry={entry} />
+        <span>
+          {entry.Picture ? "Selected" : "Automatic"} ·{" "}
+          {art.pictures.find((item) => item.id === picture(entry))?.label}
+        </span>
         <button
           type="button"
           className="link"
@@ -76,16 +83,7 @@ export function PictureChooser({ entry, change }) {
         >
           Change picture
         </button>
-      </div>
-      {open && (
-        <>
-          <Choices
-            title="Entry picture"
-            kind="job"
-            items={art.pictures}
-            value={entry.Picture || ""}
-            onChange={(Picture) => change({ Picture })}
-          />
+        {open && entry.Picture && (
           <button
             type="button"
             className="link"
@@ -93,9 +91,18 @@ export function PictureChooser({ entry, change }) {
           >
             Use automatic picture
           </button>
-        </>
+        )}
+      </div>
+      {open && (
+        <Choices
+          title="Entry picture"
+          kind="job"
+          items={art.pictures}
+          value={picture(entry)}
+          onChange={(Picture) => change({ Picture })}
+        />
       )}
-    </>
+    </div>
   );
 }
 export function MachineChooser({ entry, change, systems }) {

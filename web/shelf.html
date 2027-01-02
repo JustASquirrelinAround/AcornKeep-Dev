@@ -6,17 +6,20 @@
  <div class="tools">
  <form class="search">{{if .Archive}}<input type="hidden" name="archive" value="1">{{end}}
  {{if .Selected}}<input type="hidden" name="machine" value="{{.Selected}}">{{end}}
- <label>{{template "icon" "search"}}<input name="q" type="search" placeholder="Search entries" aria-label="Search" value="{{.Q}}"></label><button>Search</button>
+ <label>{{template "icon" "search"}}<input name="q" type="search" placeholder="{{if .Archive}}Search archive{{else}}Search all entries{{end}}…" aria-label="{{if .Archive}}Search archive{{else}}Search all entries{{end}}" autocomplete="off" value="{{.Q}}"></label><button>Search</button>
  </form>
  {{if .Shelf}}
- <div class="pages">
- {{if .Previous}}<a href="{{.Previous}}" title="{{.PreviousNames}}"><span>Previous machines</span></a>{{end}}
- <button id="chooseMachine" aria-haspopup="dialog">{{if .Q}}Matching machines{{else}}All machines{{end}} ({{len .All}})</button>
- {{if .Next}}<a href="{{.Next}}" title="{{.NextNames}}"><span>More machines</span></a>{{end}}
+ <div class="shelf-tools">
+   <button id="chooseMachine" aria-haspopup="dialog">Find machine</button>
+   {{if .Q}}<a href="{{.Clear}}">Clear search</a>{{else}}<a href="{{.AllLink}}" {{if eq .Selected "all"}}aria-current="true"{{end}}>All entries</a>{{end}}
+   <div class="arrows" hidden>
+     <button type="button" aria-label="Scroll shelf left" aria-controls="stand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+     <button type="button" aria-label="Scroll shelf right" aria-controls="stand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+   </div>
  </div>
  {{end}}</div>
  {{if .Shelf}}
- <nav class="stand" aria-label="Machines">
+ <nav class="stand" id="stand" aria-label="Machines">
  {{range .Shelf}}
  <a class="slot" data-key="{{.Key}}" href="{{.URL}}" {{if and (not $.Q) (eq $.Selected .Key)}}aria-current="true"{{end}} aria-label="{{.Name}}, {{.Count}} {{if $.Q}}match{{if ne .Count 1}}es{{end}}{{else}}entr{{if eq .Count 1}}y{{else}}ies{{end}}{{end}}" title="{{.Name}}">
  <span class="illustration">{{template "device" .}}<svg class="art pile" width="{{index .Pile 0}}" height="{{index .Pile 1}}" aria-hidden="true"><use href="/art.svg#acorns-{{.Nuts}}"/></svg></span>
@@ -28,14 +31,26 @@
 <dialog id="machines" aria-labelledby="machineHeading">
  <form method="dialog"><button>Close</button></form>
  <h2 id="machineHeading">{{if .Q}}Matching machines{{else}}All machines{{end}}</h2>
- <label>Find a machine<input type="search" autofocus></label>
- <a href="{{.AllLink}}">View all entries</a>
- <div class="directory">{{range .All}}<a href="{{.URL}}"><span>{{.Name}}</span><small>{{.Count}}</small></a>{{end}}</div>
- <p hidden>No matching machines.</p>
+ <label>Find a machine<input type="search" name="machineFilter" autocomplete="off" autofocus></label>
+
+ <div class="directory">{{range .Shelf}}<a href="{{.URL}}"><span>{{.Name}}</span><small>{{.Count}}</small></a>{{end}}</div>
+ <p role="status" hidden>No matching machines.</p>
 </dialog>
 {{end}}
-{{if .Q}}<p class="results-title">{{.Total}} result{{if ne .Total 1}}s{{end}} for “{{.Q}}” &nbsp; <a href="{{.Clear}}">Clear search</a></p>
-{{else if .Shelf}}<div class="scope">{{if eq .Selected "all"}}All entries ({{.Total}}){{else}}<a href="{{.AllLink}}">All entries</a>{{end}}</div>{{end}}
+{{if or .Q (and .Shelf (eq .Selected "all"))}}
+<p class="results-title">
+ {{if .Q}}{{.Total}} result{{if ne .Total 1}}s{{end}} for “{{.Q}}”{{else}}{{.Total}} entr{{if eq .Total 1}}y{{else}}ies{{end}}{{end}}
+ {{if .Shelf}} across {{len .Shelf}} machine{{if ne (len .Shelf) 1}}s{{end}}{{else}}<a href="{{.Clear}}">Clear search</a>{{end}}
+ {{if or .Previous .Next}}<span>{{if eq .FirstMachine .LastMachine}}Showing machine {{.FirstMachine}}{{else}}Showing machines {{.FirstMachine}}–{{.LastMachine}}{{end}}</span>{{end}}
+</p>{{end}}
+{{end}}
+{{define "pages"}}
+{{if or .Previous .Next}}
+<nav class="pages" aria-label="Entry pages">
+ {{if .Previous}}<a href="{{.Previous}}" title="{{.PreviousNames}}"><span>Previous page</span></a>{{end}}
+ {{if .Next}}<a href="{{.Next}}" title="{{.NextNames}}"><span>Next page</span></a>{{end}}
+</nav>
+{{end}}
 {{end}}
 {{define "drawing"}}
 <form class="drawing" hidden method="post" action="/machine?id={{(index .Groups 0).ID}}&archive={{if .Archive}}1{{end}}">

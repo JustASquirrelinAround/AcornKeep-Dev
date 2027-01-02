@@ -93,11 +93,11 @@ func TestShelfPages(t *testing.T) {
 			if err := p.browse(db); err != nil {
 				t.Fatal(err)
 			}
-			if len(p.All) != n || p.Total != n {
+			if len(p.Shelf) != n || p.Total != n {
 				t.Fatal(n, p.Total)
 			}
 			if q == "" && n > 0 {
-				if len(p.Groups) != 1 || p.Groups[0].Name != fmt.Sprintf("nas-%d", n) || p.Page != (n-1)/8 {
+				if p.Next != "" || p.Previous != "" || len(p.Groups) != 1 || p.Groups[0].Name != fmt.Sprintf("nas-%d", n) || p.Page != (n-1)/8 {
 					t.Fatal(n, p.Browse)
 				}
 			} else if len(p.Groups) != min(n, 8) || (p.Next != "") != (n > 8) {

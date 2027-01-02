@@ -36,7 +36,7 @@ func validKey(key string) bool {
 
 type Browse struct {
 	Selected                                 string
-	Shelf, All                               []*Machine
+	Shelf                                    []*Machine
 	Total                                    int
 	Page                                     int
 	Groups                                   []*Machine
@@ -79,8 +79,10 @@ func (p Page) link(path string, id int64, page int, open map[string]int) string 
 	}
 	return path + "?" + q.Encode()
 }
-func (p Page) Clear() string   { p.Q = ""; p.Page = 0; p.Open = nil; return p.ListLink() }
-func (p Page) AllLink() string { p.Selected = "all"; return p.Clear() }
+func (p Page) FirstMachine() int { return p.Page*machinesPerPage + 1 }
+func (p Page) LastMachine() int  { return p.Page*machinesPerPage + len(p.Groups) }
+func (p Page) Clear() string     { p.Q = ""; p.Page = 0; p.Open = nil; return p.ListLink() }
+func (p Page) AllLink() string   { p.Selected = "all"; return p.Clear() }
 func (p Page) MachineLink(key string, page int) string {
 	if p.Q == "" {
 		p.Selected = key
@@ -203,12 +205,6 @@ func machineNames(groups []*Machine) string {
 	return strings.Join(names, ", ")
 }
 
-func (p Page) pageLink(first *Machine, page int) string {
-	if p.Q == "" && p.Selected != "all" {
-		p.Selected = first.Key
-	}
-	return p.link("/", 0, page, nil)
-}
 func (p *Page) browse(db *sql.DB) error {
 	tx, err := db.Begin()
 	if err != nil {
@@ -229,7 +225,7 @@ func (p *Page) browse(db *sql.DB) error {
 	for _, s := range systems {
 		byID[s.ID] = s
 	}
-	p.All = groups
+	p.Shelf = groups
 	p.Total = 0
 	selected, latest := -1, 0
 	for i, m := range groups {
@@ -257,16 +253,15 @@ func (p *Page) browse(db *sql.DB) error {
 	p.Page = min(p.Page, (len(groups)-1)/machinesPerPage)
 	start := p.Page * machinesPerPage
 	end := min(start+machinesPerPage, len(groups))
-	if start > 0 {
-		p.Previous = p.pageLink(groups[start-machinesPerPage], p.Page-1)
+	if start > 0 && (q != "" || p.Selected == "all") {
+		p.Previous = p.link("/", 0, p.Page-1, nil)
 		p.PreviousNames = machineNames(groups[start-machinesPerPage:])
 	}
-	if end < len(groups) {
-		p.Next = p.pageLink(groups[end], p.Page+1)
+	if end < len(groups) && (q != "" || p.Selected == "all") {
+		p.Next = p.link("/", 0, p.Page+1, nil)
 		p.NextNames = machineNames(groups[end:])
 	}
-	p.Shelf = groups[start:end]
-	p.Groups = p.Shelf
+	p.Groups = groups[start:end]
 	if p.Q == "" && selected >= 0 {
 		p.Groups = groups[selected : selected+1]
 	}

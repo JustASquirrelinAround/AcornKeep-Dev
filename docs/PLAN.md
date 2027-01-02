@@ -101,7 +101,7 @@ Nothing is saved as an entry until the user confirms. Delete the uploaded scan a
 - Ignore extra whitespace. Rank literal phrases first, then match all words in any order.
 - Show a short, safe excerpt of the match.
 - Filter by system, tag, type, platform and favorite. Hide archived entries unless the user includes them.
-- Entries and Archive show eight machines per shelf page. Start with the last selection in this browser or the machine with the newest entry. Offer All entries and a searchable machine picker. Search groups results under matching machines. Selecting a machine during search jumps to its heading. Match Server names ignoring case and extra whitespace, and sort numbers by value. Display the latest spelling. Put unnamed machines last among equal matches and show No machine set even when all entries are unnamed.
+- Entries and Archive show one continuous shelf with arrows when it overflows. Limit the grouped results below it to eight machines per page. Start with the last selection in this browser or the machine with the newest entry. Offer All entries and a searchable machine picker. Search groups results under matching machines. Selecting a machine during search jumps to its heading. Match Server names ignoring case and extra whitespace, and sort numbers by value. Display the latest spelling. Put unnamed machines last among equal matches and show No machine set even when all entries are unnamed.
 - Rank machines and entries with a phrase match first. Within a machine show recent entries first among equals. Show eight rows, or nine to avoid leaving one. Expand by up to 20 at a time. Keep machine, page, query and expansions in links. Show one acorn per entry up to 15 and an exact count beside the heading.
 
 ### 3.4 Reinstall guide

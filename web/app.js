@@ -185,6 +185,31 @@ function setupShelf(pane) {
   const stand = one(".stand", pane);
   if (!stand) return;
   const selected = one("[aria-current]", stand);
+  const arrows = one(".arrows", pane);
+  const [left, right] = all("button", arrows);
+  const update = () => {
+    const max = stand.scrollWidth - stand.clientWidth;
+    arrows.hidden = max <= 1;
+    left.disabled = stand.scrollLeft < 1;
+    right.disabled = stand.scrollLeft >= max - 1;
+  };
+  function slide(direction) {
+    const distance = Math.max(
+      1,
+      stand.clientWidth - stand.firstElementChild.offsetWidth,
+    );
+    stand.scrollBy({
+      left: direction * distance,
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+  left.onclick = () => slide(-1);
+  right.onclick = () => slide(1);
+  stand.addEventListener("scroll", update, { passive: true });
+  new ResizeObserver(update).observe(stand);
+  update();
   const directory = one("#machines", pane);
   const filter = one("input", directory);
   one("#chooseMachine", pane).onclick = () => {
@@ -213,8 +238,18 @@ function setupShelf(pane) {
       const target = a.hash && document.getElementById(a.hash.slice(1));
       if (target) {
         e.preventDefault();
-        one("h2", target).focus({ preventScroll: true });
-        target.scrollIntoView();
+        const url = new URL(location.href);
+        url.hash = a.hash;
+        if (url.href !== location.href) {
+          history.replaceState(
+            { scroll: scrollY, shelf: stand.scrollLeft },
+            "",
+            location.href,
+          );
+          history.pushState(null, "", url);
+          pane.url = url.href;
+        }
+        focusGroup(target);
       }
     };
   }
@@ -287,10 +322,16 @@ function setupShelf(pane) {
     }
   });
 }
+function focusGroup(group) {
+  one("h2", group).focus({ preventScroll: true });
+  group.scrollIntoView();
+}
 function positionShelf() {
   const band = one(".band[data-selected]");
   if (!band) return;
-  const selected = one(".slot[aria-current]", band);
+  const selected =
+    one(".slot[aria-current]", band) ||
+    one('.slot[data-key="' + (one(".machine")?.id.slice(8) || "") + '"]', band);
   if (selected) {
     const stand = selected.parentElement;
     stand.scrollLeft =
@@ -299,7 +340,7 @@ function positionShelf() {
   if (
     current.dataset.archive === "false" &&
     band.dataset.selected &&
-    !one(".results-title")
+    !one("[name=q]", band).defaultValue
   ) {
     document.cookie =
       "akMachine=" +
@@ -319,7 +360,7 @@ function wrapCommands(parent) {
     new ResizeObserver(fit).observe(preview);
     button.onclick = () => {
       const open = preview.classList.toggle("unfolded");
-      button.textContent = open ? "Show less" : "Show more";
+      button.textContent = open ? "Show less" : "Show full command";
       button.setAttribute("aria-expanded", String(open));
     };
     fit();
@@ -623,11 +664,8 @@ async function visit(url, tab = false, replace = false, back = false) {
   if (!next.contains(document.activeElement))
     next.focus({ preventScroll: true });
   if (url.hash.startsWith("#machine-")) {
-    const heading = document
-      .getElementById(url.hash.slice(1))
-      ?.querySelector("h2");
-    heading?.focus();
-    heading?.scrollIntoView();
+    const group = document.getElementById(url.hash.slice(1));
+    if (group) focusGroup(group);
   } else if (url.hash === "#setup") one("#setup", next)?.scrollIntoView();
   else if (
     !fresh ||
@@ -640,9 +678,29 @@ prepare(current);
 if (one(".signed")) {
   markSection();
   history.scrollRestoration = "manual";
-  window.addEventListener("popstate", () =>
-    visit(new URL(location.href), false, false, true),
-  );
+  window.addEventListener("popstate", (event) => {
+    const prior = new URL(current.url);
+    const url = new URL(location.href);
+    if (
+      current.dataset.mode === "list" &&
+      prior.pathname === url.pathname &&
+      prior.search === url.search &&
+      prior.hash !== url.hash
+    ) {
+      navigation++;
+      current.url = url.href;
+      const group = document.getElementById(url.hash.slice(1));
+      if (group?.matches(".machine")) focusGroup(group);
+      else {
+        const stand = one(".stand");
+        if (stand) stand.scrollLeft = event.state?.shelf || 0;
+        current.focus({ preventScroll: true });
+        scrollTo(0, event.state?.scroll || 0);
+      }
+      return;
+    }
+    visit(url, false, false, true);
+  });
   document.addEventListener("click", (event) => {
     const a = event.target.closest("a[href]");
     if (
@@ -667,6 +725,13 @@ if (one(".signed")) {
     )
       return;
 
+    if (a.matches(".skip")) {
+      event.preventDefault();
+      const target = one(".machine h2") || current;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView();
+      return;
+    }
     if (a.closest("#success") && url.pathname === "/scan")
       sections.delete("/scan");
     event.preventDefault();

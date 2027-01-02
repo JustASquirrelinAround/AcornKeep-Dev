@@ -91,11 +91,11 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 
 ## Find an entry
 
-Select a machine on the shelf to see its entries. Each acorn represents an entry, up to 15. The heading shows the exact count. Use **All machines** to find a machine by name, or **All entries** to browse groups of eight machines at a time. Entries without a machine appear under **No machine set**. This browser remembers your selection.
+Select a machine on the shelf to see its entries. Each acorn represents an entry, up to 15. The heading shows the exact count. Use **Find machine** to find a machine by name, or **All entries** to browse groups of eight machines at a time. Entries without a machine appear under **No machine set**. This browser remembers your selection.
 
-Select **Change drawing** beside the machine name to choose a drawing and color. In the editor, use **Change picture** under the title to choose a job picture. You can return either choice to automatic. Drawings are labels. AcornKeep never checks whether a machine is online.
+Select the pencil beside the machine name to choose a drawing and color. In the editor, use **Change picture** under the title to choose a job picture. You can return either choice to automatic. Drawings are labels. AcornKeep never checks whether a machine is online.
 
-On phones, swipe along the shelf. Choose **Show more** to read a long command. **Copy** always copies the full command.
+Swipe along the shelf or use the arrows. Choose **Show full command** to read a long command. **Copy** always copies the full command.
 
 Search looks inside commands, instructions and files. Open a result to see the setup steps under **First**, the main command under **Run**, then checks, undo instructions, notes and files. Use **Remember** for a note without a command.
 
