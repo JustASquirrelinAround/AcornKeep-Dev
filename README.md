@@ -1,6 +1,6 @@
 # AcornKeep development downloads
 
-These standalone Linux builds come from [Milestone 2B source 86883da](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/86883dae692af3c0c9d447929561d95c3bc9f28e). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
+These standalone Linux builds come from [Milestone 2C source f16651d](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/f16651d1fb2994b0c6e53508afd61043acf7f3e0). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
 
 Run `uname -m` on your Linux computer to choose a download.
 
@@ -23,7 +23,7 @@ cd acornkeep-dev
 
 This command runs once, without starting the web server or opening the database. Use a new filename each time. Start as your normal user. **Keep the JSON file private.** It contains the original file contents and may contain passwords or keys.
 
-Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/86883dae692af3c0c9d447929561d95c3bc9f28e/docs/SCAN.md) for coverage and limits. Milestone 2B suggests one entry per file. Open scan.json on the Scan page to save files individually. Grouping and secret detection are still pending.
+Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/f16651d1fb2994b0c6e53508afd61043acf7f3e0/docs/SCAN.md) for coverage and limits. Milestone 2C groups jobs with their selected scripts and overrides. Run a fresh scan to see grouped suggestions. Open scan.json on the Scan page and check each group before saving. Secret detection is pending.
 
 ## Start the notebook
 
