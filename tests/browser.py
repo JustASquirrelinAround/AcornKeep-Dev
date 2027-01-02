@@ -265,6 +265,11 @@ def test(browser, code):
         """el=>el.offsetWidth===innerWidth &&
       [...el.querySelectorAll("button,a")].every(x=>x.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom)"""
     )
+    active = p.locator("nav [aria-current]")
+    fill_color = active.evaluate("el=>getComputedStyle(el).backgroundColor")
+    active.hover()
+    assert active.evaluate("el=>getComputedStyle(el).boxShadow") == "none"
+    assert active.evaluate("el=>getComputedStyle(el).backgroundColor") == fill_color
     shot("entries")
     click("Dark mode")
     shot("entries-dark")
@@ -669,9 +674,10 @@ systemctl list-timers photos.timer"""
         if eid == note:
             assert p.locator("h2").inner_text() == "Remember"
     original = "echo  one\n  two"
-    full = seed(
+    seed(
         Title="Run book",
         Purpose="prepare",
+        CommandDescription="Run the command.",
         Command=original,
         Notes="read me",
         Files=[dict(Name="note.txt", Contents="sample")],
@@ -681,7 +687,12 @@ systemctl list-timers photos.timer"""
             [dict(Command="false")],
         ],
     )
-    p.goto(base + "/entry?id=" + full)
+    seed(Title="Run book draft", Steps=[[dict(Text="Prepare")], [], []], Command="echo")
+    p.goto(base + "/?q=Run+book")
+    assert p.get_by_role("link", name="1 setup step", exact=True).is_visible()
+    p.get_by_role("link", name="2 setup steps", exact=True).click()
+    p.wait_for_url("**#setup")
+    assert p.locator("#setup h2").inner_text() == "First"
     assert p.locator(".phase h2").all_text_contents() == [
         "First",
         "Run",
@@ -692,6 +703,10 @@ systemctl list-timers photos.timer"""
     ]
     ticks = p.locator(".tick")
     assert ticks.count() == 4
+    assert ticks.nth(2).evaluate(
+        """el=>Math.abs(el.getBoundingClientRect().top + el.offsetHeight/2 -
+        el.parentElement.querySelector('.plain').getBoundingClientRect().top - 14) < 3"""
+    )
     ticks.first.press("Space")
     assert ticks.first.evaluate(
         "el=>el===document.activeElement && el.getAttribute('aria-pressed')==='true'"
@@ -731,7 +746,15 @@ systemctl list-timers photos.timer"""
             seed(Title=f"Group test {i}", Server=server, Command=f"echo {i}")
     for server in ["c", "d", "e", "f"]:
         seed(Title="Group test", Server=server, Command="echo")
+    p.set_viewport_size({"width": 390, "height": 750})
     p.goto(base + "/?q=Group+test")
+    assert p.locator(".search").evaluate(
+        "el=>el.getBoundingClientRect().top-document.querySelector('.topbar').getBoundingClientRect().bottom"
+    ) == 24
+    assert p.locator(".pages a").first.evaluate(
+        """el=>getComputedStyle(el).textDecorationLine==='none' &&
+        getComputedStyle(el.querySelector('span')).textDecorationLine==='underline'"""
+    )
     assert p.locator(".machine h2").first.inner_text() == tricky
     assert not p.locator(".machine h2 b").count()
     first = p.locator(".machine").first
@@ -739,6 +762,9 @@ systemctl list-timers photos.timer"""
     first.locator(".more").press("Enter")
     first.get_by_text("Show fewer").wait_for()
     assert first.locator(".result").nth(5).evaluate("el=>el===document.activeElement")
+    assert first.locator(".result").nth(5).evaluate(
+        "el=>el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<=innerHeight"
+    )
     second.locator(".more").click()
     second.get_by_text("Show fewer").wait_for()
     assert p.url.count("more=") == 2

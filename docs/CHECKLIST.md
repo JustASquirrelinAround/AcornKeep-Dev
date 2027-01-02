@@ -4,6 +4,8 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 
 ## Milestone 1
 
+- [x] Refine active navigation, setup links, mobile search spacing, machine expansion, paging links and step alignment.
+
 - [x] Group entries by machine, page whole groups and restore expanded results.
 - [x] Show instructions in order and track copied or marked steps on the open page.
 - [x] Apply the website palette and review desktop and phone widths in both themes.

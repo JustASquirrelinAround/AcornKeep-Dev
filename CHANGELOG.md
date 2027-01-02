@@ -8,6 +8,8 @@
 
 ### Milestone 1
 
+- Link to setup steps from entry lists. Keep newly expanded results in view on phones. Simplify the active tab, machine links and step checkboxes.
+
 - Move navigation to the top of every page. Keep all actions visible on narrow screens.
 
 - Group entries, search results and archived entries by machine. Keep expanded machines when returning from an entry.

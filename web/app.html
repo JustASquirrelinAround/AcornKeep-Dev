@@ -77,6 +77,7 @@
               {{if .Found}}<small class="found">{{.Found}}</small>{{else if .Overflow}}<small class="found overflow" hidden>{{.Overflow}}</small>{{end}}
             </a>
             {{if .Command}}{{template "copy" .Command}}{{end}}
+            {{if .SetupCount}}<a class="setup-link" href="{{$.EntryLink .ID}}#setup">{{.SetupCount}} setup step{{if ne .SetupCount 1}}s{{end}}</a>{{end}}
           </div>
         {{end}}
         {{if .Label}}<a class="more" href="{{.Next}}">{{.Label}}</a>{{end}}
@@ -90,8 +91,8 @@
         <h2>No entries yet.</h2>
         <p>Save a command or keep a script with its setup instructions.</p><a href="/new" class="button primary">New Entry</a>{{end}}</section>{{end}}
       <div class="pages">
-        {{if .Previous}}<a href="{{.Previous}}">Previous machines<small>{{.PreviousNames}}</small></a>{{end}}
-        {{if .Next}}<a href="{{.Next}}">More machines<small>{{.NextNames}}</small></a>{{end}}
+        {{if .Previous}}<a href="{{.Previous}}"><span>Previous machines</span><small>{{.PreviousNames}}</small></a>{{end}}
+        {{if .Next}}<a href="{{.Next}}"><span>More machines</span><small>{{.NextNames}}</small></a>{{end}}
       </div>
       {{else}}
       <a class="back" href="{{.ListLink}}">← {{if .Q}}Search results{{else if .Archive}}Archive{{else}}All entries{{end}}</a>

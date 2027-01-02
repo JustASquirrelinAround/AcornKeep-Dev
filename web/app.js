@@ -193,8 +193,10 @@ document.addEventListener("click", async (event) => {
     bindCopy(replacement);
     if (query?.trim()) highlight(query, replacement);
     const first = all(".result", replacement)[count];
-    if (first) first.focus({ preventScroll: true });
-    else {
+    if (first) {
+      first.focus({ preventScroll: true });
+      first.scrollIntoView({ block: "nearest" });
+    } else {
       one(".more", replacement)?.focus({ preventScroll: true });
       replacement.scrollIntoView({ block: "nearest" });
     }

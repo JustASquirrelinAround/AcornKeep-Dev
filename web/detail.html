@@ -13,11 +13,11 @@
 <div class="meta">{{if $typed}}{{.Type}}{{if or .Server .Platforms}}. {{end}}{{end}}{{if .Server}}Runs on {{.Server}}{{if .Platforms}} ({{join .Platforms ", "}}){{end}}{{else}}{{join .Platforms ", "}}{{end}}</div>
 {{end}}
 <div class="guide">
-{{with index .Steps 0}}<section class="phase"><h2>First</h2>{{template "stepList" .}}</section>{{end}}
+{{with index .Steps 0}}<section class="phase" id="setup"><h2>First</h2>{{template "stepList" .}}</section>{{end}}
 {{if or .Command .CommandDescription}}
 <section class="phase"><h2>Run</h2>
   <div class="workstep"><div>
-    {{if .CommandDescription}}<p class="plain">{{.CommandDescription}}</p>{{end}}
+    {{if .CommandDescription}}<div class="plain">{{.CommandDescription}}</div>{{end}}
     {{if .Command}}<div class="code command" aria-label="Command">
       <pre><code>{{.Command}}</code></pre>{{template "copy" .Command}}
     </div>{{end}}

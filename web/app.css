@@ -173,13 +173,12 @@ button:disabled {
 .bar nav {
   margin-right: auto;
 }
-.bar nav a[aria-current] {
-  background: var(--ak-header-line);
-  box-shadow: inset 0 -3px var(--ak-peach);
-  font-weight: 650;
-}
 .bar :is(nav a, button):hover {
   background: var(--ak-hero-control-hover);
+}
+.bar nav a[aria-current] {
+  background: var(--ak-header-line);
+  font-weight: 650;
 }
 .bar .new {
   background: var(--ak-peach);
@@ -548,7 +547,7 @@ details small {
     font-size: 16px;
   }
   .search {
-    margin: 18px 0 12px;
+    margin: 0 0 12px;
     gap: 7px;
   }
   .search button {
@@ -1155,10 +1154,23 @@ main .command .copy {
   margin: 10px 0 0;
 }
 .machine .result {
+  scroll-margin-block: 12px;
   padding: 14px 4px;
   min-width: 0;
   text-decoration: none;
   color: var(--ak-text);
+}
+.listing:has(.setup-link) {
+  row-gap: 0;
+}
+.listing:has(.setup-link) .result {
+  padding-bottom: 0;
+}
+.machine .setup-link {
+  grid-column: 1;
+  justify-self: start;
+  padding: 4px 4px 10px;
+  font-size: 14px;
 }
 .machine strong {
   font-size: 17px;
@@ -1188,6 +1200,9 @@ main .command .copy {
   display: flex;
   gap: 24px;
   justify-content: space-between;
+}
+.pages span {
+  text-decoration: underline;
 }
 .pages small {
   font-weight: 400;
@@ -1262,7 +1277,7 @@ main .tick {
 .tick::before {
   content: "";
   box-sizing: border-box;
-  border-radius: 50%;
+  border-radius: 5px;
   border: 2px solid var(--ak-app-control);
   width: 23px;
   height: 23px;
@@ -1344,6 +1359,7 @@ main .phase .code.command .copy:hover {
   background: var(--ak-app-command);
 }
 main .pages a:not(.button) {
+  text-decoration: none;
   display: block;
   min-width: 0;
 }

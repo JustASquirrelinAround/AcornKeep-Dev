@@ -132,3 +132,9 @@ The times overlap and both sets fell over the course of the test. They do not es
 The review used the top navigation bar at all four widths. Entries, Archive, New Entry, theme and sign out remain available without opening a menu. The previous sidebar assertion now checks the top bar. Tests for the old 20-entry page boundary now check that machines stay together, that the last page is reachable and that rows expand without duplicates. The mobile tests use Chromium viewports.
 
 Check expansion with and without JavaScript, keyboard focus, special characters, Back, Cancel and Save. Check manual ticks, exact copies, failed copies, reload and clearing. Review the two machine pages, expanded rows, file matches, short and full entries and the editor at 1280, 820, 390 and 320 pixels in both themes.
+
+### Milestone 1 layout refinements
+
+The Chromium suite checks the active navigation fill on hover, links for one and two setup steps, the Run checkbox position, mobile search spacing, focus after expanding a machine and the underline on machine paging links.
+
+For a short-screen check, use a 320 × 750 or 390 × 750 viewport. Put at least 14 entries under one machine with other machines following it. Scroll to Show 9 more and activate it. The first added result should receive focus and remain fully visible. Tab should reach Copy on that row. Check that a setup link opens First and that returning to the list preserves the search and expanded machines.

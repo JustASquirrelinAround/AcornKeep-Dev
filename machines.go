@@ -258,12 +258,13 @@ func (p *Page) browse(db *sql.DB) error {
 }
 
 type Result struct {
+	SetupCount                                        int
 	ID                                                int64
 	Title, Command, Preview, Excerpt, Found, Overflow string
 }
 
 func result(id int64, e Entry, q string) Result {
-	r := Result{ID: id, Title: e.Title, Command: e.Command, Preview: e.Command}
+	r := Result{ID: id, Title: e.Title, Command: e.Command, Preview: e.Command, SetupCount: len(e.Steps[0])}
 	if r.Preview == "" {
 		r.Preview = e.Notes
 	}
