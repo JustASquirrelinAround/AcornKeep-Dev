@@ -45,7 +45,14 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Test package exclusions, file limits, links, permissions and direct script references with fictional data.
 - [x] Generate scripts for Linux, Windows and macOS. Review files offline or through an expiring HTTPS or confirmed local HTTP link.
 - [ ] Verify scripts on native Windows and macOS and across Linux distributions.
-- [ ] Owner review before 2C. Related-file grouping and possible-secret checks have not started.
+- [x] Owner approved starting 2C.
+
+## Milestone 2C
+
+- [x] Group selected files by job, including systemd overrides, literal script references and shared scripts.
+- [x] Validate file links and review one suggested entry at a time for direct and offline scans.
+- [x] Preserve file text, names, paths and available ownership and permissions on save.
+- [ ] Owner review before 2D.
 
 ## Known limits
 
@@ -56,7 +63,7 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 
 ## Remaining work
 
-- [ ] Milestone 2. Group related files, implement import review, initial system association and possible-password checks.
+- [ ] Milestone 2. Complete bulk import review, initial system association and possible-password checks.
 - [ ] Milestone 3. Reinstall guide, backup and restore.
 - [ ] Milestone 4. System and tag management, filters, favorites, revisions and repeat scans.
 - [ ] Milestone 5. Release testing, CI, builds and documentation. Confirm the license and obtain release approval.

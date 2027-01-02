@@ -195,6 +195,7 @@ func (s *linuxScanner) units(path string) {
 }
 
 func (s *linuxScanner) collect() {
+	defer s.groupFiles()
 	s.mounts()
 	homes := s.homes()
 	s.units("/etc/systemd/system")

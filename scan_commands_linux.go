@@ -111,5 +111,6 @@ func (s *linuxScanner) references(path, id, text string) {
 			continue
 		}
 		s.capture(target, "Script", id, false)
+		s.referencesByID[id] = append(s.referencesByID[id], target)
 	}
 }

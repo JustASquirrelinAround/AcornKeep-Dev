@@ -68,9 +68,43 @@ def scan_page(p, base):
     p.wait_for_selector("#scanError:not(:empty)")
     doc = json.loads(Path("docs/import/example.json").read_text())
     doc["files"][0]["contents"] = "<script>error()</script>\r\n"
+    group = doc["suggestions"][0]
+    group["files"].append("missing")
+    load(json.dumps(doc).encode())
+    p.wait_for_selector("#scanError:not(:empty)")
+    assert p.is_hidden("#results")
+    group["files"].pop()
+    doc["suggestions"][1]["files"].append("photos")
     load(json.dumps(doc).encode())
     p.wait_for_selector("#results")
-    assert p.locator("#items pre").first.text_content() == doc["files"][0]["contents"]
+    rows = p.locator("#items .suggestion")
+    assert rows.count() == 5
+    row = rows.first
+    row.locator("summary").click()
+    row.locator("pre").first.wait_for()
+    assert row.locator("pre").count() == 3
+    assert "Shared by 2" in row.inner_text()
+    assert row.locator("pre").first.text_content() == doc["files"][0]["contents"]
     assert not p.locator("#items script").count()
+    row.locator("input").fill("My backup")
+    # Inspect the save payload without inserting a row in the shared test notebook.
+    p.route("**/save", lambda route: route.fulfill(status=200, body="99"))
+    with p.expect_request("**/save") as pending:
+        row.locator("button").click()
+    row.locator("a").wait_for()
+    p.unroute("**/save")
+    entry = pending.value.post_data_json
+    assert entry["Title"] == "My backup" and entry["Type"] == "Scheduled job"
+    assert [f["Path"] for f in entry["Files"]] == [f["path"] for f in doc["files"][:3]]
+    assert entry["Files"][0]["Contents"] == doc["files"][0]["contents"]
+    assert entry["Files"][0]["Owner"] == "root" and entry["Files"][0]["Mode"] == "0644"
+    rows.nth(1).locator("summary").click()
+    rows.nth(1).locator("pre").last.wait_for()
+    assert rows.nth(1).locator("pre").last.text_content() == doc["files"][2]["contents"]
+    p.click("#done")
+    doc["suggestions"] = []
+    load(json.dumps(doc).encode())
+    p.wait_for_selector("#results")
+    assert rows.count() == len(doc["files"])
     p.click("#done")
     p.goto(base + "/")

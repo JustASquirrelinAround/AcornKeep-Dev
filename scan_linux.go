@@ -95,20 +95,21 @@ func writeScan(path string, data []byte) error {
 }
 
 type linuxScanner struct {
-	root      string
-	report    scanReport
-	ownership func(string) string
-	owners    map[uint32]string
-	seen      map[string]bool
-	skipped   map[string]int
-	blocked   []string
-	size      int
-	err       error
+	referencesByID map[string][]string
+	root           string
+	report         scanReport
+	ownership      func(string) string
+	owners         map[uint32]string
+	seen           map[string]bool
+	skipped        map[string]int
+	blocked        []string
+	size           int
+	err            error
 }
 
 func newScanner(root, host string, ownership func(string) string) *linuxScanner {
 	return &linuxScanner{
-		root: root, ownership: ownership, owners: map[uint32]string{}, seen: map[string]bool{}, skipped: map[string]int{},
+		referencesByID: make(map[string][]string), root: root, ownership: ownership, owners: map[uint32]string{}, seen: map[string]bool{}, skipped: map[string]int{},
 		report: scanReport{
 			Format: "acornkeep.scan", Version: 1,
 			ScannedAt: time.Now().UTC().Format(time.RFC3339),

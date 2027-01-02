@@ -110,6 +110,8 @@ def references(path, body):
     if str(path).endswith(".plist"):
         try:
             plist = plistlib.loads(body.encode())
+            if isinstance(plist, dict) and isinstance(plist.get("Program"), str):
+                yield plist["Program"]
             args = plist.get("ProgramArguments", []) if isinstance(plist, dict) else []
             if isinstance(args, list):
                 yield from (arg for arg in args[:2] if isinstance(arg, str))
@@ -117,13 +119,32 @@ def references(path, body):
             return
     else:
         for line in body.splitlines():
-            if line.lstrip().startswith("#"):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if str(path).endswith((".service", ".conf")) and "/systemd/" in str(path):
+                match = re.match(r"Exec(Start|StartPre|StartPost|Stop|StopPost|Reload|Condition)\s*=\s*[-+:!]*(.*)", line)
+                if not match:
+                    continue
+                line = match.group(2)
+            elif str(path) == "/etc/crontab" or str(path).startswith("/etc/cron.d/") or path == "User crontab":
+                fields = (1 if line.startswith("@") else 5) + int(path != "User crontab")
+                columns = line.split(None, fields)
+                if len(columns) <= fields or "=" in columns[0]:
+                    continue
+                line = columns[-1]
+            if any(c in line for c in "$|&;<>*?" + chr(96)):
                 continue
             try:
-                words = shlex.split(re.sub(r"^\s*ExecStart\s*=", "", line))
+                words = shlex.split(line)
             except ValueError:
                 continue
-            yield from words[:8]
+            if not words:
+                continue
+            interpreter = Path(words[0]).name in ("sh", "bash", "zsh", "ksh", "python", "python3", "perl", "ruby", "fish")
+            index = int(interpreter)
+            if index < len(words):
+                yield words[index]
 
 
 def choose(options):
@@ -135,6 +156,65 @@ def choose(options):
     answer = ask("Enter file numbers separated by spaces. Enter alone skips these files.")
     selected = set(answer.split())
     return [p for n, p in enumerate(items, 1) if str(n) in selected]
+
+
+# Suggested entries use only the selected files. Paths are never executed.
+def suggestions(files):
+    by_path = {f["path"]: f for f in files}
+    kinds = {str(path): kind for path, kind in {**candidates, **linked}.items()}
+    overrides = {}
+    for path in by_path:
+        parent = str(Path(path).parent)
+        if parent.endswith((".timer.d", ".service.d")):
+            overrides.setdefault(parent[:-2], []).append(path)
+            kinds[path] = "Config change"
+
+    def priority(path):
+        if kinds[path] == "Service" and path.endswith(".timer"):
+            return 0
+        if kinds[path] in ("Scheduled job", "Service"):
+            return 1
+        return 2
+
+    def setting(path, key):
+        values = re.findall(r"(?m)^[ \t]*" + key + r"[ \t]*=(.*)$", by_path[path]["contents"].lstrip("\ufeff"))
+        return values[-1].strip() if values else None
+
+    used = set()
+    for path in sorted(by_path, key=priority):
+        if path in used:
+            continue
+        kind = kinds[path]
+        parts = [path] + sorted(overrides.get(path, []))
+        if priority(path) == 0:
+            kind = "Scheduled job"
+            target = Path(path).stem + ".service"
+            for part in parts:
+                value = setting(part, "Unit")
+                if value is not None:
+                    target = value
+            if target.endswith(".service") and Path(target).name == target:
+                service = str(Path(path).with_name(target))
+                if kinds.get(service) == "Service" and service in by_path:
+                    parts += [service] + sorted(overrides.get(service, []))
+        title = Path(path).name
+        if kinds[path] == "Service" and path.endswith((".timer", ".service")):
+            for part in parts:
+                description = setting(part, "Description")
+                if description:
+                    title = description
+                    break
+        group = dict.fromkeys(parts[:100])
+        for part in parts[:100]:
+            if kinds[part] == "Script":
+                continue
+            for ref in references(part, by_path[part]["contents"]):
+                if len(group) >= 100:
+                    break
+                if kinds.get(ref) == "Script" and ref in by_path:
+                    group[ref] = None
+        used.update(group)
+        yield dict(title=title[:255], type=kind, files=[by_path[p]["id"] for p in group])
 
 
 files = []
@@ -168,7 +248,7 @@ if not files:
     sys.exit("No files selected or readable. Nothing saved or sent.")
 for f in files:
     print("Included", ascii(f["path"]))
-report = dict(format="acornkeep.scan", version=1, files=files, suggestions=[], issues=issues,
+report = dict(format="acornkeep.scan", version=1, files=files, suggestions=list(suggestions(files)), issues=issues,
               scanned_at=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
               machine=dict(hostname=machine, platform=platform))
 data = json.dumps(report, ensure_ascii=False).encode()

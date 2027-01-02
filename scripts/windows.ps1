@@ -19,6 +19,13 @@ function Read-TextFile($item) {
     return $body
 }
 
+function Script-Path($action) {
+    $candidate = $action.Execute
+    if ($action.Arguments -match '(?i)-File\s+"?([A-Z]:\\[^"]+?\.ps1)(?:"|\s|$)') {
+        $candidate = $Matches[1]
+    }
+    return $candidate
+}
 # Scan sources
 $items = [Collections.Generic.List[object]]::new()
 function Add-Script($item) {
@@ -64,10 +71,7 @@ while ($start -lt $items.Count) {
                 $body = Export-ScheduledTask -TaskName ([System.Management.Automation.WildcardPattern]::Escape($item.task.TaskName)) -TaskPath ([System.Management.Automation.WildcardPattern]::Escape($item.task.TaskPath))
                 if ($sources -contains 'linked') {
                     foreach ($action in $item.task.Actions) {
-                        $candidate = $action.Execute
-                        if ($action.Arguments -match '(?i)-File\s+"?([A-Z]:\\[^"]+?\.ps1)(?:"|\s|$)') {
-                            $candidate = $Matches[1]
-                        }
+                        $candidate = Script-Path $action
                         if ($candidate -match '^[A-Za-z]:\\.+\.(ps1|cmd|bat)$' -and $candidate -notin $items.path) {
                             Add-Script (Get-Item -LiteralPath $candidate -ErrorAction SilentlyContinue)
                         }
@@ -92,8 +96,32 @@ while ($start -lt $items.Count) {
 # Results
 if (!$files.Count) { throw 'No files selected or readable. Nothing saved or sent.' }
 $files | ForEach-Object { Write-Host 'Included' ($_.path -replace '\p{C}', '?') }
+# Group only selected scripts. A script can belong to more than one task.
+$byPath = @{}
+foreach ($file in $files) { $byPath[$file.path] = $file.id }
+$used = @{}
+$suggestions = @()
+foreach ($file in $files) {
+    $task = $items[[int]$file.id].task
+    if (!$task) { continue }
+    $members = @($file.id)
+    foreach ($action in $task.Actions) {
+        $scriptPath = Script-Path $action
+        if ($scriptPath -and $byPath.ContainsKey($scriptPath) -and $members.Count -lt 100) {
+            $id = $byPath[$scriptPath]
+            if ($id -notin $members) { $members += $id }
+        }
+    }
+    foreach ($id in $members) { $used[$id] = $true }
+    $suggestions += @{title=$task.TaskName; type='Scheduled job'; files=$members}
+}
+foreach ($file in $files) {
+    if (!$used.ContainsKey($file.id)) {
+        $suggestions += @{title=[IO.Path]::GetFileName($file.path); type='Script'; files=@($file.id)}
+    }
+}
 $report = @{
-    format='acornkeep.scan'; version=1; files=$files; suggestions=@(); issues=@()
+    format='acornkeep.scan'; version=1; files=$files; suggestions=$suggestions; issues=@()
     scanned_at=[DateTime]::UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
     machine=@{hostname=$machine; platform='Windows'}
 }

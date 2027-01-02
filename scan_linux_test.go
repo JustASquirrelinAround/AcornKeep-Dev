@@ -85,12 +85,15 @@ func TestScanLinuxSources(t *testing.T) {
 	delete(files, "/etc/passwd")
 	delete(files, "/etc/cron.daily/vendor")
 	delete(files, "/etc/systemd/system/ignored.target")
-	if len(r.Suggestions) != len(r.Files) {
-		t.Fatal("expected one suggestion per file")
+	if len(r.Suggestions) != len(r.Files)-9 {
+		t.Fatal(r.Suggestions)
 	}
-	for i, f := range r.Files {
+	if r.Suggestions[0].Type != "Scheduled job" || len(r.Suggestions[0].Files) != 5 {
+		t.Fatal(r.Suggestions[0])
+	}
+	for _, f := range r.Files {
 		original, ok := files[f.Path]
-		if !ok || f.Contents != original || f.Owner != "alex" || f.Mode != "0640" || !slices.Equal(r.Suggestions[i].Files, []string{f.ID}) {
+		if !ok || f.Contents != original || f.Owner != "alex" || f.Mode != "0640" {
 			t.Errorf("wrong metadata or text for %s", f.Path)
 		}
 		if f.Path == "/usr/local/sbin/tool" && f.Package != "unknown" {
@@ -204,5 +207,50 @@ func TestSchedulerCrontab(t *testing.T) {
 	s.addFile("crontab:alex", "Scheduled job", "", "unowned", "alex", "", []byte("@daily /opt/local.sh\n"), false)
 	if len(s.report.Files) != 2 || s.report.Files[1].Path != "/opt/local.sh" || s.report.Files[0].Mode != "" {
 		t.Fatal(s.report)
+	}
+}
+
+func TestRelatedFiles(t *testing.T) {
+	const root = "/etc/systemd/system/"
+	s := fixture(t, map[string]string{
+		root + "daily.timer":                  "[Unit]\nDescription=Daily report\n[Timer]\nUnit=run.service",
+		root + "daily.service":                "[Service]\nExecStart=/opt/daily.sh",
+		root + "weekly.timer":                 "[Timer]\nUnit=daily.service",
+		root + "weekly.timer.d/override.conf": "[Timer]\nUnit=run.service",
+		root + "run.service":                  "ExecStart=/opt/shared.sh\nExecStartPost=/opt/shared.sh",
+		root + "run.service.d/custom.conf":    "ExecStop=/opt/stop.sh",
+		"/opt/shared.sh":                      "# shared", "/opt/stop.sh": "# stop", "/opt/daily.sh": "# daily",
+		"/etc/cron.d/report":    "@weekly root /opt/shared.sh\n@daily root /opt/shared.sh",
+		"/usr/local/bin/run.sh": "# unrelated", root + "missing.timer": "Unit=missing.service",
+	})
+	s.collect()
+	paths := map[string]string{}
+	for _, f := range s.report.Files {
+		paths[f.ID] = f.Path
+	}
+	got := map[string][]string{}
+	for _, g := range s.report.Suggestions {
+		if _, exists := got[g.Title]; exists {
+			t.Fatal("duplicate", g)
+		}
+		for _, id := range g.Files {
+			got[g.Title] = append(got[g.Title], paths[id])
+		}
+	}
+	want := map[string][]string{
+		"Daily report":  {root + "daily.timer", root + "run.service", root + "run.service.d/custom.conf", "/opt/shared.sh", "/opt/stop.sh"},
+		"weekly.timer":  {root + "weekly.timer", root + "weekly.timer.d/override.conf", root + "run.service", root + "run.service.d/custom.conf", "/opt/shared.sh", "/opt/stop.sh"},
+		"daily.service": {root + "daily.service", "/opt/daily.sh"},
+		"report":        {"/etc/cron.d/report", "/opt/shared.sh"},
+		"run.sh":        {"/usr/local/bin/run.sh"},
+		"missing.timer": {root + "missing.timer"},
+	}
+	if len(want) != len(got) {
+		t.Fatal(got)
+	}
+	for title, files := range want {
+		if !slices.Equal(got[title], files) {
+			t.Errorf("%s: %v", title, got[title])
+		}
 	}
 }

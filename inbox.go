@@ -113,13 +113,35 @@ func validScan(data []byte) bool {
 		return false
 	}
 	seen := map[string]bool{}
+	paths := map[string]bool{}
 	for _, f := range report.Files {
-		if seen[f.ID] || f.ID == "" || strings.TrimSpace(f.Path) == "" || len(f.Path) > 4096 || strings.ContainsRune(f.Contents, 0) || len(f.Contents) > 1<<20 {
+		if paths[f.Path] || seen[f.ID] || strings.TrimSpace(f.ID) == "" || strings.TrimSpace(f.Path) == "" || len(f.Path) > 4096 || strings.ContainsRune(f.Contents, 0) || len(f.Contents) > 1<<20 {
 			return false
 		}
 		seen[f.ID] = true
+		paths[f.Path] = true
 	}
-	return true
+	if len(report.Suggestions) == 0 {
+		return true
+	} // Ungrouped 2B reports.
+	if len(report.Suggestions) > 1000 {
+		return false
+	}
+	used := map[string]bool{}
+	for _, g := range report.Suggestions {
+		if strings.TrimSpace(g.Title) == "" || !slices.Contains(types, g.Type) || len(g.Files) == 0 || len(g.Files) > 100 {
+			return false
+		}
+		members := map[string]bool{}
+		for _, id := range g.Files {
+			if !seen[id] || members[id] {
+				return false
+			}
+			used[id] = true
+			members[id] = true
+		}
+	}
+	return len(used) == len(seen)
 }
 
 func (a *app) receiveScan(w http.ResponseWriter, r *http.Request) {

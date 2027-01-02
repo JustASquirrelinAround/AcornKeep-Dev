@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"strings"
 	"testing"
 	"time"
@@ -102,4 +103,34 @@ func TestScanInbox(t *testing.T) {
 		t.Fatal(err)
 	}
 	call("https", "receive", link.Key, report, 403)
+}
+
+func TestScanGroupValidation(t *testing.T) {
+	raw, err := os.ReadFile("docs/import/example.json")
+	if err != nil || !validScan(raw) {
+		t.Fatal("expected a valid grouped report", err)
+	}
+	var r scanReport
+	if err := json.Unmarshal(raw, &r); err != nil {
+		t.Fatal(err)
+	}
+	check := func(want bool) {
+		t.Helper()
+		b, err := json.Marshal(r)
+		if err != nil || validScan(b) != want {
+			t.Fatal("unexpected group validation", err)
+		}
+	}
+	r.Suggestions[1].Files = append(r.Suggestions[1].Files, "photos")
+	check(true)
+	r.Suggestions[1].Files[2] = "disk"
+	check(false)
+	r.Suggestions[1].Files[2] = "missing"
+	check(false)
+	r.Suggestions[1].Files = []string{"disk"}
+	check(false)
+	r.Suggestions = nil
+	check(true)
+	r.Files[1].Path = r.Files[0].Path
+	check(false)
 }

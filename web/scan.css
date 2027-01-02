@@ -287,3 +287,31 @@
   font-size: 15px;
   margin: 4px 0;
 }
+#items .suggestion > summary {
+  font: inherit;
+  padding-block: 14px;
+}
+#items .suggestion > summary small {
+  display: inline-block;
+  margin: 0 0 0 12px;
+}
+#items .suggestion label {
+  margin-top: 0;
+}
+.scan-path {
+  margin-top: 20px;
+  font: 14px var(--fixed);
+}
+.scan-path small {
+  font-family: Atkinson, system-ui, sans-serif;
+}
+#items .suggestion pre {
+  margin: 7px 0 16px;
+  max-height: 32vh;
+}
+@media (max-width: 600px) {
+  #items .suggestion > summary small {
+    display: block;
+    margin-left: 18px;
+  }
+}

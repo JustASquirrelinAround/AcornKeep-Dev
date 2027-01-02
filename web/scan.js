@@ -394,7 +394,7 @@
       if (!session) review(JSON.parse(data));
     } catch {
       error(
-        "Choose an AcornKeep v1 report with 1 to 1,000 text files, up to 8 MiB total.",
+        "Check the file references and format. Choose an AcornKeep v1 report up to 8 MiB.",
       );
     }
   };
@@ -420,23 +420,90 @@
       )
     )
       throw Error("Invalid report.");
+    const byID = new Map(files.map((f) => [f.id, f]));
+    const uses = new Map();
+    const filenameOf = (f) => f.path.split(/[\\/]/).pop() || f.path;
+    let groups = report.suggestions;
+    // Older generated reports omitted suggestion metadata.
+    if (groups === undefined || (Array.isArray(groups) && !groups.length)) {
+      groups = files.map((f) => ({
+        title: filenameOf(f),
+        type: "Config change",
+        files: [f.id],
+      }));
+    }
+    const kinds = [
+      "General",
+      "Script",
+      "Service",
+      "Scheduled job",
+      "Config change",
+    ];
+    if (
+      !Array.isArray(groups) ||
+      groups.length > 1000 ||
+      new Set(files.map((f) => f.path)).size !== files.length
+    )
+      throw Error("Invalid scan groups.");
+    for (const g of groups) {
+      if (
+        !str(g?.title) ||
+        !kinds.includes(g.type) ||
+        !Array.isArray(g.files) ||
+        !g.files.length ||
+        g.files.length > 100 ||
+        new Set(g.files).size !== g.files.length
+      )
+        throw Error("Invalid scan group.");
+      for (const id of g.files) {
+        if (!byID.has(id)) throw Error("Missing file in scan group.");
+        uses.set(id, (uses.get(id) || 0) + 1);
+      }
+    }
+    if (uses.size !== files.length) throw Error("Unassigned scan file.");
     if ($("full").open) $("full").close();
     clear();
     screen("results");
     $("server").value = name || source.hostname;
+    const count = (n) => n + (n === 1 ? " file" : " files");
     $("summary").textContent =
       source.platform +
       " · " +
-      files.length +
-      (files.length === 1 ? " file" : " files");
-    for (const f of files) {
-      const row = add($("items"), "details", "");
-      add(row, "summary", f.path);
+      count(files.length) +
+      " · " +
+      groups.length +
+      (groups.length === 1 ? " suggestion" : " suggestions");
+    for (const group of groups) {
+      const row = add($("items"), "details", "", "suggestion");
+      row.name = "suggestions";
+      const summary = add(row, "summary", "");
+      const heading = add(summary, "strong", group.title);
+      add(summary, "small", group.type + " · " + count(group.files.length));
       const label = add(row, "label", "Entry title");
       const title = add(label, "input", "");
-      const base = f.path.split(/[\\/]/).pop() || f.path;
-      title.value = base;
-      add(row, "pre", f.contents);
+      title.value = group.title;
+      title.oninput = () =>
+        (heading.textContent = title.value.trim() || group.title);
+      const body = add(row, "div", "");
+      const members = group.files.map((id) => byID.get(id));
+      // Render shared file contents only while their suggestion is open.
+      row.ontoggle = () => {
+        body.replaceChildren();
+        if (!row.open) return;
+        for (const f of members) {
+          const line = add(body, "div", f.path, "scan-path");
+          const notes = [];
+          if (uses.get(f.id) > 1)
+            notes.push(
+              "Shared by " +
+                uses.get(f.id) +
+                " suggestions. Each saved entry gets a copy.",
+            );
+          if (f.package === "unknown") notes.push("Package ownership unknown");
+          if (notes.length) add(line, "small", notes.join(" · "));
+          add(body, "pre", f.contents);
+        }
+      };
       const btn = add(row, "button", "Save as new entry", "primary");
       const status = add(row, "p", "");
       status.setAttribute("role", "status");
@@ -450,16 +517,14 @@
           Title: title.value,
           Server: $("server").value,
           Platforms: [source.platform],
-          Type: "Config change",
-          Files: [
-            {
-              Name: base,
-              Path: f.path,
-              Contents: f.contents,
-              Owner: typeof f.owner === "string" ? f.owner : "",
-              Mode: typeof f.mode === "string" ? f.mode : "",
-            },
-          ],
+          Type: group.type,
+          Files: members.map((f) => ({
+            Name: filenameOf(f),
+            Path: f.path,
+            Contents: f.contents,
+            Owner: typeof f.owner === "string" ? f.owner : "",
+            Mode: typeof f.mode === "string" ? f.mode : "",
+          })),
         };
         try {
           const r = await fetch("/save", {
@@ -473,12 +538,13 @@
           if (!r.ok) throw Error();
           btn.remove();
           title.disabled = true;
+          add(summary, "small", "Saved");
           status.textContent = "Saved. ";
           add(status, "a", "Open entry").href =
             "/entry?id=" + Number(await r.text());
         } catch {
           status.textContent =
-            "Could not save the entry. Check your connection and sign in again.";
+            "Could not save this entry. Check the size, connection and sign-in.";
           btn.disabled = false;
         }
       };

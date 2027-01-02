@@ -27,7 +27,17 @@ Enter file numbers separated by spaces. Press Enter to skip a list. Selected job
 
 Each file must be UTF-8 text up to 1 MiB. Reports support up to 1,000 files and 8 MiB of JSON. Choose fewer items if needed. Detection is best effort. Linked commands with wrappers, variables or indirect paths may be missed. Package checks depend on installed tools. Use trusted local folders. Avoid network drives and folders writable by other people.
 
-Open each file in the review, adjust its title and choose **Save as new entry**. The chosen machine name becomes the Server field. Every save creates a separate entry. Closing the review discards unsaved items. Grouping, duplicate detection and password warnings are pending. Native Windows, macOS and distribution coverage still need owner testing.
+## Review suggested entries
+
+Open a suggestion to inspect the files it contains. Edit the title if needed and choose **Save as new entry**. The chosen machine name becomes the Server field. Each save creates one entry with all the listed files, in order. Closing the review discards unsaved suggestions.
+
+- **Linux** groups a timer with its same-directory service, matching overrides and directly referenced scripts. An explicit Unit setting can select a different service in that directory. For example, photos.timer, photos.service and /opt/photos.sh can form one scheduled job. A whole crontab stays together.
+- **macOS** groups text launchd property lists and cron jobs with selected scripts.
+- **Windows** groups a scheduled task with selected scripts identified in its actions. Startup scripts remain separate.
+- **Shared scripts** appear in each relevant suggestion. Saving two jobs creates independent copies. Editing one entry later leaves the other unchanged.
+- **Unmatched files** remain available on their own. Each suggestion can include up to 100 files. Earlier reports keep their original suggestions or display individual files. Run a new scan to get the new grouping.
+
+Only files in the report can be grouped. Missing files, indirect commands and ambiguous paths can leave a suggestion incomplete. Check the paths and contents before saving. Duplicate detection and password warnings are pending. Native Windows, macOS and distribution coverage still need owner testing.
 
 ## Original offline Linux command
 
@@ -66,7 +76,7 @@ The [version 1 format](import/README.md) records the hostname and UTC scan time.
 
 Look in `issues` for unreadable paths, unclear commands, binary or unsupported text, links, size limits and package exclusions. When present, an issue's `files` array identifies the source files that referenced the skipped path. An unclear command is reported against its source without repeating command text in the issue.
 
-This build makes one suggestion per captured file. It does not combine a timer, service and script, compare scans or import into the notebook. No existing entries change.
+The suggestions list refers to captured files by ID. The command only writes the report. Open it from Scan to review and save suggested entries.
 
 ### Limits
 

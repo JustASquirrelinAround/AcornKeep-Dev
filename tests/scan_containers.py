@@ -106,6 +106,17 @@ with tempfile.TemporaryDirectory() as folder:
                     path,
                     captured[path]["package"],
                 )
+            paths = {f["id"]: f["path"] for f in report["files"]}
+            groups = [[paths[id] for id in g["files"]] for g in report["suggestions"]]
+            assert [
+                "/etc/systemd/system/photos.timer",
+                "/etc/systemd/system/photos.service",
+                "/opt/photos.sh",
+            ] in groups
+            assert ["/etc/cron.d/check", "/usr/local/bin/check.sh"] in groups
+            assert sorted(path for group in groups for path in group) == sorted(
+                paths.values()
+            )
             if os.getenv("SCAN_REPORTS"):
                 (
                     Path(os.environ["SCAN_REPORTS"])

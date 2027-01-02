@@ -2,7 +2,7 @@
 
 **Draft for owner review.** The [interactive mockup](review.html) runs from a local checkout in a browser. It uses a copy of [the fictional scan](example.json). Open a row to inspect it, check the entries to keep, then choose **Import selected**. Try Calendar sync to see a simulated warning. Only the theme switch and review controls are interactive. Refresh to reset.
 
-The [Milestone 2B scanner](../SCAN.md) now writes this draft format. It initially suggests each file separately. The review mockup uses a grouped example to illustrate the later workflow. The live Scan page supports individual file review and saving. Generated reports leave suggestions empty until grouping is implemented.
+The [Milestone 2C scanners](../SCAN.md) write grouped suggestions. The live Scan page saves one reviewed suggestion at a time. Each group can reference up to 100 distinct report files. Older reports with empty suggestions display one entry per file. The interactive mockup demonstrates later bulk selection and warnings.
 
 ## Scan v1
 
@@ -83,7 +83,7 @@ For the future importer, require a signed-in owner and CSRF protection. Keep pen
 | Missing file ID, duplicate keys or oversized payload | Reject before saving anything. |
 | Cancel after typing a purpose and new name | Discard both. Create no system. |
 
-**Next checkpoint:** owner review of the 2B scanner before 2C. Grouping logic, real secret checks and import implementation are still pending.
+The next checkpoint is owner review of 2C before 2D. Bulk import and secret checks are pending.
 
 ## Review checks
 

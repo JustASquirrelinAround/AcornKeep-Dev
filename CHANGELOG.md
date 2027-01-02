@@ -6,6 +6,12 @@
 
 - Update golang.org/x/crypto to v0.62.0 and require Go 1.27.5 or newer. Rebuild existing binaries and Docker images to apply the fixes. See the [dependency review](docs/TESTING.md#milestone-1-dependency-review).
 
+### Milestone 2C
+
+- Group timers, services, overrides and directly referenced scripts. Link cron jobs, launchd jobs and Windows scheduled tasks to selected scripts.
+- Review the suggested type, title and file list before saving one entry. Call out shared scripts and preserve the original text and metadata.
+- Reject duplicate or missing file references before review. Older reports without groups still open as individual files.
+
 ### Milestone 2B
 
 - Add Scan to the top bar. Generate scripts for Linux, macOS and Windows, review files and save individual entries. Direct return works over HTTPS or, with a warning and explicit opt-in, HTTP on a trusted local network. Confirm the destination in the terminal. Offline saving remains the default.
