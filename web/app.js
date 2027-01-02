@@ -31,7 +31,13 @@ function legacyCopy(text) {
 }
 function bindCopy(parent) {
   for (const button of all(".copy", parent)) {
+    const label = one("span", button);
+    let reset;
     button.onclick = async () => {
+      if (button.hasAttribute("aria-busy")) return;
+      button.setAttribute("aria-busy", "true");
+      clearTimeout(reset);
+      label.textContent = "Copy";
       const text = JSON.parse(button.dataset.copy);
       let ok = false;
       try {
@@ -39,19 +45,23 @@ function bindCopy(parent) {
         ok = true;
       } catch {
         try {
-          ok = legacyCopy(text);
+          const previous = document.activeElement;
+          try {
+            ok = legacyCopy(text);
+          } finally {
+            previous?.focus({ preventScroll: true });
+          }
         } catch {}
       }
       if (ok) {
         const tick = button.closest(".workstep")?.querySelector(".tick");
         if (tick && tick.isConnected) setTick(tick, true);
       }
-      button.focus({ preventScroll: true });
-      const label = one("span", button);
+      button.removeAttribute("aria-busy");
       label.textContent = ok
         ? "Copied"
         : "Copy failed. Select the text and copy it.";
-      setTimeout(() => (label.textContent = "Copy"), 2500);
+      reset = setTimeout(() => (label.textContent = "Copy"), 2500);
     };
   }
 }

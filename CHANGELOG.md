@@ -8,6 +8,7 @@
 
 ### Milestone 2 notebook view
 
+- Keep focus in the paste destination when a repeated clipboard write finishes. Clear the previous confirmation as soon as copying starts.
 - Start in Notebook on phones and Command on larger screens. Switch views without losing a search or changing machines.
 - Show a description, setup step count and file count in Notebook. Open a step or file to read it. Keep search results and possible secrets visible.
 - Open Machine options beside Search on phones to find a machine, browse all entries or scroll the shelf with arrows.

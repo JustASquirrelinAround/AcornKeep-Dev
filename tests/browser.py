@@ -784,6 +784,19 @@ systemctl list-timers photos.timer"""
         )
         p.keyboard.press("Control+v")
         assert p.locator("textarea").last.input_value() == original
+    # A second write can finish after the user has moved to a paste target.
+    p.evaluate("""() => {
+        const clipboard = navigator.clipboard;
+        Object.defineProperty(clipboard, 'writeText', { configurable:true,
+            value: () => new Promise(resolve => {window.finishCopy = resolve}) });
+    }""")
+    copy.press("Enter")
+    assert copy.get_attribute("aria-busy") == "true"
+    assert copy.inner_text() == "Copy"
+    p.locator("textarea").last.focus()
+    p.evaluate("() => { delete navigator.clipboard.writeText; window.finishCopy() }")
+    copy.get_by_text("Copied").wait_for()
+    assert p.locator("textarea").last.evaluate("el=>el===document.activeElement")
     for action in p.locator(".divided .copy").all():
         action.press("Enter")
         action.get_by_text("Copied").wait_for()
