@@ -405,6 +405,7 @@ def test(browser, code):
     ):
         fill("q", text)
         p.get_by_role("button", name="Search", exact=True).press("Enter")
+        p.wait_for_url("**/?q=**")
         p.locator(".result").first.wait_for()
         assert p.locator(".result").count() == 1
         p.locator(".result").first.press("Enter")
@@ -437,6 +438,7 @@ def test(browser, code):
         p.keyboard.press("Control+v")
         assert p.locator("[name=q]").input_value() == " ".join(expected.split())
         p.keyboard.press("Enter")
+        p.wait_for_url("**/?q=**")
         p.locator(".result").first.click()
     # Start with a file, without filling in the sentence or opening details.
     click("New Entry")
@@ -542,6 +544,7 @@ systemctl list-timers photos.timer"""
     click("Entries")
     fill("q", "Check the schedule")
     p.locator("[name=q]").press("Enter")
+    p.wait_for_url("**/?q=Check+the+schedule")
     p.locator(".result").first.wait_for()
     assert "Configure the photo timer" in p.locator(".result").first.inner_text()
 
