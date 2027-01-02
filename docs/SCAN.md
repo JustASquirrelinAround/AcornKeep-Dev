@@ -45,7 +45,15 @@ The report and the import request each have an 8 MiB limit. Expanded entries als
 - **Shared scripts** appear in each relevant suggestion. Saving two jobs creates independent copies. Editing one entry later leaves the other unchanged.
 - **Unmatched files** remain available on their own. Each suggestion can include up to 100 files. Earlier reports keep their original suggestions or display individual files. Run a new scan to get the new grouping.
 
-Only files in the report can be grouped. Missing files, indirect commands and ambiguous paths can leave a suggestion incomplete. Check the paths and contents before saving. Automated password warnings are pending. Native Windows, macOS and distribution coverage still need owner testing.
+Only files in the report can be grouped. Missing files, indirect commands and ambiguous paths can leave a suggestion incomplete. Check the paths and contents before saving. Native Windows, macOS and distribution coverage still need owner testing.
+
+## Check for secrets
+
+A **Check for secrets** label marks a suggestion with a possible password, token or private key. Open it to see the file and line numbers. The same warning appears at confirmation for selected entries. To try it, open the fictional report and select **Calendar sync**. Its service file has a sample token on line 5.
+
+The browser checks common assignments, command options, authorization headers, credentials in URLs and private key headers. It shows up to five line numbers per category in each file. Checks can miss secrets or flag harmless examples. Inspect the original text before sending or sharing it.
+
+These checks run during review. Direct uploads have already reached the notebook by then. Choose local output to inspect files before transfer. Leave a suggestion unchecked to skip importing it. Warnings never prevent saving. Copies, downloads and reports still contain the original text.
 
 ## Original offline Linux command
 
@@ -62,7 +70,7 @@ Use the Linux build on the machine you want to document. You can keep the notebo
 
 3. Read the summary and open the report locally in a text editor. To see the command syntax, run `./acornkeep scan --help`. To repeat the scan, use a new filename.
 
-**Keep the report private.** It can contain passwords, keys and other sensitive text. No sensitive values are hidden or detected in this build. Never post the scan in a public issue. If reporting a problem, describe the issue using made-up file names and contents.
+**Keep the report private.** It can contain passwords, keys and other sensitive text. The offline command keeps the original text. Open the report in AcornKeep to check for possible secrets. Never post the scan in a public issue. If reporting a problem, describe the issue using made-up file names and contents.
 
 The command creates one new file with mode `0600` (owner read and write, subject to your umask). It refuses to overwrite an existing file or output link. Use a directory you control. The command exits without opening the notebook database, starting a web server or contacting another machine. It does not execute discovered scripts, install packages or change jobs.
 

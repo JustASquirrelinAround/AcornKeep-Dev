@@ -43,6 +43,16 @@ export function Stage({
   );
 }
 import { display, restore } from "./model.js";
+export const SecretWarning = React.memo(function SecretWarning({ text, file }) {
+  const warning = secretWarning(text);
+  if (!warning) return null;
+  return (
+    <span className="secret-warning" role="status">
+      {file && file + " · "}
+      {warning} Check before sharing. Other secrets may be missed.
+    </span>
+  );
+});
 export function Field({
   label,
   name,
@@ -96,6 +106,7 @@ export function Field({
           })
         }
       />
+      {lines && <SecretWarning text={raw} />}
       {error && (
         <span role="alert" id={id + "-error"}>
           {error}

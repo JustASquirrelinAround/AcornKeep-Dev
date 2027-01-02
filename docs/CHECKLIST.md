@@ -59,7 +59,14 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Link manual and imported entries to machines. Migrate existing Server values after a snapshot.
 - [x] Review grouped files, edit titles and purposes, select entries and confirm one atomic import.
 - [x] Warn about matching paths on active and archived entries. Leave existing entries untouched.
-- [ ] Owner review before 2E.
+- [x] Owner approved starting 2E.
+
+## Milestone 2E
+
+- [x] Check scan suggestions and selected entries at confirmation for possible passwords, tokens and private keys.
+- [x] Show line numbers while editing and viewing entries. Keep matched values out of warnings.
+- [x] Preserve file contents and allow saves without an extra prompt.
+- [ ] Owner review before Milestone 3.
 
 ## Known limits
 
@@ -70,7 +77,6 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 
 ## Remaining work
 
-- [ ] Milestone 2. Add possible-password checks.
-- [ ] Milestone 3. Reinstall guide, backup and restore.
+- [ ] Milestone 3. Reinstall guide with optional redaction, backup and restore.
 - [ ] Milestone 4. System and tag management, filters, favorites, revisions and repeat scans.
 - [ ] Milestone 5. Release testing, CI, builds and documentation. Confirm the license and obtain release approval.

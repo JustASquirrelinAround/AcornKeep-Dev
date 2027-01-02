@@ -4,11 +4,13 @@ Remember how you built it.
 
 Keep a command, a script or a group of configuration files with the steps for setting them up, checking them and undoing the change. AcornKeep treats everything you save as text. It never runs commands, opens recorded paths or connects to the systems you describe.
 
-**Milestone 2D is available for review.** Use fictional data while testing. This development build has no automatic backups, restore or secret detection. There is no published release. The proposed MIT license awaits owner approval.
+**Milestone 2E is available for review.** Use fictional data while testing. This development build has no automatic backups or restore. There is no published release. The proposed MIT license awaits owner approval.
 
 **Network access:** AcornKeep listens on all IPv4 interfaces on port 8787 by default. Before starting, restrict that port to trusted devices with your firewall. For local access only, run `ACORNKEEP_LISTEN=127.0.0.1:8787 ./acornkeep`. See [network settings](#use-another-computer) for Docker and HTTPS.
 
 Open **Scan** to generate a script for Linux, macOS or Windows. Choose individual files in the terminal. Save a local report or confirm a single upload over HTTPS or trusted local HTTP. Choose a machine, review the files and check the entries to import. You can edit titles and add a purpose before confirming. Shared scripts are copied into each saved entry. The [scan guide](docs/SCAN.md) explains requirements and limits. The original Linux command stays offline.
+
+AcornKeep checks for likely passwords, tokens and private keys in your browser during scan review, editing and viewing saved entries. Warnings point to lines without quoting the values. Checks can miss secrets. Files, copies and downloads keep their original values. Review the text before sharing it.
 
 ## Upgrade an earlier development build
 

@@ -6,6 +6,11 @@
 
 - Update golang.org/x/crypto to v0.62.0 and require Go 1.27.5 or newer. Rebuild existing binaries and Docker images to apply the fixes. See the [dependency review](docs/TESTING.md#milestone-1-dependency-review).
 
+### Milestone 2E
+
+- Flag likely passwords, tokens and private keys in scan suggestions and confirmation, entry editing and saved entries.
+- Show line numbers without quoting the values. Saving and importing stay available. Copies and downloads keep the original text.
+
 ### Milestone 2D
 
 - Select suggested entries from a local report or a direct scan. Review files, edit titles and add a purpose before confirming the import.

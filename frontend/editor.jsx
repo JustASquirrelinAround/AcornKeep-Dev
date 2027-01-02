@@ -1,7 +1,15 @@
 import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { Button, Field, Stage, Steps, FileFields, Where } from "./controls.jsx";
+import {
+  Button,
+  Field,
+  Stage,
+  Steps,
+  FileFields,
+  Where,
+  SecretWarning,
+} from "./controls.jsx";
 import {
   content,
   draft,
@@ -516,6 +524,15 @@ function Editor() {
             ev.target.value = "";
           }}
         />
+        {e.Files.map((file) =>
+          step === 3 && detail === file._id ? null : (
+            <SecretWarning
+              key={file._id}
+              file={file.Name || "File"}
+              text={file.Contents}
+            />
+          ),
+        )}
         {drag && <div className="drop">Drop files to add them</div>}
         <ol>
           <Stage

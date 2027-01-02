@@ -79,6 +79,19 @@ def scan_page(p, base):
     p.wait_for_selector("#results")
     rows = p.locator("#items .suggestion")
     assert rows.count() == 5
+    flagged = rows.nth(2)
+    assert "Check for secrets" in flagged.inner_text()
+    flagged.locator("button").click()
+    warning = p.inner_text("#inspect .secret-warning")
+    assert "Possible token on line 5" in warning and "EXAMPLE_ONLY" not in warning
+    assert p.is_disabled("#import")
+    flagged.locator("input").check()
+    p.click("#import")
+    assert warning in p.inner_text("#selection")
+    assert "EXAMPLE_ONLY" not in p.inner_text("#selection")
+    p.click("#back")
+    flagged.locator("input").uncheck()
+    rows.first.locator("button").click()
     assert p.is_disabled("#import")
     assert p.locator("#inspect pre").count() == 3
     assert "Shared by 2" in p.inner_text("#inspect")

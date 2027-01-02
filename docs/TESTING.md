@@ -175,3 +175,7 @@ Development checks used Chromium, Linux, a local TLS proxy and synthetic sources
 Run the Go and browser suites above. The transaction tests force a failure after the first insert, check rollback, retry and replay, and exercise archived matches, shared files, expired tickets, CSRF, destination changes and migration from version 3. Browser tests verify that opening and editing a row leaves it unchecked and that unselected files stay out of the request.
 
 For a live check, open docs/import/example.json. Edit a title and purpose. Select two suggestions and import them. Reopen the report and verify that matching paths link to both entries. Archive one and repeat. Change the destination and verify that the warnings refresh. Use a different name for the same source, import, then reopen the report. Both destinations should be available and neither should be selected automatically.
+
+## Milestone 2E
+
+Run the frontend tests for common credentials, variable references, line endings and repeated matches. The browser suite checks Calendar sync in the sample report, selection and confirmation, then saves a fictional password in a CRLF file and verifies the downloaded bytes. Check a two-line command with a fictional password on line 2. Replace the password with a shell variable and verify the warning clears. Inspect both themes at desktop and phone widths.

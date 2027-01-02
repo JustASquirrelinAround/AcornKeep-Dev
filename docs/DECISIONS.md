@@ -69,3 +69,7 @@ The browser validates the links before showing any entries and expands only the 
 Schema version 4 links each named entry to one machine. Migrate active and archived entries oldest first so the latest spelling wins. Preserve entry JSON. Machine records survive unlinking. Display names are unique after normalization. Hostnames can be shared.
 
 Offline review checks a local report in the browser. Fetch saved paths for the chosen machine without submitting scanned paths or file contents. On confirmation, send only the selected groups, referenced files and edits. Revalidate that subset on the server. A temporary SQLite ticket ties confirmation to its session for up to 24 hours. Consuming it, checking the destination, creating any new machine and saving all entries share one transaction. No raw report is written to the notebook.
+
+## Milestone 2E warnings
+
+Use the same local JavaScript checks for the scan page, editor and saved entry. Keep only the warning type and line numbers in the result. Recheck on display so older entries benefit without a database migration. Scan each distinct file once during review, including when several suggestions reference it. Offline review sends no contents for these checks. There is no persisted warning state or confirmation prompt on save.

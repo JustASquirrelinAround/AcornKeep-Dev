@@ -538,7 +538,7 @@
       source.platform +
       " · " +
       count(files.length) +
-      ". Check for passwords and keys before importing.";
+      ". Check the files before importing. Automatic checks can miss secrets.";
     const notice = $("notices");
     notice.replaceChildren();
     notice.hidden = !issues.length;
@@ -576,6 +576,7 @@
       paths = new Map(),
       active,
       busy = false;
+    const flags = new Map(files.map((f) => [f.id, secretWarning(f.contents)]));
     const drafts = groups.map((g) => ({
       group: g,
       title: g.title,
@@ -606,6 +607,8 @@
     function warnings(d, box) {
       for (const i of d.issues) add(box, "p", explain(i));
       for (const f of d.members) {
+        const flag = flags.get(f.id);
+        if (flag) add(box, "p", f.path + " · " + flag, "secret-warning");
         const hits = paths.get(f.path);
         if (!hits) continue;
         const line = add(box, "p", f.path + " already saved in ");
@@ -627,6 +630,7 @@
       for (const d of drafts) {
         const duplicate = d.members.some((f) => paths.has(f.path));
         d.alert.textContent = [
+          d.members.some((f) => flags.get(f.id)) ? "Check for secrets" : "",
           duplicate ? "Path already saved" : "",
           d.issues.size ? "Skipped files" : "",
         ]

@@ -212,7 +212,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		a.reviewAction(w, r, digest(token))
 		return
 	}
-	if path == "/scan.js" || path == "/scan.css" {
+	if path == "/secrets.js" || path == "/scan.js" || path == "/scan.css" {
 		http.FileServer(http.FS(assets)).ServeHTTP(w, r)
 		return
 	}

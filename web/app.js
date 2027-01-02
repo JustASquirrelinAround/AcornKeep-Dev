@@ -236,3 +236,14 @@ if (steps.length > 1) {
     one(".tick").focus({ preventScroll: true });
   };
 }
+
+// Show the warning beside the original text, outside the copy and download data.
+for (const field of all("main .command pre, main pre.preview, main .plain")) {
+  const warning = secretWarning(field.textContent);
+  if (!warning) continue;
+  const note = document.createElement("p");
+  note.className = "secret-warning";
+  note.textContent =
+    warning + " Check before sharing. Other secrets may be missed.";
+  (field.closest(".command, .notes") || field).before(note);
+}

@@ -6,6 +6,7 @@
     <title>{{if eq .Mode "scan"}}Scan a machine{{else if eq .Mode "problem"}}Entry unavailable{{else if eq .Mode "setup"}}Set up{{else if eq .Mode "login"}}Sign in{{else if eq .Mode "editor"}}{{if .Entry.ID}}Edit {{.Entry.Title}}{{else}}New Entry{{end}}{{else if .Entry.Title}}{{.Entry.Title}}{{else if .Archive}}Archive{{else}}Entries{{end}} | AcornKeep</title>
     <script src="/theme.js"></script>
     <link rel="stylesheet" href="/app.css">
+    {{if .Signed}}<script defer src="/secrets.js"></script>{{end}}
     <script defer src="/app.js"></script>
   {{if eq .Mode "scan"}}<link rel="stylesheet" href="/scan.css"><script defer src="/scan.js"></script>{{end}}</head>
   <body class="{{if .Signed}}signed{{else}}guest{{end}}">

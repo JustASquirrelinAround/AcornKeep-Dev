@@ -433,13 +433,18 @@ def test(browser, code):
         p.locator(".result").first.click()
     # Start with a file, without filling in the sentence or opening details.
     click("New Entry")
-    data = b"[network]\r\nport=8787\r\n"
+    data = b"[network]\r\nport=8787\r\npassword=fictional\r\n"
     with p.expect_file_chooser() as chooser:
         button("Choose a file")
     chooser.value.set_files(upload("server.ini", data))
     p.locator("[name=Title]").wait_for()
     assert p.locator("[name=Title]").input_value() == "server.ini"
+    warning = p.locator(".secret-warning")
+    assert "Possible password on line 3" in warning.inner_text()
+    assert "fictional" not in warning.inner_text()
     save()
+    assert "Possible password on line 3" in warning.inner_text()
+    assert "fictional" not in warning.inner_text()
     with p.expect_download() as download:
         click("Download")
     assert download.value.path().read_bytes() == data

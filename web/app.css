@@ -1382,3 +1382,15 @@ main .pages a:not(.button) {
   .signed .bar :is(nav a, .account button) { font-size: 12px; padding-inline: 3px; }
   .account form { padding-left: 1px; }
 }
+
+.secret-warning,
+#scan .secret-warning {
+  display: block;
+  margin: 8px 0;
+  border-left: 3px solid var(--ak-accent);
+  padding: 6px 10px;
+  background: var(--ak-app-command);
+  color: var(--ak-text);
+  font: 500 15px/1.4 Atkinson, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}

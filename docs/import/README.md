@@ -2,7 +2,7 @@
 
 **Draft for owner review.** The [interactive mockup](review.html) runs from a local checkout in a browser. It uses a copy of [the fictional scan](example.json). Open a row to inspect it, check the entries to keep, then choose **Import selected**. Try Calendar sync to see a simulated warning. Only the theme switch and review controls are interactive. Refresh to reset.
 
-The [Milestone 2C scanners](../SCAN.md) write grouped suggestions. The live Scan page supports bulk review and import in 2D. Each group can reference up to 100 distinct report files. Older reports with empty suggestions display one entry per file. The mockup simulates secret warnings. Live review currently flags skipped files and matching saved paths.
+The [Milestone 2C scanners](../SCAN.md) write grouped suggestions. The live Scan page supports bulk review and import in 2D. Each group can reference up to 100 distinct report files. Older reports with empty suggestions display one entry per file. Live review checks file contents locally for likely secrets and flags skipped files and matching saved paths.
 
 ## Scan v1
 
@@ -83,7 +83,7 @@ For the importer, require a signed-in owner and CSRF protection. Keep pending da
 | Missing file ID, duplicate keys or oversized payload | Reject before saving anything. |
 | Cancel after typing a purpose and new name | Discard both. Create no system. |
 
-The next checkpoint is owner review of 2D before 2E. Automated secret checks are pending. The live scanner and review limit reports to 1,000 files. The draft schema allows up to 2,000.
+The next checkpoint is owner review of 2E before Milestone 3. The live scanner and review limit reports to 1,000 files. The draft schema allows up to 2,000.
 
 ## Review checks
 
