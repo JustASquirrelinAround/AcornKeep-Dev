@@ -5,6 +5,7 @@ def shelf(p, base):
     p.goto(base + "/?machine=all")
     p.goto(base)
     assert p.locator(".shelf-tools a[aria-current]").inner_text() == "All entries"
+    p.click(".shelf-menu")
     p.click("#chooseMachine")
     p.fill("#machines input", "nas")
     p.locator(".directory a").filter(has=p.locator("span:text-is('nas')")).click()
@@ -74,7 +75,13 @@ def shelf(p, base):
     assert p.locator(".new").bounding_box()["y"] >= p.locator(".account").evaluate(
         "e=>e.getBoundingClientRect().bottom"
     )
-    assert first.bounding_box()["y"] <= 370
+    assert first.bounding_box()["y"] <= 390
+    assert first.locator(".reading").is_visible()
+    assert not first.locator(".copy").is_visible()
+    p.locator(".views [data-view=command]").click()
+    p.reload()
+    assert first.locator(".copy").is_visible()
+    assert not first.locator(".reading").is_visible()
     assert "Shelf backup" in first.locator(".copy").get_attribute("aria-label")
     first.locator(".wrap-command").click()
     assert first.locator(".mono").inner_text().count("folder/") == 22

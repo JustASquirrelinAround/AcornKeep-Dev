@@ -106,3 +106,25 @@ func TestShelfPages(t *testing.T) {
 		}
 	}
 }
+
+func TestNotebookSummary(t *testing.T) {
+	e := Entry{Title: "Copy files", Purpose: "Copy files", CommandDescription: "Copy the shared folder", Notes: "Check the disk first", Command: "rsync -a src/ dst/", Files: []File{{Name: "copy.ini", Contents: "private content"}}}
+	check := func(want string) {
+		t.Helper()
+		r := result(1, e, "")
+		if r.Summary != want || r.FileCount != len(e.Files) || r.Command != e.Command {
+			t.Fatalf("summary %q, expected %q, files %d", r.Summary, want, r.FileCount)
+		}
+	}
+	check("Copy the shared folder")
+	e.Purpose = "Keep a spare copy"
+	check(e.Purpose)
+	e.Purpose, e.CommandDescription = "", ""
+	check(e.Notes)
+	e.Notes = ""
+	check("copy.ini")
+	e.Files = nil
+	check(e.Command)
+	e.Command = strings.Repeat("界", 200)
+	check(strings.Repeat("界", 115) + "…")
+}

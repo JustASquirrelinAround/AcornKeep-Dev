@@ -2248,3 +2248,267 @@ main .drawing .actions button {
     right: 16px;
   }
 }
+
+/* Reading and copying share the same list, links and search context. */
+.views,
+.result .reading,
+.result > svg {
+  display: none;
+}
+:root[data-view] .views {
+  display: flex;
+  width: min(100%, 360px);
+  padding: 3px;
+  margin-block: 6px;
+  border: 1px solid var(--ak-app-border);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--ak-text) 6%, var(--ak-bg));
+}
+main .views button[data-view] {
+  flex: 1;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--ak-text);
+  font-size: 15px;
+  min-height: 44px;
+  padding: 5px;
+  border-radius: 6px;
+}
+main .views button[data-view][aria-pressed="true"] {
+  background: var(--ak-bg);
+  color: var(--ak-accent);
+  border-color: var(--ak-app-control);
+}
+main .views button[data-view]:hover {
+  color: var(--ak-accent);
+}
+@media (min-width: 721px) {
+  .machine:has(> .views) {
+    grid-template-columns: minmax(0, 1fr) min(43%, 350px);
+    align-items: center;
+  }
+  .machine > .views {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .machine > .drawing,
+  .machine > div:not(.machine-heading, .views) {
+    grid-column: 1/-1;
+  }
+  :root[data-view] main[data-mode="list"] > .views {
+    max-width: 360px;
+  }
+}
+:root[data-view="notebook"] .machine .listing {
+  display: block;
+  padding: 0;
+}
+:root[data-view="notebook"] .listing > :is(.copy, .wrap-command, .setup-link),
+:root[data-view="notebook"] .result .snippet {
+  display: none;
+}
+:root[data-view="notebook"] .machine .listing .result {
+  grid-template-columns: 44px minmax(0, 1fr) 17px;
+  grid-template-rows: auto;
+  gap: 0 12px;
+  padding: 15px 0;
+  align-items: start;
+}
+:root[data-view="notebook"] .machine .result .job {
+  grid-row: 1/3;
+  width: 44px;
+  height: 44px;
+}
+:root[data-view="notebook"] .machine .listing .result strong {
+  grid-column: 2;
+  line-height: 1.25;
+  font-size: 18px;
+}
+:root[data-view="notebook"] .result .reading {
+  grid-column: 2;
+  display: block;
+  min-width: 0;
+}
+:root[data-view="notebook"] .reading small {
+  margin: 3px 0 0;
+  line-height: 1.4;
+}
+.counts {
+  display: block;
+  color: var(--ak-muted);
+  font-size: 14px;
+  margin-top: 5px;
+}
+:root[data-view="notebook"] .result > svg {
+  display: block;
+  grid-column: 3;
+  grid-row: 1/3;
+  align-self: center;
+  color: var(--ak-muted);
+}
+:root[data-view="notebook"] .machine .result .found {
+  grid-column: 2/-1;
+  margin: 6px 0 0;
+}
+main .tools .shelf-menu {
+  display: none;
+}
+@media (max-width: 720px) {
+  :root[data-view] .tools:has(.shelf-menu) .search {
+    flex: 1;
+    min-width: 0;
+  }
+  :root[data-view] main .tools .shelf-menu {
+    display: inline-flex;
+    color: var(--on-band);
+    background: none;
+    border: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  .shelf-menu svg {
+    width: 22px;
+    height: 22px;
+  }
+  :root[data-view] .shelf-menu[aria-expanded="false"] + .shelf-tools {
+    display: none;
+  }
+  :root[data-view] main .tools .shelf-menu[aria-expanded="true"] {
+    background: var(--ak-bg);
+    color: var(--ak-text);
+  }
+  :root[data-view] .machine > .views {
+    width: 100%;
+    margin: 0 0 2px;
+  }
+  :root[data-view] .band:has(.shelf-menu) .stand {
+    padding-top: 5px;
+  }
+  :root[data-view="notebook"] .phase .command {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  :root[data-view="notebook"] .phase .command pre {
+    flex: 1 0 auto;
+    max-width: 100%;
+  }
+  :root[data-view="notebook"] .entry-heading h1 {
+    font-size: 25px;
+  }
+  :root[data-view="notebook"] main:has(.entry-heading) .back {
+    color: var(--ak-accent);
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+}
+.fold {
+  border-top: 0;
+  padding: 0;
+}
+.fold[open] {
+  padding-bottom: 0;
+}
+.fold summary {
+  padding-block: 8px;
+}
+:root[data-view="notebook"] .workstep + .workstep {
+  margin-top: 14px;
+}
+:root[data-view="notebook"] .workstep .fold summary {
+  font-size: 16px;
+}
+:root[data-view="notebook"] .phase .command pre {
+  white-space: pre-wrap;
+  word-break: normal;
+}
+
+:root[data-view="notebook"] .phase {
+  border-top: 1px solid var(--ak-app-border);
+  margin-top: 19px;
+  padding-top: 16px;
+}
+:root[data-view="notebook"] main:has(.back) .intro {
+  margin-top: 8px;
+}
+:root[data-view="notebook"] .phase ol {
+  counter-reset: step;
+}
+:root[data-view="notebook"] li.workstep {
+  counter-increment: step;
+}
+:root[data-view="notebook"] li .tick[aria-pressed="false"]::before {
+  content: counter(step);
+  border-radius: 50%;
+  font-size: 14px;
+  font-weight: 650;
+  background: var(--ak-app-solid);
+  color: var(--ak-app-ink);
+  border-color: transparent;
+}
+:root[data-view="notebook"] .phase .code.command {
+  background: var(--ak-app-command);
+  color: var(--ak-text);
+  border-color: var(--ak-app-border);
+}
+:root[data-view="notebook"] .phase .code.command .copy {
+  background: var(--ak-bg);
+  color: var(--ak-accent);
+}
+:root[data-view="notebook"] .phase .code.command :focus-visible {
+  outline-color: var(--ak-accent);
+}
+:root[data-view="notebook"] .phase .code.command .numbered [data-line]::before {
+  color: var(--ak-muted);
+}
+.fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 600;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+.fold summary::-webkit-details-marker {
+  display: none;
+}
+.fold summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.fold[open] summary::after {
+  transform: rotate(45deg);
+}
+.fold summary .plain {
+  margin: 0;
+}
+.workstep .fold {
+  margin-top: -8px;
+}
+.code > .fold summary {
+  padding: 8px 12px;
+}
+.code > .fold header strong {
+  display: none;
+}
+@media (max-width: 360px) {
+  :root[data-view="notebook"] .machine .listing .result {
+    grid-template-columns: 37px minmax(0, 1fr) 14px;
+    column-gap: 8px;
+  }
+  :root[data-view="notebook"] .machine .result .job {
+    width: 37px;
+    height: 37px;
+  }
+  :root[data-view="notebook"] .machine .listing .result strong {
+    font-size: 17px;
+  }
+}

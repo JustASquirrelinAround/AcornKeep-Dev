@@ -89,13 +89,20 @@ function highlight(query, parent = document) {
   }
   for (const extra of all(".overflow", parent)) {
     const preview = extra.previousElementSibling;
+    const summary = one(".reading small", extra.parentElement);
     const measure = () => {
-      const bottom = preview.getBoundingClientRect().bottom;
-      extra.hidden = all("mark", preview).every(
-        (mark) => mark.getBoundingClientRect().bottom <= bottom + 1,
-      );
+      const active = root.dataset.view === "notebook" ? summary : preview;
+      const bottom = active?.getBoundingClientRect().bottom;
+      const marks = active ? all("mark", active) : [];
+      extra.hidden =
+        marks.length > 0 &&
+        marks.every(
+          (mark) => mark.getBoundingClientRect().bottom <= bottom + 1,
+        );
     };
-    new ResizeObserver(measure).observe(preview);
+    const observer = new ResizeObserver(measure);
+    observer.observe(preview);
+    if (summary) observer.observe(summary);
     measure();
   }
   if (!above && firstFile) {
@@ -153,6 +160,7 @@ document.addEventListener("click", async (event) => {
     history.replaceState(null, "", link.href);
     current.url = link.href;
     group.replaceWith(replacement);
+    syncView(replacement);
     bindCopy(replacement);
     wrapCommands(replacement);
     const query = new URL(link.href).searchParams.get("q");
@@ -184,6 +192,13 @@ function setTick(button, pressed) {
 function setupShelf(pane) {
   const stand = one(".stand", pane);
   if (!stand) return;
+  const menu = one(".shelf-menu", pane);
+  if (menu)
+    menu.onclick = () =>
+      menu.setAttribute(
+        "aria-expanded",
+        String(menu.getAttribute("aria-expanded") !== "true"),
+      );
   const selected = one("[aria-current]", stand);
   const arrows = one(".arrows", pane);
   const [left, right] = all("button", arrows);
@@ -366,7 +381,79 @@ function wrapCommands(parent) {
     fit();
   }
 }
+// Keep separate preferences so using a phone-sized window does not change the desktop.
+const phone = matchMedia("(max-width: 720px)");
+const choices = {};
+function viewKey() {
+  return phone.matches ? "phone" : "desktop";
+}
+function syncView(pane) {
+  const key = viewKey();
+  let view = choices[key];
+  if (!view)
+    try {
+      view = localStorage.getItem("ak-view-" + key);
+    } catch {}
+  if (view !== "notebook" && view !== "command")
+    view = phone.matches ? "notebook" : "command";
+  root.dataset.view = view;
+  for (const button of all(".views button", pane)) {
+    button.setAttribute("aria-pressed", String(button.dataset.view === view));
+    button.onclick = () => {
+      choices[viewKey()] = button.dataset.view;
+      try {
+        localStorage.setItem("ak-view-" + viewKey(), button.dataset.view);
+      } catch {}
+      syncView(current);
+    };
+  }
+}
+phone.addEventListener("change", () => {
+  syncView(current);
+  foldDetails(current);
+});
+
+// Preserve the original controls and copy handlers. Search matches and
+// sensitive lines must remain visible even when the reader prefers summaries.
+function foldDetails(pane) {
+  if (pane.dataset.mode !== "detail") return;
+  const reading = root.dataset.view === "notebook";
+  for (const title of all("h2[data-reading]", pane)) {
+    title.original ??= title.textContent;
+    title.textContent = reading ? title.dataset.reading : title.original;
+  }
+  const fold =
+    reading && !new URL(pane.url || location.href).searchParams.get("q");
+  if (pane.folded === fold) return;
+  pane.folded = fold;
+  for (const section of all(".fold", pane)) {
+    const summary = one("summary", section);
+    if (summary.dataset.generated) summary.remove();
+    else summary.replaceWith(...summary.childNodes);
+    section.replaceWith(...section.childNodes);
+  }
+  if (!fold) return;
+  for (const item of all(
+    "li.workstep > div,section.code:has(.preview)",
+    pane,
+  )) {
+    if (one(".secret-warning", item)) continue;
+    const file = item.matches("section");
+    const title = one(file ? "header strong" : ".plain", item);
+    if (!file && !one(".command", item)) continue;
+    const box = document.createElement("details");
+    box.className = "fold";
+    const summary = document.createElement("summary");
+    if (file || !title) {
+      summary.textContent = title?.textContent || "Command";
+      summary.dataset.generated = "true";
+    } else summary.append(title);
+    box.append(summary, ...item.children);
+    item.append(box);
+  }
+}
 function initialize(pane) {
+  syncView(pane);
   setupShelf(pane);
   wrapCommands(pane);
   bindCopy(pane);
@@ -450,6 +537,7 @@ function initialize(pane) {
   for (const pre of all("pre:not(#code)", pane)) numberLines(pre);
   const query = new URLSearchParams(location.search).get("q");
   if (query?.trim() && !one("#editor") && !one(".access")) highlight(query);
+  foldDetails(pane);
 }
 
 function linkWarnings(note, parts, go) {
@@ -601,6 +689,8 @@ function prepare(pane) {
   }
 }
 function markSection() {
+  syncView(current);
+  foldDetails(current);
   positionShelf();
   if (current.key === "/scan") one("#scanReady").textContent = "";
   for (const a of all(".bar nav a, .bar .new")) {

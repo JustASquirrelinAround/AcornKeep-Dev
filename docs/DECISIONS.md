@@ -2,6 +2,10 @@
 
 The project follows the [plan](PLAN.md).
 
+## Mobile notebook
+
+Both views share the same routes, search results and editor. Summaries use the first available purpose, command description or note that differs from the title. A filename or a short command can stand in when those fields are empty. No generated description is stored. The browser saves only a view name per layout. If JavaScript is disabled, Command stays available and the detail page shows all steps and files.
+
 ## Machine shelf
 
 The shelf shows all matching machines so you can reach any machine directly. Only the grouped results below it use pages of up to eight machines. The selected machine key travels in links. A first-party preference cookie remembers its short key or the All entries view for a year. Search covers all machines and keeps the previous selection for Clear search. Acorn piles stop at 15. Exact counts remain available in text.
@@ -16,7 +20,7 @@ Go serves rendered HTML and embeds the CSS and JavaScript. The editor uses nativ
 
 The pure-Go ncruces SQLite driver embeds SQLite through wazero. It needs no C library. A single database connection serializes local writes and keeps resource use predictable. Each entry is a JSON document with ordered steps and files. The row also holds a version, archive state, modification time and a lower-case copy of searchable text. Updates check the current version in SQL to prevent overwriting a newer edit. The version is a concurrency check, not revision history.
 
-SQLite's literal substring search handles punctuation and backslashes without a query language. It scans the text and uses extra disk space for the search copy. Revisit this tradeoff if searches become slow on larger notebooks. Five whole machines per page keep one machine’s work together. The name key uses lower case and collapsed whitespace so casing and stray spaces do not create separate groups. Only matching IDs, server names, modification times and phrase ranks are read before fetching the visible rows. The archive has a separate search.
+SQLite's literal substring search handles punctuation and backslashes without a query language. It scans the text and uses extra disk space for the search copy. Revisit this tradeoff if searches become slow on larger notebooks. Up to eight whole machines per results page keep one machine’s work together. The name key uses lower case and collapsed whitespace so casing and stray spaces do not create separate groups. Only matching IDs, server names, modification times and phrase ranks are read before fetching the visible rows. The archive has a separate search.
 
 Schema versions use SQLite's user_version. Existing nonempty databases get a snapshot with VACUUM INTO before each migration. A newer schema stops startup. Keep the entire data directory private, including migration snapshots.
 

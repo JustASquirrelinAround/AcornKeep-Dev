@@ -9,7 +9,10 @@
  <label>{{template "icon" "search"}}<input name="q" type="search" placeholder="{{if .Archive}}Search archive{{else}}Search all entries{{end}}…" aria-label="{{if .Archive}}Search archive{{else}}Search all entries{{end}}" autocomplete="off" value="{{.Q}}"></label><button>Search</button>
  </form>
  {{if .Shelf}}
- <div class="shelf-tools">
+ {{if not .Q}}<button class="shelf-menu" aria-label="Machine options" aria-expanded="false" aria-controls="shelf-tools" title="Machine options">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+ </button>{{end}}
+ <div class="shelf-tools" id="shelf-tools">
    <button id="chooseMachine" aria-haspopup="dialog">Find machine</button>
    {{if .Q}}<a href="{{.Clear}}">Clear search</a>{{else}}<a href="{{.AllLink}}" {{if eq .Selected "all"}}aria-current="true"{{end}}>All entries</a>{{end}}
    <div class="arrows" hidden>

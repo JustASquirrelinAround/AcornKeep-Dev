@@ -11,6 +11,9 @@
   {{if .Signed}}<link rel="stylesheet" href="/scan.css">{{end}}</head>
   <body class="{{if .Signed}}signed{{else}}guest{{end}}">
     <svg class="symbols" aria-hidden="true"><defs>
+    <symbol id="notebook" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5Q17 3 12 6v15"/></symbol>
+    <symbol id="terminal" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-1h8"/></symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
     <symbol id="book" viewBox="0 0 24 24"><path d="M6 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3M3 18q0-3 3-3h14M8 3v12"/></symbol>
     <symbol id="archive" viewBox="0 0 24 24"><path d="M2 4h20v5H2zM4 9v12h16V9m-11 5h6"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
@@ -67,18 +70,25 @@
       </form>{{end}}
       {{template "shelf" .}}
       {{if .Groups}}
+      {{if or .Q (eq .Selected "all")}}{{template "viewSwitch" .}}{{end}}
       {{range .Groups}}
       <section class="machine" id="machine-{{.Key}}">
         <div class="machine-heading"><h2 tabindex="-1">{{.Name}}</h2>
         <span>{{.Count}} {{if $.Q}}match{{if ne .Count 1}}es{{end}}{{else}}entr{{if eq .Count 1}}y{{else}}ies{{end}}{{end}}</span>
         {{if and .ID (not $.Q) (ne $.Selected "all")}}<button class="change-drawing" title="Change drawing" aria-label="Change drawing for {{.Name}}" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg></button>{{end}}</div>
         {{if and .ID (not $.Q) (ne $.Selected "all")}}{{template "drawing" $}}{{end}}
+        {{if and (not $.Q) (ne $.Selected "all")}}{{template "viewSwitch" $}}{{end}}
         <div>
         {{range .Results}}
           <div class="listing">
             <a class="result" href="{{$.EntryLink .ID}}">
               {{template "job" .Icon}}<strong>{{.Title}}</strong>
-              {{if .Preview}}<small {{if .Command}}class="mono" id="command-{{.ID}}" translate="no"{{end}}>{{.Preview}}</small>{{end}}
+              <span class="reading">
+                {{if .Summary}}<small>{{.Summary}}</small>{{end}}
+                {{if or .SetupCount .FileCount}}<span class="counts">{{if .SetupCount}}{{.SetupCount}} setup step{{if ne .SetupCount 1}}s{{end}}{{end}}{{if and .SetupCount .FileCount}} · {{end}}{{if .FileCount}}{{.FileCount}} file{{if ne .FileCount 1}}s{{end}}{{end}}</span>{{end}}
+              </span>
+              {{template "icon" "chevron"}}
+              {{if .Preview}}<small class="snippet{{if .Command}} mono{{end}}" {{if .Command}} id="command-{{.ID}}" translate="no"{{end}}>{{.Preview}}</small>{{end}}
               {{if .Found}}<small class="found">{{.Found}}</small>{{else if .Overflow}}<small class="found overflow" hidden>{{.Overflow}}</small>{{end}}
             </a>
             {{if .Command}}<button type="button" class="copy" data-copy="{{json .Command}}" aria-label="Copy command for {{.Title}}">{{template "icon" "copy"}}<span aria-live="polite">Copy</span></button>
@@ -98,9 +108,15 @@
         <h2>No entries yet.</h2>
         <p>Save a command or keep a script with its setup instructions.</p><a href="/new" class="button primary">New Entry</a>{{end}}</section>{{end}}
       {{else}}
-      <a class="back" href="{{.ListLink}}">← {{if .Q}}Search results{{else if .Archive}}Archive{{else}}All entries{{end}}</a>
+      <a class="back" href="{{.ListLink}}">← {{if .Q}}Search results{{else if .Archive}}Archive{{else if and .Entry.Server .Selected (ne .Selected "all")}}Back to {{.Entry.Server}}{{else}}All entries{{end}}</a>
       {{if eq .Mode "editor"}}{{template "editor" .}}{{else}}{{template "detail" .}}{{end}}
       {{end}}</main></body></html>
+{{define "viewSwitch"}}
+<div class="views" role="group" aria-label="Entry view">
+  <button type="button" data-view="notebook">{{template "icon" "notebook"}}Notebook</button>
+  <button type="button" data-view="command">{{template "icon" "terminal"}}Command</button>
+</div>
+{{end}}
 {{define "icon"}}<svg aria-hidden="true"><use href="#{{.}}"/></svg>{{end}}
 {{define "csrf"}}<input type="hidden" name="csrf" value="{{.CSRF}}">{{end}}
 {{define "copy"}}

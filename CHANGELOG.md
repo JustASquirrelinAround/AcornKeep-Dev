@@ -6,6 +6,12 @@
 
 - Update golang.org/x/crypto to v0.62.0 and require Go 1.27.5 or newer. Rebuild existing binaries and Docker images to apply the fixes. See the [dependency review](docs/TESTING.md#milestone-1-dependency-review).
 
+### Milestone 2 notebook view
+
+- Start in Notebook on phones and Command on larger screens. Switch views without losing a search or changing machines.
+- Show a description, setup step count and file count in Notebook. Open a step or file to read it. Keep search results and possible secrets visible.
+- Open Machine options beside Search on phones to find a machine, browse all entries or scroll the shelf with arrows.
+
 ### Milestone 2 machine shelf
 
 - Scroll the full shelf with arrows or swipe. Use Find machine to jump by name. Only the results below the shelf use pages.

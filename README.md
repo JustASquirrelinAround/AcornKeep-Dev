@@ -91,13 +91,17 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 
 ## Find an entry
 
-Select a machine on the shelf to see its entries. Each acorn represents an entry, up to 15. The heading shows the exact count. Use **Find machine** to find a machine by name, or **All entries** to browse groups of eight machines at a time. Entries without a machine appear under **No machine set**. This browser remembers your selection.
+**Notebook** shows a short description and the number of setup steps and files. Open an entry to see its main command. Select a step or filename to reveal the details. Steps and files with possible secrets stay open, as do entries opened from a search.
+
+**Command** shows commands and Copy in the list. Phones start in Notebook and wider screens start in Command. This browser remembers your choice separately for each layout. The switch also works in Archive.
+
+On phones, open **Machine options** beside Search for the shelf controls. Select a machine on the shelf to see its entries. Each acorn represents an entry, up to 15. The heading shows the exact count. Use **Find machine** to find a machine by name, or **All entries** to browse groups of eight machines at a time. Entries without a machine appear under **No machine set**. This browser remembers your selection.
 
 Select the pencil beside the machine name to choose a drawing and color. In the editor, use **Change picture** under the title to choose a job picture. You can return either choice to automatic. Drawings are labels. AcornKeep never checks whether a machine is online.
 
-Swipe along the shelf or use the arrows. Choose **Show full command** to read a long command. **Copy** always copies the full command.
+Swipe along the shelf or use the arrows. In Command view, choose **Show full command** to read a long command. **Copy** always copies the full command.
 
-Search looks inside commands, instructions and files. Open a result to see the setup steps under **First**, the main command under **Run**, then checks, undo instructions, notes and files. Use **Remember** for a note without a command.
+Search looks inside commands, instructions and files. In Command view, **First** lists setup steps and **Run** shows the main command. Both views include checks, undo instructions, notes and files when available. Use **Remember** for a note without a command.
 
 A tick means “copied or marked by you”. AcornKeep does not run the command or know whether it worked. Reloading the page clears the ticks.
 

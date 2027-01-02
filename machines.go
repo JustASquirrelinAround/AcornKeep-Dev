@@ -320,7 +320,8 @@ func (p *Page) browse(db *sql.DB) error {
 
 type Result struct {
 	Icon                                              string
-	SetupCount                                        int
+	SetupCount, FileCount                             int
+	Summary                                           string
 	ID                                                int64
 	Title, Command, Preview, Excerpt, Found, Overflow string
 }
@@ -339,6 +340,20 @@ func result(id int64, e Entry, q string) Result {
 			names = append(names, f.Name)
 		}
 		r.Preview = strings.Join(names, ", ")
+	}
+	r.FileCount = len(e.Files)
+	title := normalized(e.Title)
+	for _, text := range []string{e.Purpose, e.CommandDescription, e.Notes} {
+		if clean := normalized(text); clean != "" && clean != title {
+			r.Summary = excerpt([]string{text}, "")
+			break
+		}
+	}
+	if r.Summary == "" && len(e.Files) > 0 {
+		r.Summary = excerpt([]string{e.Files[0].Name}, "")
+	}
+	if r.Summary == "" && e.Command != "" {
+		r.Summary = excerpt([]string{e.Command}, "")
 	}
 	if q == "" {
 		return r

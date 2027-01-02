@@ -262,6 +262,9 @@ def test(browser, code):
                 assert not p.locator(".expand").is_visible()
             assert p.get_by_text(path, exact=True).is_visible()
         click("Entries")
+    assert (
+        p.locator(".views [data-view=command]").get_attribute("aria-pressed") == "true"
+    )
     click("All entries")
     assert p.locator(".listing > .copy").count() == 7
     assert p.locator(".result .copy").count() == 0
@@ -708,7 +711,7 @@ systemctl list-timers photos.timer"""
         if eid == note:
             assert p.locator("h2").inner_text() == "Remember"
     original = "echo  one\n  two"
-    seed(
+    runbook = seed(
         Title="Run book",
         Purpose="prepare",
         CommandDescription="Run the command.",
@@ -721,8 +724,31 @@ systemctl list-timers photos.timer"""
             [dict(Command="false")],
         ],
     )
+    p.goto(base + "/entry?id=" + runbook)
+    assert p.inner_text("#setup h2") == "Setup steps"
+    assert not p.locator(".preview").is_visible()
+    p.locator(".code summary").press("Enter")
+    assert p.inner_text(".preview") == "sample"
+    p.locator("#setup summary").press("Enter")
+    p.locator("#setup .copy").click()
+    p.wait_for_selector("#setup .tick[aria-pressed=true]")
+    p.set_viewport_size({"width": 1024, "height": 800})
+    p.wait_for_selector(".fold", state="detached")
+    assert p.inner_text("#setup h2") == "First"
+    assert p.locator(".preview").is_visible()
+    p.set_viewport_size({"width": 320, "height": 568})
+    p.wait_for_selector(".fold")
+    assert p.locator("#setup .tick[aria-pressed=true]").count() == 1
     seed(Title="Run book draft", Steps=[[dict(Text="Prepare")], [], []], Command="echo")
     p.goto(base + "/?q=Run+book")
+    assert (
+        p.locator(".views [data-view=notebook]").get_attribute("aria-pressed") == "true"
+    )
+    assert (
+        "2 setup steps"
+        in p.locator(".reading").filter(has_text="2 setup steps").inner_text()
+    )
+    p.locator(".views [data-view=command]").click()
     assert p.get_by_role("link", name="1 setup step", exact=True).is_visible()
     p.get_by_role("link", name="2 setup steps", exact=True).click()
     p.wait_for_url("**#setup")
@@ -842,6 +868,7 @@ systemctl list-timers photos.timer"""
     plain.locator(".more").first.click()
     assert plain.locator(".machine").first.locator(".result").count() == 11
     plain.close()
+    p.locator(".views [data-view=notebook]").click()
     shelf(p, base)
     assert not errors, errors
     context.close()
