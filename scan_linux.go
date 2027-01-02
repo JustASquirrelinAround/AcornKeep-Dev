@@ -113,7 +113,7 @@ func newScanner(root, host string, ownership func(string) string) *linuxScanner 
 		report: scanReport{
 			Format: "acornkeep.scan", Version: 1,
 			ScannedAt: time.Now().UTC().Format(time.RFC3339),
-			Machine:   scanMachine{host, "Linux"},
+			Machine:   scanMachine{Hostname: host, Platform: "Linux"},
 			Files:     []scanFile{}, Suggestions: []suggestion{}, Issues: []scanIssue{},
 		},
 	}

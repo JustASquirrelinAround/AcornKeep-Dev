@@ -23,7 +23,6 @@ type Machine struct {
 	Next, Label string
 	ids         []int64
 	phrase      bool
-	latest      int64
 }
 
 type Browse struct {
@@ -104,7 +103,7 @@ func natural(a, b string) int {
 }
 
 func machines(tx *sql.Tx, q string, archive bool) ([]*Machine, error) {
-	query := "SELECT id,coalesce(json_extract(body,'$.Server'),''),modified,"
+	query := "SELECT entries.id,coalesce(s.name,''),coalesce(s.id,0),"
 	args := []any{}
 	words := strings.Fields(q)
 	if len(words) > 1 {
@@ -113,7 +112,7 @@ func machines(tx *sql.Tx, q string, archive bool) ([]*Machine, error) {
 	} else {
 		query += "1"
 	}
-	query += " FROM entries WHERE archived=?"
+	query += " FROM entries LEFT JOIN entry_systems l ON entries.id=l.entry_id LEFT JOIN systems s ON s.id=l.system_id WHERE archived=?"
 	args = append(args, archive)
 	if len(words) > 0 {
 		query += " AND instr(searchable,?)>0"
@@ -124,31 +123,27 @@ func machines(tx *sql.Tx, q string, archive bool) ([]*Machine, error) {
 		query += " AND NOT EXISTS (SELECT 1 FROM json_each(?) WHERE instr(entries.searchable,value)=0)"
 		args = append(args, string(rest))
 	}
-	query += " ORDER BY 4 DESC,modified DESC,id DESC"
+	query += " ORDER BY 4 DESC,modified DESC,entries.id DESC"
 	rows, err := tx.Query(query, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	byName := map[string]*Machine{}
+	byID := map[int64]*Machine{}
 	var groups []*Machine
 	for rows.Next() {
-		var id, modified int64
+		var id, systemID int64
 		var server string
 		var phrase bool
-		if err = rows.Scan(&id, &server, &modified, &phrase); err != nil {
+		if err = rows.Scan(&id, &server, &systemID, &phrase); err != nil {
 			return nil, err
 		}
 		key := normalized(server)
-		m := byName[key]
+		m := byID[systemID]
 		if m == nil {
-			m = &Machine{Key: key, phrase: phrase}
-			byName[key] = m
+			m = &Machine{Name: server, Key: key, phrase: phrase}
+			byID[systemID] = m
 			groups = append(groups, m)
-		}
-		if len(m.ids) == 0 || modified > m.latest {
-			m.Name = strings.Join(strings.Fields(server), " ")
-			m.latest = modified
 		}
 		m.ids = append(m.ids, id)
 	}
@@ -167,7 +162,7 @@ func machines(tx *sql.Tx, q string, archive bool) ([]*Machine, error) {
 		}
 		return natural(a.Key, b.Key)
 	})
-	if m := byName[""]; m != nil && len(groups) > 1 {
+	if m := byID[0]; m != nil && len(groups) > 1 {
 		m.Name = "No machine set"
 	}
 	return groups, rows.Err()

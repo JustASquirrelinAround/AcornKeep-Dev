@@ -11,6 +11,7 @@ type scanReport struct {
 }
 
 type scanMachine struct {
+	OS       string `json:"os,omitempty"`
 	Hostname string `json:"hostname"`
 	Platform string `json:"platform"`
 }

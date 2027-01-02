@@ -8,14 +8,6 @@
 <div id="settings">
 <label for="machineName">Machine</label>
 <div class="actions"><button id="machineName" aria-haspopup="dialog">Choose a machine</button><button id="newMachine">{{template "icon" "plus"}}New machine</button></div>
-<dialog id="picker" aria-label="Choose a machine">
-<label>Find a machine<input type="search" id="findMachine"></label>
-<div id="choices">{{range .Servers}}<button>{{.}}</button>{{end}}</div><p id="none">No matching machines.</p>
-<form method="dialog"><button>Close</button></form>
-</dialog>
-<dialog id="namer" aria-label="New machine">
-<form method="dialog"><label>Machine name<input id="newName" maxlength="100" pattern=".*\S.*" required></label>
-<p>Saved when you add an entry.</p><div class="actions"><button class="primary" value="ok">Use name</button><button formnovalidate value="cancel">Cancel</button></div></form></dialog>
 <div class="platforms">
 <label>Operating system<select id="os"><option>Linux</option><option>macOS</option><option>Windows</option></select></label>
 <label id="distribution">Distribution<select id="distro"></select></label>
@@ -56,12 +48,33 @@
 <div class="actions"><button id="again">View script</button><button id="cancelScan">Cancel scan</button></div>
 </div><div><h2 id="resultTitle"></h2><p id="resultHelp"></p><button id="loadFile">Open scan.json</button></div></div>
 </section>
+<dialog id="picker" aria-label="Choose a machine">
+<label>Find a machine<input type="search" id="findMachine"></label>
+<div id="choices">{{range .Servers}}<button>{{.}}</button>{{end}}</div><p id="none">No matching machines.</p>
+<form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="namer" aria-label="New machine">
+<form method="dialog"><label>Machine name<input id="newName" maxlength="100" pattern=".*\S.*" required></label>
+<p>Saved when you add an entry.</p><div class="actions"><button class="primary" value="ok">Use name</button><button formnovalidate value="cancel">Cancel</button></div></form></dialog>
 <section id="results" hidden>
-<div class="scan-head"><h1 tabindex="-1">Suggested entries</h1><button id="done">Done</button></div>
-<p id="summary"></p><p>Open a suggestion to check its files and edit the title. Check for passwords and keys before saving.</p>
-<label>Machine<input id="server" maxlength="255"></label>
-<div id="items"></div>
+<div class="scan-head"><h1 tabindex="-1">Review suggested entries</h1><button id="done">Cancel</button></div>
+<p id="summary"></p>
+<div class="actions"><strong>Machine</strong><button id="destination" aria-haspopup="dialog"></button><button id="createMachine">New machine</button></div>
+<p id="match" role="status"></p>
+<details id="notices"></details>
+<div class="review-grid">
+<div id="suggestions"><label><input type="checkbox" id="selectAll">Select all</label><div id="items"></div></div>
+<div id="inspect"></div>
+</div>
+<div class="scan-foot"><span id="count" role="status"></span><button class="primary" id="import">Import selected</button></div>
+<dialog id="confirmImport" aria-labelledby="confirmTitle">
+<h2 id="confirmTitle"></h2><p>Each selection creates a new entry. Existing entries stay unchanged.</p>
+<div id="selection"></div>
+<p role="alert" id="importError"></p>
+<div class="actions"><button class="primary" id="saveBatch">Import</button><button id="back">Back</button></div>
+</dialog>
 </section>
+<section hidden id="success"><h1 tabindex="-1" id="savedCount"></h1><p id="savedMachine"></p><div id="savedLinks"></div><div class="actions"><a href="/">View entries</a><a href="/scan">Scan again</a></div></section>
 <p role="alert" id="scanError"></p>
 </div>
 {{end}}

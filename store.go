@@ -26,6 +26,11 @@ CREATE INDEX recent ON entries(archived,modified DESC);
 	"CREATE INDEX entry_order ON entries(archived,modified DESC,id DESC); DROP INDEX recent;",
 	// Version 3 protects Server from older writers.
 	"",
+	`CREATE TABLE systems(id INTEGER PRIMARY KEY, name TEXT NOT NULL, normalized TEXT UNIQUE NOT NULL,
+	hostname TEXT NOT NULL DEFAULT '', platform TEXT NOT NULL DEFAULT '', os TEXT NOT NULL DEFAULT '');
+	CREATE TABLE entry_systems(entry_id INTEGER PRIMARY KEY REFERENCES entries(id) ON DELETE CASCADE,
+	system_id INTEGER NOT NULL REFERENCES systems(id) ON DELETE CASCADE);
+	CREATE INDEX system_entries ON entry_systems(system_id);`,
 }
 
 func normalized(text string) string {
@@ -110,6 +115,12 @@ func migrate(db *sql.DB, path string) error {
 		}
 		if v+1 == 2 {
 			if err = rebuildSearch(tx); err != nil {
+				tx.Rollback()
+				return err
+			}
+		}
+		if v+1 == 4 {
+			if err = migrateSystems(tx); err != nil {
 				tx.Rollback()
 				return err
 			}
@@ -205,6 +216,19 @@ func changed(r sql.Result, err error) error {
 }
 
 func save(db *sql.DB, e Entry) (int64, error) {
+	tx, err := db.Begin()
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	id, err := saveTx(tx, e)
+	if err != nil {
+		return 0, err
+	}
+	return id, tx.Commit()
+}
+
+func saveTx(tx *sql.Tx, e Entry) (int64, error) {
 	id, v := e.ID, e.Version
 	e.ID, e.Version, e.Archived = 0, 0, false
 	body, err := json.Marshal(e)
@@ -214,13 +238,18 @@ func save(db *sql.DB, e Entry) (int64, error) {
 	index := e.searchText()
 	now := time.Now().UnixNano()
 	if id == 0 {
-		r, err := db.Exec("INSERT INTO entries(body,searchable,modified) VALUES(?,?,?)", string(body), index, now)
+		r, err := tx.Exec("INSERT INTO entries(body,searchable,modified) VALUES(?,?,?)", string(body), index, now)
 		if err != nil {
 			return 0, err
 		}
-		return r.LastInsertId()
+		id, err = r.LastInsertId()
+	} else {
+		err = changed(tx.Exec("UPDATE entries SET body=?,searchable=?,modified=?,version=version+1 WHERE id=? AND version=?", string(body), index, now, id, v))
 	}
-	return id, changed(db.Exec("UPDATE entries SET body=?,searchable=?,modified=?,version=version+1 WHERE id=? AND version=?", string(body), index, now, id, v))
+	if err != nil {
+		return 0, err
+	}
+	return id, linkSystem(tx, id, e.Server)
 }
 
 func readEntry(row interface{ Scan(...any) error }) (Entry, error) {

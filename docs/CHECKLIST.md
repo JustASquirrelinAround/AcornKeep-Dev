@@ -52,7 +52,14 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Group selected files by job, including systemd overrides, literal script references and shared scripts.
 - [x] Validate file links and review one suggested entry at a time for direct and offline scans.
 - [x] Preserve file text, names, paths and available ownership and permissions on save.
-- [ ] Owner review before 2D.
+- [x] Owner approved starting 2D.
+
+## Milestone 2D
+
+- [x] Link manual and imported entries to machines. Migrate existing Server values after a snapshot.
+- [x] Review grouped files, edit titles and purposes, select entries and confirm one atomic import.
+- [x] Warn about matching paths on active and archived entries. Leave existing entries untouched.
+- [ ] Owner review before 2E.
 
 ## Known limits
 
@@ -63,7 +70,7 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 
 ## Remaining work
 
-- [ ] Milestone 2. Complete bulk import review, initial system association and possible-password checks.
+- [ ] Milestone 2. Add possible-password checks.
 - [ ] Milestone 3. Reinstall guide, backup and restore.
 - [ ] Milestone 4. System and tag management, filters, favorites, revisions and repeat scans.
 - [ ] Milestone 5. Release testing, CI, builds and documentation. Confirm the license and obtain release approval.

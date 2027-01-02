@@ -220,16 +220,6 @@
   font-size: 14px;
   flex: 1;
 }
-#items details {
-  margin-top: 10px;
-}
-#items summary {
-  font: 15px var(--fixed);
-}
-#items label,
-#results > label {
-  max-width: 420px;
-}
 @media (max-width: 810px) {
   .scan-grid {
     grid-template-columns: 100%;
@@ -287,31 +277,128 @@
   font-size: 15px;
   margin: 4px 0;
 }
-#items .suggestion > summary {
-  font: inherit;
-  padding-block: 14px;
+.review-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 34%) minmax(0, 1fr);
+  border-block: 1px solid var(--ak-app-border);
+  margin-top: 16px;
 }
-#items .suggestion > summary small {
-  display: inline-block;
-  margin: 0 0 0 12px;
+#suggestions,
+#inspect {
+  min-width: 0;
+  max-height: max(410px, calc(100dvh - 340px));
+  overflow: auto;
 }
-#items .suggestion label {
-  margin-top: 0;
+#suggestions {
+  border-right: 1px solid var(--ak-app-border);
 }
-.scan-path {
-  margin-top: 20px;
+#suggestions > label,
+.suggestion {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 12px;
+  min-height: 48px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--ak-app-border);
+}
+#results input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--ak-app-solid);
+  flex: none;
+  cursor: pointer;
+  margin: 0;
+}
+.suggestion:has([aria-current]) {
+  background: var(--ak-app-command);
+  box-shadow: inset 3px 0 var(--ak-accent);
+}
+.suggestion button {
+  border: 0;
+  border-radius: 0;
+  display: block;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: transparent;
+  padding: 13px 4px;
+  overflow-wrap: anywhere;
+}
+.suggestion button:hover strong {
+  text-decoration: underline;
+}
+#inspect {
+  padding: 14px 24px 30px;
+}
+#inspect label {
+  margin: 0 0 14px;
+}
+#inspect textarea {
+  min-height: 64px;
+}
+#inspect summary {
   font: 14px var(--fixed);
+  overflow-wrap: anywhere;
 }
-.scan-path small {
+#inspect small {
   font-family: Atkinson, system-ui, sans-serif;
 }
-#items .suggestion pre {
-  margin: 7px 0 16px;
-  max-height: 32vh;
+#inspect pre {
+  max-height: 35vh;
+  overflow: auto;
+  margin: 6px 0;
 }
-@media (max-width: 600px) {
-  #items .suggestion > summary small {
+#scan #confirmImport {
+  width: min(520px, 95vw);
+}
+#selection {
+  max-height: 42dvh;
+  overflow: auto;
+}
+#selection strong,
+#savedLinks a {
+  display: block;
+  padding-block: 9px;
+  border-top: 1px solid var(--ak-app-border);
+}
+#scan .warnings,
+#scan .warnings p,
+#scan #importError {
+  color: var(--danger);
+}
+#savedLinks {
+  margin-bottom: 24px;
+}
+#results .scan-foot {
+  border: 0;
+  gap: 6px;
+}
+#destination {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@media (max-width: 810px) {
+  .review-grid {
     display: block;
-    margin-left: 18px;
+  }
+  #suggestions,
+  #inspect {
+    max-height: none;
+    overflow: visible;
+    border: 0;
+  }
+  #inspect {
+    padding: 15px 4px;
+    border-bottom: 2px solid var(--ak-app-border);
+  }
+  #results .scan-foot {
+    font-size: 14px;
+    border-top: 1px solid var(--ak-app-border);
+  }
+  #results button {
+    font-size: 15px;
+    padding-inline: 9px;
   }
 }

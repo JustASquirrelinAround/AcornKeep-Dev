@@ -3,6 +3,7 @@ package main
 import (
 	"embed"
 	"encoding/json"
+	strict "encoding/json/v2"
 	"io"
 	"net/http"
 	"net/netip"
@@ -109,8 +110,20 @@ func (a *app) scanAction(w http.ResponseWriter, r *http.Request, owner string) {
 
 func validScan(data []byte) bool {
 	var report scanReport
-	if !utf8.Valid(data) || json.Unmarshal(data, &report) != nil || report.Format != "acornkeep.scan" || report.Version != 1 || !slices.Contains([]string{"Windows", "macOS", "Linux"}, report.Machine.Platform) || strings.TrimSpace(report.Machine.Hostname) == "" || len(report.Files) == 0 || len(report.Files) > 1000 {
+	if !utf8.Valid(data) || strict.Unmarshal(data, &report, strict.RejectUnknownMembers(true)) != nil {
 		return false
+	}
+	return validReport(report)
+}
+func validReport(report scanReport) bool {
+	if report.Format != "acornkeep.scan" || report.Version != 1 || !slices.Contains([]string{"Windows", "macOS", "Linux"}, report.Machine.Platform) || strings.TrimSpace(report.Machine.Hostname) == "" || (len(report.Files) == 0 && len(report.Issues) == 0) || len(report.Issues) > 5000 || len(report.Files) > 1000 {
+		return false
+	}
+	if report.ScannedAt != "" {
+		d, err := time.Parse("2006-01-02T15:04:05Z", report.ScannedAt)
+		if err != nil || d.Format("2006-01-02T15:04:05Z") != report.ScannedAt {
+			return false
+		}
 	}
 	seen := map[string]bool{}
 	paths := map[string]bool{}
@@ -118,8 +131,23 @@ func validScan(data []byte) bool {
 		if paths[f.Path] || seen[f.ID] || strings.TrimSpace(f.ID) == "" || strings.TrimSpace(f.Path) == "" || len(f.Path) > 4096 || strings.ContainsRune(f.Contents, 0) || len(f.Contents) > 1<<20 {
 			return false
 		}
+		if (f.Mode != "" && (len(f.Mode) != 4 || strings.Trim(f.Mode, "01234567") != "")) || !slices.Contains([]string{"", "unknown", "unowned"}, f.Package) {
+			return false
+		}
 		seen[f.ID] = true
 		paths[f.Path] = true
+	}
+	for _, issue := range report.Issues {
+		if strings.TrimSpace(issue.Path) == "" || strings.TrimSpace(issue.Reason) == "" {
+			return false
+		}
+		refs := map[string]bool{}
+		for _, id := range issue.Files {
+			if !seen[id] || refs[id] {
+				return false
+			}
+			refs[id] = true
+		}
 	}
 	if len(report.Suggestions) == 0 {
 		return true

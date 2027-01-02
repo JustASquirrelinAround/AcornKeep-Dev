@@ -29,7 +29,15 @@ Each file must be UTF-8 text up to 1 MiB. Reports support up to 1,000 files and 
 
 ## Review suggested entries
 
-Open a suggestion to inspect the files it contains. Edit the title if needed and choose **Save as new entry**. The chosen machine name becomes the Server field. Each save creates one entry with all the listed files, in order. Closing the review discards unsaved suggestions.
+1. Open **Scan** and choose **Open scan.json**, or wait for the script to send its report. For a practice run, use [the fictional report](import/example.json).
+2. Check the machine. AcornKeep suggests an exact name or hostname match, ignoring case and extra spaces. If several match, choose one. Use **New machine** for a separate destination. It is created only when you import.
+3. Open each suggestion and check the files for passwords, keys and missing dependencies. Edit the title or add a purpose. Check the entries you want to keep. Opening a suggestion leaves it unchecked.
+4. Choose **Import selected**. Check the destination, titles and warnings. An exact path match links to the saved entry, including archived entries. AcornKeep creates new entries and leaves previous copies unchanged.
+5. Confirm the import. Each entry gets the chosen machine as its Server and its own ordered copies of the files. Open the saved links to check your entries.
+
+Offline files stay in the tab until you confirm. Only the selected groups and their files are sent for import. Direct scans send the files you select in the terminal before review. Closing the tab loses unsaved edits. A review expires after 24 hours or when the server restarts. If the connection drops during confirmation, check Entries before reopening the report.
+
+The report and the import request each have an 8 MiB limit. Expanded entries also have an 8 MiB combined limit, counting each copy of a shared file. If a batch is too large, import fewer entries and reopen the report for the rest.
 
 - **Linux** groups a timer with its same-directory service, matching overrides and directly referenced scripts. An explicit Unit setting can select a different service in that directory. For example, photos.timer, photos.service and /opt/photos.sh can form one scheduled job. A whole crontab stays together.
 - **macOS** groups text launchd property lists and cron jobs with selected scripts.
@@ -37,7 +45,7 @@ Open a suggestion to inspect the files it contains. Edit the title if needed and
 - **Shared scripts** appear in each relevant suggestion. Saving two jobs creates independent copies. Editing one entry later leaves the other unchanged.
 - **Unmatched files** remain available on their own. Each suggestion can include up to 100 files. Earlier reports keep their original suggestions or display individual files. Run a new scan to get the new grouping.
 
-Only files in the report can be grouped. Missing files, indirect commands and ambiguous paths can leave a suggestion incomplete. Check the paths and contents before saving. Duplicate detection and password warnings are pending. Native Windows, macOS and distribution coverage still need owner testing.
+Only files in the report can be grouped. Missing files, indirect commands and ambiguous paths can leave a suggestion incomplete. Check the paths and contents before saving. Automated password warnings are pending. Native Windows, macOS and distribution coverage still need owner testing.
 
 ## Original offline Linux command
 

@@ -2,7 +2,7 @@
 
 **Draft for owner review.** The [interactive mockup](review.html) runs from a local checkout in a browser. It uses a copy of [the fictional scan](example.json). Open a row to inspect it, check the entries to keep, then choose **Import selected**. Try Calendar sync to see a simulated warning. Only the theme switch and review controls are interactive. Refresh to reset.
 
-The [Milestone 2C scanners](../SCAN.md) write grouped suggestions. The live Scan page saves one reviewed suggestion at a time. Each group can reference up to 100 distinct report files. Older reports with empty suggestions display one entry per file. The interactive mockup demonstrates later bulk selection and warnings.
+The [Milestone 2C scanners](../SCAN.md) write grouped suggestions. The live Scan page supports bulk review and import in 2D. Each group can reference up to 100 distinct report files. Older reports with empty suggestions display one entry per file. The mockup simulates secret warnings. Live review currently flags skipped files and matching saved paths.
 
 ## Scan v1
 
@@ -46,7 +46,7 @@ Show issues needing attention first. With no suggestions, open the report if pre
 
 Use the label **Machine** in the review. This is the system record from the plan. Keep the scan's source name visible when the destination changes.
 
-1. On the future migration, snapshot the database first. Create a system for each distinct nonblank Server name across active and archived entries. Reuse the existing Go normalization function (lowercase, collapse whitespace). Use the most recent spelling, breaking equal modification times by highest entry ID. Preserve original Server text. Leave unnamed entries unlinked.
+1. On the version 4 migration, snapshot the database first. Create a system for each distinct nonblank Server name across active and archived entries. Reuse the existing Go normalization function (lowercase, collapse whitespace). Use the most recent spelling, breaking equal modification times by highest entry ID. Preserve original Server text. Leave unnamed entries unlinked.
 2. Store local integer system IDs, a unique normalized display name, display name, optional hostname, platform and OS description. Link entries through a table keyed by entry ID and system ID with foreign keys. Removing a link must never delete an entry. Group by ID after migration. Retain one machine choice in this phase. Full system management belongs to Milestone 4.
 3. Suggest an existing destination only if the normalized incoming hostname matches exactly one system by hostname or display name. Never use a partial name, IP lookup or network probe. With no match, propose a new machine named after the hostname. With several matches, require a choice. Allow a distinct display name for two machines sharing a hostname. A conflicting new name prompts selection of the existing machine or a different name.
 4. Confirmation shows the destination, selected titles and warnings. Recheck the destination ID and name before saving. If they changed, ask again. Keep existing machine metadata and notes. Create a new machine only when saving its first selected entry. For manual edits keep the Server field and link consistent in the same transaction. Clearing the field unlinks the entry. Retain the source association on duplication unless the owner changes it.
@@ -70,9 +70,9 @@ Start with nothing checked. Inspecting an item, entering a purpose or opening a 
 
 Edit a proposed title in the details. Keep the suggested title visible in the list while the field is empty. A selected entry needs a nonblank title. On confirmation, open the first invalid selection and focus its title. Cancel restores all original titles.
 
-Compare each nonblank original path exactly against active and archived entries on the chosen machine. Ignore crontab labels. Refresh advisory warnings when the machine changes and show them again under the edited titles at confirmation. A new machine has no duplicates. The future app should link to the saved entry. Nothing is merged, modified or deleted.
+Compare each nonblank original path exactly against active and archived entries on the chosen machine. Ignore crontab labels. Refresh advisory warnings when the machine changes and show them again under the edited titles at confirmation. A new machine has no duplicates. The app links to the saved entry. Nothing is merged, modified or deleted.
 
-For the future importer, require a signed-in owner and CSRF protection. Keep pending data private and outside the web root. Reject expired or previously submitted reviews. Revalidate the original scan and the selected IDs. Save one entry per selected group with the chosen machine, Linux platform, title, type, optional purpose and ordered file copies. Leave commands and instructions blank unless supplied by the user. Validate each entry against existing requirements. Commit the new machine, links and entries together or roll back all changes. Clear pending data on success, cancellation or after 24 hours, including after a restart. Never silently overwrite an earlier entry. Repeat-scan comparison belongs to Milestone 4.
+For the importer, require a signed-in owner and CSRF protection. Keep pending data private and outside the web root. Reject expired or previously submitted reviews. Revalidate the original scan and the selected IDs. Save one entry per selected group with the chosen machine, source platform, title, type, optional purpose and ordered file copies. Leave commands and instructions blank unless supplied by the user. Validate each entry against existing requirements. Commit the new machine, links and entries together or roll back all changes. Clear pending data on success, cancellation or after 24 hours, including after a restart. Never silently overwrite an earlier entry. Repeat-scan comparison belongs to Milestone 4.
 
 | Case | Expected outcome |
 |---|---|
@@ -83,7 +83,7 @@ For the future importer, require a signed-in owner and CSRF protection. Keep pen
 | Missing file ID, duplicate keys or oversized payload | Reject before saving anything. |
 | Cancel after typing a purpose and new name | Discard both. Create no system. |
 
-The next checkpoint is owner review of 2C before 2D. Bulk import and secret checks are pending.
+The next checkpoint is owner review of 2D before 2E. Automated secret checks are pending. The live scanner and review limit reports to 1,000 files. The draft schema allows up to 2,000.
 
 ## Review checks
 

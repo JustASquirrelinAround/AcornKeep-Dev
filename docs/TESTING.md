@@ -169,3 +169,9 @@ For Milestone 2C, check the timer, explicit service, override and shared-script 
 For HTTPS, run behind a local test proxy with a trusted test certificate, the HTTPS setting enabled and a disposable database. Use a fictional systemd unit in a disposable Linux environment. Select only that unit, check the destination, decline once, then rerun and confirm. Verify that it opens for review, preserves CRLF and displays HTML as text. Save one entry and confirm its machine and text. Repeat using a local report. Never scan a live server as part of these checks.
 
 Development checks used Chromium, Linux, a local TLS proxy and synthetic sources. Shell and PowerShell fixture tests on Linux do not establish native macOS or Windows compatibility. Check launchd, Task Scheduler, local permissions and certificate handling on those systems before a release.
+
+## Milestone 2D
+
+Run the Go and browser suites above. The transaction tests force a failure after the first insert, check rollback, retry and replay, and exercise archived matches, shared files, expired tickets, CSRF, destination changes and migration from version 3. Browser tests verify that opening and editing a row leaves it unchecked and that unselected files stay out of the request.
+
+For a live check, open docs/import/example.json. Edit a title and purpose. Select two suggestions and import them. Reopen the report and verify that matching paths link to both entries. Archive one and repeat. Change the destination and verify that the warnings refresh. Use a different name for the same source, import, then reopen the report. Both destinations should be available and neither should be selected automatically.

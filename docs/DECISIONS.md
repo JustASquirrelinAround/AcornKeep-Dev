@@ -63,3 +63,9 @@ A signed-in user can issue a key for one upload. The script lists local choices,
 Build suggestions where the scan runs, using the file IDs already captured. A typed group records membership and order without copying file text in the report. Shared scripts can belong to several groups. On save, each entry receives an independent copy. Keep one crontab intact so that it can be restored with comments, variables and line endings in place.
 
 The browser validates the links before showing any entries and expands only the selected suggestion. Offline review stays local until the owner saves. The original v1 format and database still work. Run a fresh scan for grouping because older reports do not carry those associations.
+
+## Milestone 2D import
+
+Schema version 4 links each named entry to one machine. Migrate active and archived entries oldest first so the latest spelling wins. Preserve entry JSON. Machine records survive unlinking. Display names are unique after normalization. Hostnames can be shared.
+
+Offline review checks a local report in the browser. Fetch saved paths for the chosen machine without submitting scanned paths or file contents. On confirmation, send only the selected groups, referenced files and edits. Revalidate that subset on the server. A temporary SQLite ticket ties confirmation to its session for up to 24 hours. Consuming it, checking the destination, creating any new machine and saving all entries share one transaction. No raw report is written to the notebook.

@@ -79,32 +79,44 @@ def scan_page(p, base):
     p.wait_for_selector("#results")
     rows = p.locator("#items .suggestion")
     assert rows.count() == 5
-    row = rows.first
-    row.locator("summary").click()
-    row.locator("pre").first.wait_for()
-    assert row.locator("pre").count() == 3
-    assert "Shared by 2" in row.inner_text()
-    assert row.locator("pre").first.text_content() == doc["files"][0]["contents"]
-    assert not p.locator("#items script").count()
-    row.locator("input").fill("My backup")
-    # Inspect the save payload without inserting a row in the shared test notebook.
-    p.route("**/save", lambda route: route.fulfill(status=200, body="99"))
-    with p.expect_request("**/save") as pending:
-        row.locator("button").click()
-    row.locator("a").wait_for()
-    p.unroute("**/save")
-    entry = pending.value.post_data_json
-    assert entry["Title"] == "My backup" and entry["Type"] == "Scheduled job"
-    assert [f["Path"] for f in entry["Files"]] == [f["path"] for f in doc["files"][:3]]
-    assert entry["Files"][0]["Contents"] == doc["files"][0]["contents"]
-    assert entry["Files"][0]["Owner"] == "root" and entry["Files"][0]["Mode"] == "0644"
-    rows.nth(1).locator("summary").click()
-    rows.nth(1).locator("pre").last.wait_for()
-    assert rows.nth(1).locator("pre").last.text_content() == doc["files"][2]["contents"]
-    p.click("#done")
+    assert p.is_disabled("#import")
+    assert p.locator("#inspect pre").count() == 3
+    assert "Shared by 2" in p.inner_text("#inspect")
+    assert p.locator("#inspect pre").first.text_content() == doc["files"][0]["contents"]
+    assert not p.locator("#results script").count()
+    p.fill("#entryTitle", "My backup")
+    p.fill("#purpose", "Photo archive")
+    rows.nth(1).locator("button").click()
+    assert p.locator("#inspect pre").last.text_content() == doc["files"][2]["contents"]
+    assert p.is_disabled("#import")
+    rows.first.locator("button").click()
+    assert p.input_value("#purpose") == "Photo archive"
+    rows.first.locator("input").check()
+    p.click("#import")
+    assert "My backup" in p.inner_text("#selection")
+    p.press("#saveBatch", "Escape")
+    p.click("#import")
+    # Keep the shared browser fixture empty. Transaction tests cover persistence.
+    p.route("**/scan/import", lambda route: route.fulfill(status=200, body="[99]"))
+    with p.expect_request("**/scan/import") as pending:
+        p.click("#saveBatch")
+    p.wait_for_selector("#success")
+    p.unroute("**/scan/import")
+    payload = pending.value.post_data_json
+    assert payload["Purposes"] == ["Photo archive"]
+    assert payload["Report"]["suggestions"] == [dict(group, title="My backup")]
+    assert payload["Report"]["files"] == doc["files"][:3]
+    p.goto(base + "/scan")
     doc["suggestions"] = []
     load(json.dumps(doc).encode())
     p.wait_for_selector("#results")
     assert rows.count() == len(doc["files"])
+    p.check("#selectAll")
+    p.click("#createMachine")
+    p.fill("#newName", "Kitchen")
+    p.press("#newName", "Enter")
+    p.wait_for_selector('#destination:text("Kitchen")')
+    p.once("dialog", lambda d: d.accept())
     p.click("#done")
+    p.wait_for_selector("#setup")
     p.goto(base + "/")
