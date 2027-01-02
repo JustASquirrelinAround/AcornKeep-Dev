@@ -1,6 +1,6 @@
 # AcornKeep development downloads
 
-These standalone Linux builds come from [Milestone 2C source f16651d](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/f16651d1fb2994b0c6e53508afd61043acf7f3e0). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
+These standalone Linux builds come from [Milestone 2D source 1a2f229](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/1a2f229de9889a228328396db4cd557a0bd6d9ec). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
 
 Run `uname -m` on your Linux computer to choose a download.
 
@@ -23,7 +23,7 @@ cd acornkeep-dev
 
 This command runs once, without starting the web server or opening the database. Use a new filename each time. Start as your normal user. **Keep the JSON file private.** It contains the original file contents and may contain passwords or keys.
 
-Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/f16651d1fb2994b0c6e53508afd61043acf7f3e0/docs/SCAN.md) for coverage and limits. Milestone 2C groups jobs with their selected scripts and overrides. Run a fresh scan to see grouped suggestions. Open scan.json on the Scan page and check each group before saving. Secret detection is pending.
+Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/1a2f229de9889a228328396db4cd557a0bd6d9ec/docs/SCAN.md) for coverage and limits. Open scan.json on the Scan page. Choose a machine, check the suggestions you want to keep and select **Import selected**. Review any matching paths and confirm. Secret detection is pending.
 
 ## Start the notebook
 
@@ -43,7 +43,7 @@ Open [http://127.0.0.1:8787](http://127.0.0.1:8787) on that computer or use the 
 
 Stop AcornKeep and back up your entire data directory. Replace only the executable. Keep the original working directory and data path. Allow room for a snapshot and a temporary database copy.
 
-Version 3 adds a searchable Server field. All entries use the same three-step editor. Use test data during development. Earlier versions cannot open the upgraded database. Keep snapshots private because they can contain text you later delete.
+Version 4 links entries to machine records. All entries use the same three-step editor. Use test data during development. Earlier versions cannot open the upgraded database. Keep snapshots private because they can contain text you later delete.
 
 ## Try the Scan page
 
