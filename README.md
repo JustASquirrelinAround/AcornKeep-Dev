@@ -1,6 +1,6 @@
 # AcornKeep development downloads
 
-These standalone Linux builds come from [Milestone 2E source c670f60](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/c670f606a3fb00d50894824b1948d897bd34d06d). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
+These standalone Linux builds come from [Milestone 2E source 595cea7](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/595cea78041b5689232472d1c9bcb1a0682b1f15). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
 
 Run `uname -m` on your Linux computer to choose a download.
 
@@ -23,7 +23,7 @@ cd acornkeep-dev
 
 This command runs once, without starting the web server or opening the database. Use a new filename each time. Start as your normal user. **Keep the JSON file private.** It contains the original file contents and may contain passwords or keys.
 
-Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/c670f606a3fb00d50894824b1948d897bd34d06d/docs/SCAN.md) for coverage and limits. Open scan.json on the Scan page. Choose a machine, check the suggestions you want to keep and select **Import selected**. Review any matching paths and confirm. Review warnings for possible passwords, tokens and private keys. The checks can miss secrets. Files and downloads retain the original text.
+Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/595cea78041b5689232472d1c9bcb1a0682b1f15/docs/SCAN.md) for coverage and limits. Open scan.json on the Scan page. Choose a machine, check the suggestions you want to keep and select **Import selected**. Review any matching paths and confirm. Review warnings for possible passwords, tokens and private keys. The checks can miss secrets. Files and downloads retain the original text.
 
 ## Start the notebook
 
@@ -47,6 +47,6 @@ Version 4 links entries to machine records. All entries use the same three-step 
 
 ## Try the Scan page
 
-Start the Linux notebook and sign in. Open **Scan** and choose a machine, operating system and sources. Choose a distribution for Linux. For **Send to AcornKeep**, use the server’s LAN address. For HTTP, check that the network is trusted. HTTP exposes the script, key and report to interception or changes. Use HTTPS for sensitive files. You can also choose **Save on the machine**, then **Open scan.json**. Keep the browser tab open. You can switch notebook sections while you wait. A link accepts one report in 30 minutes.
+Start the Linux notebook and sign in. Open **Scan** and choose a machine, operating system and sources. Choose a distribution for Linux. Switch to **What it does** for an explanation. Use **Wrap lines** to change how the script fits the screen. For **Send to AcornKeep**, use the server’s LAN address. For HTTP, check that the network is trusted. HTTP exposes the script, key and report to interception or changes. Use HTTPS for sensitive files. You can also choose **Save on the machine**, then **Open scan.json**. Keep the browser tab open. You can switch notebook sections while you wait. A link accepts one report in 30 minutes.
 
-Generated scripts need Python 3.8 or later on Linux or macOS, or PowerShell 5.1 or later on Windows. Choose source categories on the page. Local output needs no prompts. For direct return, check the file list and destination and type y to send. Type view to inspect the JSON first. Individual selection is available under Scan options. Scripts with active links and scan reports are private. Use fictional data. Native Windows and macOS checks are still pending. The prebuilt notebook runs on Linux.
+Generated scripts need Python 3.8 or later on Linux or macOS, or PowerShell 5.1 or later on Windows. Choose source categories on the page. Leave the tab open and use **Scan results ready** to return from another section. Select a warning to inspect the flagged line. Local output needs no prompts. For direct return, check the file list and destination and type y to send. Type view to inspect the JSON first. Individual selection is available under Scan options. Scripts with active links and scan reports are private. Use fictional data. Native Windows and macOS checks are still pending. The prebuilt notebook runs on Linux.
