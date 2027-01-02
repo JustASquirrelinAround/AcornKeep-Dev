@@ -12,20 +12,32 @@ import (
 )
 
 const (
-	machinesPerPage = 5
-	initialRows     = 5
+	machinesPerPage = 8
+	initialRows     = 8
 	batch           = 20
 )
 
 type Machine struct {
-	Name, Key   string
+	SystemArt
+	Key, URL    string
+	newest      bool
 	Results     []Result
 	Next, Label string
 	ids         []int64
 	phrase      bool
 }
 
+func (m Machine) Count() int   { return len(m.ids) }
+func (m Machine) Nuts() int    { return min(m.Count(), 15) }
+func (m Machine) Pile() [2]int { return art.Acorns[m.Nuts()-1] }
+func validKey(key string) bool {
+	return key == "all" || len(key) == 16 && strings.Trim(key, "0123456789abcdef") == ""
+}
+
 type Browse struct {
+	Selected                                 string
+	Shelf, All                               []*Machine
+	Total                                    int
 	Page                                     int
 	Groups                                   []*Machine
 	Previous, Next, PreviousNames, NextNames string
@@ -53,6 +65,9 @@ func expanded(values []string) map[string]int {
 
 func (p Page) link(path string, id int64, page int, open map[string]int) string {
 	q := url.Values{"q": {p.Q}, "page": {strconv.Itoa(page)}}
+	if p.Selected != "" {
+		q.Set("machine", p.Selected)
+	}
 	if p.Archive {
 		q.Set("archive", "1")
 	}
@@ -63,6 +78,18 @@ func (p Page) link(path string, id int64, page int, open map[string]int) string 
 		q.Add("more", k+"."+strconv.Itoa(open[k]))
 	}
 	return path + "?" + q.Encode()
+}
+func (p Page) Clear() string   { p.Q = ""; p.Page = 0; p.Open = nil; return p.ListLink() }
+func (p Page) AllLink() string { p.Selected = "all"; return p.Clear() }
+func (p Page) MachineLink(key string, page int) string {
+	if p.Q == "" {
+		p.Selected = key
+	}
+	link := p.link("/", 0, page, nil)
+	if p.Q != "" {
+		link += "#machine-" + key
+	}
+	return link
 }
 func (p Page) EntryLink(id int64) string { return p.link("/entry", id, p.Page, p.Open) }
 func (p Page) EditLink() string          { return p.link("/edit", p.Entry.ID, p.Page, p.Open) }
@@ -141,7 +168,7 @@ func machines(tx *sql.Tx, q string, archive bool) ([]*Machine, error) {
 		key := normalized(server)
 		m := byID[systemID]
 		if m == nil {
-			m = &Machine{Name: server, Key: key, phrase: phrase}
+			m = &Machine{SystemArt: SystemArt{Name: server, ID: systemID}, Key: key, phrase: phrase, newest: len(groups) == 0}
 			byID[systemID] = m
 			groups = append(groups, m)
 		}
@@ -162,7 +189,7 @@ func machines(tx *sql.Tx, q string, archive bool) ([]*Machine, error) {
 		}
 		return natural(a.Key, b.Key)
 	})
-	if m := byID[0]; m != nil && len(groups) > 1 {
+	if m := byID[0]; m != nil {
 		m.Name = "No machine set"
 	}
 	return groups, rows.Err()
@@ -176,6 +203,12 @@ func machineNames(groups []*Machine) string {
 	return strings.Join(names, ", ")
 }
 
+func (p Page) pageLink(first *Machine, page int) string {
+	if p.Q == "" && p.Selected != "all" {
+		p.Selected = first.Key
+	}
+	return p.link("/", 0, page, nil)
+}
 func (p *Page) browse(db *sql.DB) error {
 	tx, err := db.Begin()
 	if err != nil {
@@ -187,22 +220,60 @@ func (p *Page) browse(db *sql.DB) error {
 	if err != nil {
 		return err
 	}
+	p.Q = strings.TrimSpace(p.Q)
+	systems, err := systemArt(tx, "")
+	if err != nil {
+		return err
+	}
+	byID := make(map[int64]SystemArt)
+	for _, s := range systems {
+		byID[s.ID] = s
+	}
+	p.All = groups
+	p.Total = 0
+	selected, latest := -1, 0
+	for i, m := range groups {
+		if m.ID != 0 {
+			m.SystemArt = byID[m.ID]
+		}
+		p.Total += m.Count()
+		m.Key = digest(m.Key)[:16]
+		if m.Key == p.Selected {
+			selected = i
+		}
+		if m.newest {
+			latest = i
+		}
+		m.URL = p.MachineLink(m.Key, i/machinesPerPage)
+	}
+	if p.Q == "" && p.Selected != "all" && len(groups) > 0 {
+		if selected < 0 {
+			selected = latest
+		}
+		p.Selected = groups[selected].Key
+		p.Page = selected / machinesPerPage
+	}
+	p.Previous, p.Next = "", ""
 	p.Page = min(p.Page, (len(groups)-1)/machinesPerPage)
 	start := p.Page * machinesPerPage
 	end := min(start+machinesPerPage, len(groups))
 	if start > 0 {
-		p.Previous = p.link("/", 0, p.Page-1, nil)
+		p.Previous = p.pageLink(groups[start-machinesPerPage], p.Page-1)
 		p.PreviousNames = machineNames(groups[start-machinesPerPage:])
 	}
 	if end < len(groups) {
-		p.Next = p.link("/", 0, p.Page+1, nil)
+		p.Next = p.pageLink(groups[end], p.Page+1)
 		p.NextNames = machineNames(groups[end:])
 	}
-	p.Groups = groups[start:end]
+	p.Shelf = groups[start:end]
+	p.Groups = p.Shelf
+	if p.Q == "" && selected >= 0 {
+		p.Groups = groups[selected : selected+1]
+	}
 	requested := p.Open
 	p.Open = map[string]int{}
 	for _, m := range p.Groups {
-		m.Key = digest(m.Key)[:16]
+
 		if n := requested[m.Key]; n > initialRows && len(m.ids) > initialRows+1 && n < len(m.ids)+batch {
 			p.Open[m.Key] = n
 		}
@@ -253,13 +324,14 @@ func (p *Page) browse(db *sql.DB) error {
 }
 
 type Result struct {
+	Icon                                              string
 	SetupCount                                        int
 	ID                                                int64
 	Title, Command, Preview, Excerpt, Found, Overflow string
 }
 
 func result(id int64, e Entry, q string) Result {
-	r := Result{ID: id, Title: e.Title, Command: e.Command, Preview: e.Command, SetupCount: len(e.Steps[0])}
+	r := Result{Icon: e.Icon(), ID: id, Title: e.Title, Command: e.Command, Preview: e.Command, SetupCount: len(e.Steps[0])}
 	if r.Preview == "" {
 		r.Preview = e.Notes
 	}

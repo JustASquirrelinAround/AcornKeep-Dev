@@ -1,4 +1,5 @@
 import React, { useRef, useState, useEffect, useLayoutEffect } from "react";
+import { Job, PictureChooser, SummaryDevice } from "./art.jsx";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import {
@@ -292,7 +293,7 @@ function Editor({ root, original, duplicate, editing, options }) {
     } else {
       const fields =
         key === "where"
-          ? { Server: "", Platforms: [] }
+          ? { Server: "", Platforms: [], Drawing: "", Color: "" }
           : key === "notes"
             ? { Notes: "" }
             : key === "type"
@@ -316,6 +317,8 @@ function Editor({ root, original, duplicate, editing, options }) {
         if (key === "where")
           return {
             Server: prior.Server,
+            Drawing: prior.Drawing,
+            Color: prior.Color,
             Platforms: [...new Set([...prior.Platforms, ...now.Platforms])],
           };
         return { Type: prior.Type };
@@ -673,7 +676,16 @@ function Editor({ root, original, duplicate, editing, options }) {
             number={2}
             current={step}
             title="Name it"
-            summary={step === 1 && !named ? null : short(e.Title)}
+            summary={
+              step === 1 && !named
+                ? null
+                : e.Title && (
+                    <span className="art-summary">
+                      <Job entry={e} />
+                      {short(e.Title)}
+                    </span>
+                  )
+            }
             enabled={content(e) && (step !== 1 || named || !!keys.length)}
             open={() => go(2)}
           >
@@ -701,6 +713,7 @@ function Editor({ root, original, duplicate, editing, options }) {
                 change({ Title: input.value });
               }}
             />
+            <PictureChooser entry={e} change={change} />
             {!named && e.Title && (
               <small>
                 {e.Purpose.trim()
@@ -720,12 +733,21 @@ function Editor({ root, original, duplicate, editing, options }) {
             number={3}
             current={step}
             title="Add details (optional)"
-            summary={keys
-              .map(
-                (k) =>
-                  names[k] || e.Files.find((f) => f._id === k).Name || "File",
+            summary={
+              keys.length > 0 && (
+                <span className="art-summary">
+                  <SummaryDevice entry={e} systems={options.systems} />
+                  {keys
+                    .map(
+                      (k) =>
+                        names[k] ||
+                        e.Files.find((f) => f._id === k).Name ||
+                        "File",
+                    )
+                    .join(", ")}
+                </span>
               )
-              .join(", ")}
+            }
             enabled={content(e) && (editing || !!keys.length)}
             open={() => go(3)}
           >
@@ -742,7 +764,15 @@ function Editor({ root, original, duplicate, editing, options }) {
                       <div>
                         <h3>{label}</h3>
                         {detail !== key && (
-                          <small>{summary(key) || "Empty"}</small>
+                          <small className="art-summary">
+                            {key === "where" && (
+                              <SummaryDevice
+                                entry={e}
+                                systems={options.systems}
+                              />
+                            )}
+                            {summary(key) || "Empty"}
+                          </small>
                         )}
                       </div>
                       {detail === key ? (

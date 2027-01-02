@@ -16,7 +16,7 @@ Switch between **Entries**, **Archive**, **Scan** and **New Entry** in the same 
 
 ## Upgrade an earlier development build
 
-Stop AcornKeep and copy the entire data directory to a safe place. Replace only the executable. AcornKeep takes a snapshot before upgrading to schema version 4, which links entries to machines. Older builds cannot open the upgraded database. Use test data during development. All entries use the same sentence layout. Permanent deletion clears the live record. Older snapshots and backups can still contain it.
+Stop AcornKeep and copy the entire data directory to a safe place. Replace only the executable. AcornKeep takes a snapshot before upgrading to schema version 5, which adds optional machine drawings and entry pictures. Older builds cannot open the upgraded database. Use test data during development. All entries use the same sentence layout. Permanent deletion clears the live record. Older snapshots and backups can still contain it.
 
 ## Start on Linux without Go
 
@@ -91,7 +91,11 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 
 ## Find an entry
 
-Entries and Archive group items by the Server name you enter. Names match regardless of case or extra spaces. Each page holds up to five machines. Use **Show more** to reveal older entries within a machine. Entries without a server appear under **No machine set** when there are named machines.
+Select a machine on the shelf to see its entries. Each acorn represents an entry, up to 15. The heading shows the exact count. Use **All machines** to find a machine by name, or **All entries** to browse groups of eight machines at a time. Entries without a machine appear under **No machine set**. This browser remembers your selection.
+
+Select **Change drawing** beside the machine name to choose a drawing and color. In the editor, use **Change picture** under the title to choose a job picture. You can return either choice to automatic. Drawings are labels. AcornKeep never checks whether a machine is online.
+
+On phones, swipe along the shelf. Choose **Show more** to read a long command. **Copy** always copies the full command.
 
 Search looks inside commands, instructions and files. Open a result to see the setup steps under **First**, the main command under **Run**, then checks, undo instructions, notes and files. Use **Remember** for a note without a command.
 

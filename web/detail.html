@@ -5,8 +5,8 @@
 {{end}}{{end}}
 {{define "detail"}}
 {{with .Entry}}
-<header>
-  <h1>{{.Title}}</h1><a class="button" href="{{$.EditLink}}">Edit</a></header>
+<header class="entry-heading">{{template "job" .Icon}}
+  <h1>{{.Title}}</h1>{{if $.Device.ID}}<span class="ledge">{{template "device" $.Device}}<svg class="art tiny-nut" aria-hidden="true"><use href="/art.svg#acorns-1"/></svg></span>{{end}}<a class="button" href="{{$.EditLink}}">Edit</a></header>
 {{if and .Purpose (not (same .Title .Purpose))}}<p class="plain intro">{{.Purpose}}</p>{{end}}
 {{$typed := ne .Type "General"}}
 {{if or $typed .Server .Platforms}}

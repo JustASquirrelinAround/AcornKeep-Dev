@@ -154,6 +154,7 @@ document.addEventListener("click", async (event) => {
     current.url = link.href;
     group.replaceWith(replacement);
     bindCopy(replacement);
+    wrapCommands(replacement);
     const query = new URL(link.href).searchParams.get("q");
     if (query?.trim()) highlight(query, replacement);
     const first = all(".result", replacement)[count];
@@ -180,7 +181,153 @@ function setTick(button, pressed) {
   progress.hidden = count === 0;
   one("span", progress).textContent = count + " of " + steps.length + " done";
 }
+function setupShelf(pane) {
+  const stand = one(".stand", pane);
+  if (!stand) return;
+  const selected = one("[aria-current]", stand);
+  const directory = one("#machines", pane);
+  const filter = one("input", directory);
+  one("#chooseMachine", pane).onclick = () => {
+    filter.value = "";
+    filter.oninput();
+    directory.showModal();
+  };
+  filter.oninput = () => {
+    const query = filter.value.trim().toLowerCase();
+    for (const link of all(".directory a", directory))
+      link.hidden = !one("span", link)
+        .textContent.toLowerCase()
+        .includes(query);
+    one("p", directory).hidden = !!one(".directory a:not([hidden])", directory);
+  };
+  filter.onkeydown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      one(".directory a:not([hidden])", directory)?.click();
+    }
+  };
+  for (const a of all("#machines a,.slot", pane)) {
+    a.onclick = (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      directory.close();
+      const target = a.hash && document.getElementById(a.hash.slice(1));
+      if (target) {
+        e.preventDefault();
+        one("h2", target).focus({ preventScroll: true });
+        target.scrollIntoView();
+      }
+    };
+  }
+  const device = selected?.querySelector(".device");
+  if (!device) return;
+  function paint(form) {
+    const choice = form.elements.drawing.value;
+    const sample = one("input:checked + svg", form);
+    for (const attr of ["width", "height"])
+      device.setAttribute(attr, sample.getAttribute(attr));
+    one("use", device).setAttribute("href", "/art.svg#machine-" + choice);
+    for (const svg of [device, ...all("svg", form)])
+      svg.setAttribute("class", "art device " + form.elements.color.value);
+  }
+  pane.addEventListener("click", (event) => {
+    const btn = event.target.closest("button");
+    if (!btn) return;
+    const form = one(".drawing", pane);
+    if (!form) return;
+    const trigger = one(".change-drawing", pane);
+    if (btn === trigger || btn.matches(".cancel")) {
+      form.hidden = !form.hidden;
+      trigger.setAttribute("aria-expanded", String(!form.hidden));
+      if (form.hidden) {
+        form.reset();
+        paint(form);
+        form.removeAttribute("data-auto");
+        trigger.focus();
+      } else one("input:checked", form).focus();
+    }
+    if (btn.matches(".auto")) {
+      form.elements.drawing.value = btn.dataset.guess;
+      form.elements.color.value = "brown";
+      form.dataset.auto = "true";
+      paint(form);
+    }
+  });
+  pane.addEventListener("change", (e) => {
+    const form = e.target.closest(".drawing");
+    if (!form) return;
+    if (e.target.name === "drawing") form.removeAttribute("data-auto");
+    paint(form);
+  });
+  pane.addEventListener("submit", async (e) => {
+    const form = e.target;
+    if (!form.matches(".drawing")) return;
+    e.preventDefault();
+    const data = new FormData(form);
+    if (form.dataset.auto) data.set("drawing", "");
+    const submit = one(".primary", form);
+    submit.disabled = true;
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        body: new URLSearchParams(data),
+      });
+      if (!response.ok || !response.url.includes("machine=")) throw Error();
+      if (!pane.isConnected) {
+        invalidateLists();
+        return;
+      }
+      invalidateLists();
+      await visit(new URL(location.href), false, true);
+      one(".change-drawing")?.focus();
+    } catch {
+      one("[role=alert]", form).textContent =
+        "Could not save the drawing. Try again.";
+    } finally {
+      submit.disabled = false;
+    }
+  });
+}
+function positionShelf() {
+  const band = one(".band[data-selected]");
+  if (!band) return;
+  const selected = one(".slot[aria-current]", band);
+  if (selected) {
+    const stand = selected.parentElement;
+    stand.scrollLeft =
+      selected.offsetLeft - (stand.clientWidth - selected.offsetWidth) / 2;
+  }
+  if (
+    current.dataset.archive === "false" &&
+    band.dataset.selected &&
+    !one(".results-title")
+  ) {
+    document.cookie =
+      "akMachine=" +
+      band.dataset.selected +
+      "; Max-Age=31536000; Path=/; SameSite=Strict";
+  }
+}
+function wrapCommands(parent) {
+  for (const preview of all(".listing .mono", parent)) {
+    const button = preview.closest(".listing").querySelector(".wrap-command");
+    if (!button) continue;
+    const fit = () => {
+      button.hidden =
+        !preview.classList.contains("unfolded") &&
+        preview.scrollHeight <= preview.clientHeight + 1;
+    };
+    new ResizeObserver(fit).observe(preview);
+    button.onclick = () => {
+      const open = preview.classList.toggle("unfolded");
+      button.textContent = open ? "Show less" : "Show more";
+      button.setAttribute("aria-expanded", String(open));
+    };
+    fit();
+  }
+}
 function initialize(pane) {
+  setupShelf(pane);
+  wrapCommands(pane);
   bindCopy(pane);
   one("#show-password")?.addEventListener("change", (event) => {
     one("[name=password]").type = event.target.checked ? "text" : "password";
@@ -413,6 +560,7 @@ function prepare(pane) {
   }
 }
 function markSection() {
+  positionShelf();
   if (current.key === "/scan") one("#scanReady").textContent = "";
   for (const a of all(".bar nav a, .bar .new")) {
     const key =
@@ -474,7 +622,13 @@ async function visit(url, tab = false, replace = false, back = false) {
   markSection();
   if (!next.contains(document.activeElement))
     next.focus({ preventScroll: true });
-  if (url.hash === "#setup") one("#setup", next)?.scrollIntoView();
+  if (url.hash.startsWith("#machine-")) {
+    const heading = document
+      .getElementById(url.hash.slice(1))
+      ?.querySelector("h2");
+    heading?.focus();
+    heading?.scrollIntoView();
+  } else if (url.hash === "#setup") one("#setup", next)?.scrollIntoView();
   else if (
     !fresh ||
     !url.searchParams.get("q") ||
@@ -512,6 +666,7 @@ if (one(".signed")) {
       )
     )
       return;
+
     if (a.closest("#success") && url.pathname === "/scan")
       sections.delete("/scan");
     event.preventDefault();

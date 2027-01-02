@@ -65,8 +65,8 @@ func TestStorage(t *testing.T) {
 	if err != nil || !more || len(r) != initialRows {
 		t.Fatal("first page", err)
 	}
-	p := Page{Browse: Browse{Open: map[string]int{digest("")[:16]: 25}}}
-	if err = p.browse(db); err != nil || len(p.Groups) != 1 || p.Groups[0].Name != "" || len(p.Groups[0].Results) != initialRows+2 || p.Groups[0].Results[initialRows+1].Title != "Updated" {
+	p := Page{Browse: Browse{Open: map[string]int{digest("")[:16]: 28}}}
+	if err = p.browse(db); err != nil || len(p.Groups) != 1 || p.Groups[0].Name != "No machine set" || len(p.Groups[0].Results) != initialRows+2 || p.Groups[0].Results[initialRows+1].Title != "Updated" {
 		t.Fatal("expand", err)
 	}
 
@@ -346,20 +346,20 @@ func TestMachinePages(t *testing.T) {
 		add("  big  NAS ", fmt.Sprint(i))
 	}
 	add("Big nas", "latest")
-	for i := range 6 {
+	for i := range 9 {
 		add("web-2", fmt.Sprint(i))
 	}
-	for _, n := range []string{"web-10", "x", "y", "z", ""} {
+	for _, n := range []string{"web-10", "web-12", "web-13", "web-14", "x", "y", "z", ""} {
 		add(n, "test")
 	}
-	p := Page{}
+	p := Page{Browse: Browse{Selected: "all"}}
 	if err := p.browse(db); err != nil {
 		t.Fatal(err)
 	}
-	if len(p.Groups) != 5 || p.Groups[0].Name != "Big nas" || p.Groups[0].Results[0].Title != "latest" || p.Groups[0].Label != "Show 20 more of 56" || p.Groups[1].Name != "web-2" || len(p.Groups[1].Results) != 6 || p.Groups[1].Label != "" || p.Groups[2].Name != "web-10" || p.NextNames != "z, No machine set" {
+	if len(p.Groups) != 8 || p.Groups[0].Name != "Big nas" || p.Groups[0].Results[0].Title != "latest" || p.Groups[0].Label != "Show 20 more of 53" || p.Groups[1].Name != "web-2" || len(p.Groups[1].Results) != 9 || p.Groups[1].Label != "" || p.Groups[2].Name != "web-10" || p.NextNames != "z, No machine set" {
 		t.Fatal(p.Browse)
 	}
-	for _, n := range []int{25, 45, 65} {
+	for _, n := range []int{28, 48, 68} {
 		p.Open = expanded([]string{fmt.Sprintf("%s.%d", p.Groups[0].Key, n)})
 		if err := p.browse(db); err != nil || len(p.Groups[0].Results) != min(n, 61) {
 			t.Fatal(n, err)
@@ -368,7 +368,7 @@ func TestMachinePages(t *testing.T) {
 	if p.Groups[0].Label != "Show fewer" {
 		t.Fatal(p.Groups[0].Label)
 	}
-	p = Page{Browse: Browse{Page: 999}}
+	p = Page{Browse: Browse{Page: 999, Selected: "all"}}
 	if err := p.browse(db); err != nil || p.Page != 1 || len(p.Groups) != 2 || p.Groups[1].Name != "No machine set" || p.Next != "" {
 		t.Fatal(err, p.Browse)
 	}

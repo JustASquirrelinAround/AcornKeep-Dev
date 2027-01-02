@@ -37,6 +37,7 @@
     {{if .Signed}}<div aria-live="polite"><a id="scanReady" href="/scan"></a></div>{{end}}
     <main data-mode="{{.Mode}}" data-archive="{{.Archive}}" tabindex="-1">
       {{if not .Signed}}
+      <div class="band">{{template "squirrel" .}}</div>
       <form method="post" class="access" {{if .Expired}}action="/login"{{end}}>{{template "csrf" .}}
         {{if eq .Mode "setup"}}
         <h1>Set up AcornKeep</h1>
@@ -63,25 +64,23 @@
         {{template "csrf" .}}<input type="hidden" name="version" value="{{.ArchivedVersion}}">
         <span role="status">Entry archived.</span><button>Undo</button>
       </form>{{end}}
-      <form class="search">{{if .Archive}}<input type="hidden" name="archive" value="1">{{end}}
-        <label>{{template "icon" "search"}}<input name="q" type="search" placeholder="Search entries" aria-label="Search" value="{{.Q}}"></label>
-        <button>Search</button>
-      </form>
-      {{if .Q}}
-      <p>Results for “{{.Q}}” &nbsp; <a href="/?archive={{if .Archive}}1{{end}}">Clear search</a></p>{{end}}
+      {{template "shelf" .}}
       {{if .Groups}}
       {{range .Groups}}
       <section class="machine" id="machine-{{.Key}}">
-        {{if .Name}}<h2>{{.Name}}</h2>{{end}}
+        <div class="machine-heading"><h2 tabindex="-1">{{.Name}}</h2>
+        <span>{{.Count}} {{if $.Q}}match{{if ne .Count 1}}es{{end}}{{else}}entr{{if eq .Count 1}}y{{else}}ies{{end}}{{end}}</span>
+        {{if and .ID (not $.Q) (ne $.Selected "all")}}<button class="change-drawing" aria-expanded="false">Change drawing</button>{{end}}</div>
+        {{if and .ID (not $.Q) (ne $.Selected "all")}}{{template "drawing" $}}{{end}}
         <div>
         {{range .Results}}
           <div class="listing">
             <a class="result" href="{{$.EntryLink .ID}}">
-              <strong>{{.Title}}</strong>
+              {{template "job" .Icon}}<strong>{{.Title}}</strong>
               {{if .Preview}}<small {{if .Command}}class="mono"{{end}}>{{.Preview}}</small>{{end}}
               {{if .Found}}<small class="found">{{.Found}}</small>{{else if .Overflow}}<small class="found overflow" hidden>{{.Overflow}}</small>{{end}}
             </a>
-            {{if .Command}}{{template "copy" .Command}}{{end}}
+            {{if .Command}}{{template "copy" .Command}}<button class="wrap-command" aria-expanded="false" hidden>Show more</button>{{end}}
             {{if .SetupCount}}<a class="setup-link" href="{{$.EntryLink .ID}}#setup">{{.SetupCount}} setup step{{if ne .SetupCount 1}}s{{end}}</a>{{end}}
           </div>
         {{end}}
@@ -90,15 +89,11 @@
       </section>
       {{end}}
       {{else}}
-      <section class="empty">{{template "icon" "book"}}{{if or .Q .Page}}
+      <section class="empty">{{if or .Q .Page}}
         <h2>No matches</h2>Try another search.{{else if .Archive}}
         <h2>No archived entries.</h2>{{else}}
         <h2>No entries yet.</h2>
         <p>Save a command or keep a script with its setup instructions.</p><a href="/new" class="button primary">New Entry</a>{{end}}</section>{{end}}
-      <div class="pages">
-        {{if .Previous}}<a href="{{.Previous}}"><span>Previous machines</span><small>{{.PreviousNames}}</small></a>{{end}}
-        {{if .Next}}<a href="{{.Next}}"><span>More machines</span><small>{{.NextNames}}</small></a>{{end}}
-      </div>
       {{else}}
       <a class="back" href="{{.ListLink}}">← {{if .Q}}Search results{{else if .Archive}}Archive{{else}}All entries{{end}}</a>
       {{if eq .Mode "editor"}}{{template "editor" .}}{{else}}{{template "detail" .}}{{end}}

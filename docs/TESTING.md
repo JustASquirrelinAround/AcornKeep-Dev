@@ -189,3 +189,7 @@ With fictional sources, run fresh scripts using the default options. Expect no q
 Change the OS, sources, file selection and destination with **What it does** open. Compare the summary with the generated script. Check **Wrap lines** in full screen and compare downloads with the preview. Send a fictional report while using Entries. Check that the results link opens review without clearing the search. Follow a warning from import confirmation and verify the selection remains checked. Check the editor selection and saved preview with a flagged line below the fold in a CRLF file.
 
 The layout review covers setup, sign-in, empty and populated lists, search, archive, entry details, creation, editing, scan generation, waiting, review, import success and missing entries. Check all pages at desktop and phone widths in both themes. Include intermediate widths around the header breakpoint. Verify that navigation, account actions and the current page fit inside the viewport.
+
+## Milestone 2 shelf
+
+Run the Go, frontend and browser suites above. The browser suite includes tests/shelf.py. Check both themes at 1280, 390 and 320 pixels. Use a mix of named and unnamed entries and at least nine machines. Check the keyboard controls for the drawing picker, the saved choice after reload, a search across groups, clearing search, a wrapped command and a manual picture override. Compare a version 4 entry body before and after opening the database. Use a disposable copy.

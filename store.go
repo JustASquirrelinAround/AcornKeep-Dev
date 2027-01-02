@@ -31,6 +31,8 @@ CREATE INDEX recent ON entries(archived,modified DESC);
 	CREATE TABLE entry_systems(entry_id INTEGER PRIMARY KEY REFERENCES entries(id) ON DELETE CASCADE,
 	system_id INTEGER NOT NULL REFERENCES systems(id) ON DELETE CASCADE);
 	CREATE INDEX system_entries ON entry_systems(system_id);`,
+	`ALTER TABLE systems ADD COLUMN drawing TEXT NOT NULL DEFAULT '';
+ ALTER TABLE systems ADD COLUMN color TEXT NOT NULL DEFAULT '';`,
 }
 
 func normalized(text string) string {
@@ -135,6 +137,8 @@ func migrate(db *sql.DB, path string) error {
 type File struct{ Name, Path, Syntax, Contents, Note, Owner, Mode string }
 type Step struct{ Text, Command string }
 type Entry struct {
+	Picture                              string `json:",omitempty"`
+	newStyle                             Style
 	CommandDescription                   string `json:",omitempty"`
 	Server                               string
 	ID, Version                          int64
@@ -150,6 +154,9 @@ var platforms = []string{"Linux", "Windows", "macOS", "Other"}
 var groups = []string{"Setup steps", "Check it works", "Undo"}
 
 func (e Entry) validate() string {
+	if !validArt(art.Pictures, e.Picture) || !e.newStyle.valid() {
+		return "Choose a listed drawing, color or picture."
+	}
 	if strings.TrimSpace(e.Title) == "" {
 		return "Enter a title."
 	}
@@ -248,6 +255,12 @@ func saveTx(tx *sql.Tx, e Entry) (int64, error) {
 	}
 	if err != nil {
 		return 0, err
+	}
+	if e.newStyle != (Style{}) && normalized(e.Server) != "" {
+		name := strings.Join(strings.Fields(e.Server), " ")
+		if _, err := tx.Exec("INSERT INTO systems(name,normalized,drawing,color) VALUES(?,?,?,?) ON CONFLICT(normalized) DO NOTHING", name, normalized(name), e.newStyle.Drawing, e.newStyle.Color); err != nil {
+			return 0, err
+		}
 	}
 	return id, linkSystem(tx, id, e.Server)
 }

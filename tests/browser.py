@@ -10,6 +10,7 @@ from playwright.sync_api import sync_playwright
 
 from import_review import review
 from scan_page import scan_page
+from shelf import shelf
 
 shots = Path(os.environ.get("SCREENSHOTS", "/tmp/acornkeep-review"))
 shots.mkdir(exist_ok=True)
@@ -132,7 +133,7 @@ def test(browser, code):
             click("Entries")
             fill("q", "-h /ho")
             p.keyboard.press("Enter")
-            p.wait_for_url("**/?q=-h+%2Fho")
+            p.wait_for_url("**/?**q=-h+%2Fho*")
             click(title)
             click("Copy")
             p.get_by_text("Copied", exact=True).wait_for()
@@ -189,6 +190,7 @@ def test(browser, code):
                 ]:
                     fill(k, v)
                 button("Change: Where it runs")
+                button("Add a machine")
                 fill("Server", "nas")
                 button("Steps to do first")
                 fill("Text", "Enable the timer after saving the unit file.")
@@ -260,6 +262,7 @@ def test(browser, code):
                 assert not p.locator(".expand").is_visible()
             assert p.get_by_text(path, exact=True).is_visible()
         click("Entries")
+    click("All entries")
     assert p.locator(".listing > .copy").count() == 7
     assert p.locator(".result .copy").count() == 0
     assert p.locator(".mono").count() > 0
@@ -274,7 +277,7 @@ def test(browser, code):
         """el=>el.offsetWidth===innerWidth &&
       [...el.querySelectorAll("button,a")].every(x=>x.getBoundingClientRect().bottom<=el.getBoundingClientRect().bottom)"""
     )
-    active = p.locator("nav [aria-current]")
+    active = p.locator(".bar nav [aria-current]")
     fill_color = active.evaluate("el=>getComputedStyle(el).backgroundColor")
     active.hover()
     assert active.evaluate("el=>getComputedStyle(el).boxShadow") == "none"
@@ -285,7 +288,7 @@ def test(browser, code):
     click("Light mode")
     fill("q", "photos.timer")
     p.keyboard.press("Enter")
-    p.wait_for_url("**/?q=photos.timer")
+    p.wait_for_url("**/?**q=photos.timer*")
     assert p.locator(".result mark").first.inner_text() == "photos.timer"
     shot("search")
     click(entries[-1][0])
@@ -405,7 +408,7 @@ def test(browser, code):
     ):
         fill("q", text)
         p.get_by_role("button", name="Search", exact=True).press("Enter")
-        p.wait_for_url("**/?q=**")
+        p.wait_for_url("**/?**q=**")
         p.locator(".result").first.wait_for()
         assert p.locator(".result").count() == 1
         p.locator(".result").first.press("Enter")
@@ -438,7 +441,7 @@ def test(browser, code):
         p.keyboard.press("Control+v")
         assert p.locator("[name=q]").input_value() == " ".join(expected.split())
         p.keyboard.press("Enter")
-        p.wait_for_url("**/?q=**")
+        p.wait_for_url("**/?**q=**")
         p.locator(".result").first.click()
     # Start with a file, without filling in the sentence or opening details.
     click("New Entry")
@@ -551,7 +554,7 @@ systemctl list-timers photos.timer"""
     click("Entries")
     fill("q", "Check the schedule")
     p.locator("[name=q]").press("Enter")
-    p.wait_for_url("**/?q=Check+the+schedule")
+    p.wait_for_url("**/?**q=Check+the+schedule*")
     p.locator(".result").first.wait_for()
     assert "Configure the photo timer" in p.locator(".result").first.inner_text()
 
@@ -773,9 +776,9 @@ systemctl list-timers photos.timer"""
 
     tricky = 'a <b> " & / NAS'
     for server in [tricky, "b"]:
-        for i in range(8):
+        for i in range(11):
             seed(Title=f"Group test {i}", Server=server, Command=f"echo {i}")
-    for server in ["c", "d", "e", "f"]:
+    for server in ["c", "d", "e", "f", "g", "h", "i"]:
         seed(Title="Group test", Server=server, Command="echo")
     p.set_viewport_size({"width": 390, "height": 750})
     p.goto(base + "/?q=Group+test")
@@ -795,10 +798,10 @@ systemctl list-timers photos.timer"""
     second = p.locator(".machine").nth(1)
     first.locator(".more").press("Enter")
     first.get_by_text("Show fewer").wait_for()
-    assert first.locator(".result").nth(5).evaluate("el=>el===document.activeElement")
+    assert first.locator(".result").nth(8).evaluate("el=>el===document.activeElement")
     assert (
         first.locator(".result")
-        .nth(5)
+        .nth(8)
         .evaluate(
             "el=>el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<=innerHeight"
         )
@@ -810,35 +813,36 @@ systemctl list-timers photos.timer"""
     click("Edit")
     click("Cancel")
     p.locator(".back").click()
-    first.locator(".result").nth(7).wait_for()
-    assert first.locator(".result").count() == second.locator(".result").count() == 8
+    first.locator(".result").nth(10).wait_for()
+    assert first.locator(".result").count() == second.locator(".result").count() == 11
     first.locator(".result").last.click()
     p.wait_for_url("**/entry?**")
     p.go_back()
-    first.locator(".result").nth(7).wait_for()
-    assert first.locator(".result").count() == 8
+    first.locator(".result").nth(10).wait_for()
+    assert first.locator(".result").count() == 11
     first.locator(".result").last.click()
     click("Edit")
     save()
     p.locator(".back").click()
-    first.locator(".result").nth(7).wait_for()
-    assert first.locator(".result").count() == second.locator(".result").count() == 8
+    first.locator(".result").nth(10).wait_for()
+    assert first.locator(".result").count() == second.locator(".result").count() == 11
     first.locator(".more").click()
     first.get_by_text("Show 3 more").wait_for()
     assert first.locator(".more").evaluate("el=>el===document.activeElement")
-    assert second.locator(".result").count() == 8
+    assert second.locator(".result").count() == 11
     p.locator(".pages a").last.click()
-    p.wait_for_selector('.machine h2:text-is("f")')
-    assert p.locator(".machine h2").first.inner_text() == "f"
+    p.wait_for_selector('.machine h2:text-is("i")')
+    assert p.locator(".machine h2").first.inner_text() == "i"
     p.locator(".pages a").first.click()
-    p.locator(".machine").nth(4).wait_for()
-    assert p.locator(".machine").count() == 5
+    p.locator(".machine").nth(7).wait_for()
+    assert p.locator(".machine").count() == 8
     plain = context.new_page()
     plain.route("**/*.js", lambda r: r.abort())
     plain.goto(base + "/?q=Group+test")
     plain.locator(".more").first.click()
-    assert plain.locator(".machine").first.locator(".result").count() == 8
+    assert plain.locator(".machine").first.locator(".result").count() == 11
     plain.close()
+    shelf(p, base)
     assert not errors, errors
     context.close()
 

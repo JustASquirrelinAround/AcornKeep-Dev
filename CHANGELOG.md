@@ -6,6 +6,13 @@
 
 - Update golang.org/x/crypto to v0.62.0 and require Go 1.27.5 or newer. Rebuild existing binaries and Docker images to apply the fixes. See the [dependency review](docs/TESTING.md#milestone-1-dependency-review).
 
+### Milestone 2 machine shelf
+
+- Browse machines by drawing or name. Search across machines, jump to a matching group and clear the search to return to your selection.
+- Show exact entry counts and expand long commands on phones.
+- Choose a machine drawing, color or job picture, or keep automatic suggestions.
+- Upgrade to schema version 5 after taking a snapshot. Back up the data directory before upgrading. Older builds cannot open the new database.
+
 ### Milestone 2 usability fixes
 
 - Open flagged lines from the editor, saved entries, scan review and import confirmation.

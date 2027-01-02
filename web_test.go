@@ -39,6 +39,7 @@ func TestAccess(t *testing.T) {
 		return w.Body.String()
 	}
 	request("/setup", "", "", 200)
+	request("/machine?id=1", "drawing=nas", "", 403)
 	csrf := digest("csrf" + cookies["visitor"].Value)
 	password := random()
 	setup := url.Values{"code": {a.code}, "password": {password}}
@@ -50,6 +51,10 @@ func TestAccess(t *testing.T) {
 		t.Fatal("missing session")
 	}
 	token := digest("csrf" + session.Value)
+	request("/machine?id=1", "drawing=nas", "", 403)
+	request("/machine?id=1", "drawing=unknown&csrf="+token, "", 422)
+	request("/machine?id=999", "drawing=nas&csrf="+token, "", 404)
+	request("/save", `{"Type":"General","Title":"x","Notes":"test","Picture":"unknown"}`, token, 422)
 	body := `{"Type":"General","Title":"example","Notes":"<script>alert()</script>","Files":[{"Name":"../file","Contents":"abc\r\n"}]}`
 	request("/save", body, "", 403)
 	request("/save", body, "wrong", 403)

@@ -28,7 +28,7 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Separate Command and Notes, migrate existing entries and clear obsolete text from the live database.
 - [x] Rank phrases, highlight file matches and check both themes at 1280, 390 and 320 px.
 - [x] Add a read-only CI workflow for the Go and browser checks.
-- [x] Three-step editor, recent server labels, note mode, optional command cleanup and undo.
+- [x] Three-step editor, machine selection, note mode, optional command cleanup and undo.
 - [x] Local fonts, editor build verification and layout checks at 1280, 820, 390 and 320 px.
 - [x] Owner authorized the Milestone 2A design.
 
@@ -70,6 +70,8 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Review the top bar and desktop and phone layouts across notebook pages.
 - [x] Link secret warnings to the affected lines and announce background results in the open tab.
 - [x] Explain selected scan sources and destinations and let readers switch line wrapping on or off.
+- [x] Add the machine shelf, grouped search, All entries, artwork choices and schema 5 migration.
+- [x] Test artwork selection, command wrapping, machine navigation and saved pictures.
 - [ ] Owner review of the revised Milestone 2 build before Milestone 3.
 
 ## Known limits

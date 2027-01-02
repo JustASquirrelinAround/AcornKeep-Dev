@@ -1,0 +1,52 @@
+{{define "device"}}{{if .ID}}<svg class="art device {{.Paint}}" width="{{.Shape.Width}}" height="{{.Shape.Height}}" aria-hidden="true"><use href="/art.svg#machine-{{.Shape.ID}}"/></svg>{{end}}{{end}}
+{{define "job"}}<span class="job" data-picture="{{.}}"><svg class="art" aria-hidden="true"><use href="/art.svg#job-{{.}}"/></svg></span>{{end}}
+{{define "squirrel"}}<svg class="art squirrel" aria-hidden="true" viewBox="0 0 204 198"><use href="/art.svg#squirrel{{if .Q}}-empty{{end}}"/></svg>{{end}}
+{{define "shelf"}}
+<div class="band" data-selected="{{.Selected}}">
+ <div class="tools">
+ <form class="search">{{if .Archive}}<input type="hidden" name="archive" value="1">{{end}}
+ {{if .Selected}}<input type="hidden" name="machine" value="{{.Selected}}">{{end}}
+ <label>{{template "icon" "search"}}<input name="q" type="search" placeholder="Search entries" aria-label="Search" value="{{.Q}}"></label><button>Search</button>
+ </form>
+ {{if .Shelf}}
+ <div class="pages">
+ {{if .Previous}}<a href="{{.Previous}}" title="{{.PreviousNames}}"><span>Previous machines</span></a>{{end}}
+ <button id="chooseMachine" aria-haspopup="dialog">{{if .Q}}Matching machines{{else}}All machines{{end}} ({{len .All}})</button>
+ {{if .Next}}<a href="{{.Next}}" title="{{.NextNames}}"><span>More machines</span></a>{{end}}
+ </div>
+ {{end}}</div>
+ {{if .Shelf}}
+ <nav class="stand" aria-label="Machines">
+ {{range .Shelf}}
+ <a class="slot" data-key="{{.Key}}" href="{{.URL}}" {{if and (not $.Q) (eq $.Selected .Key)}}aria-current="true"{{end}} aria-label="{{.Name}}, {{.Count}} {{if $.Q}}match{{if ne .Count 1}}es{{end}}{{else}}entr{{if eq .Count 1}}y{{else}}ies{{end}}{{end}}" title="{{.Name}}">
+ <span class="illustration">{{template "device" .}}<svg class="art pile" width="{{index .Pile 0}}" height="{{index .Pile 1}}" aria-hidden="true"><use href="/art.svg#acorns-{{.Nuts}}"/></svg></span>
+ <span class="caption">{{.Name}}</span></a>
+ {{end}}</nav>
+ {{else if or .Q (not .Archive)}}{{template "squirrel" .}}{{else}}<div class="bare"></div>{{end}}
+</div>
+{{if .Shelf}}
+<dialog id="machines" aria-labelledby="machineHeading">
+ <form method="dialog"><button>Close</button></form>
+ <h2 id="machineHeading">{{if .Q}}Matching machines{{else}}All machines{{end}}</h2>
+ <label>Find a machine<input type="search" autofocus></label>
+ <a href="{{.AllLink}}">View all entries</a>
+ <div class="directory">{{range .All}}<a href="{{.URL}}"><span>{{.Name}}</span><small>{{.Count}}</small></a>{{end}}</div>
+ <p hidden>No matching machines.</p>
+</dialog>
+{{end}}
+{{if .Q}}<p class="results-title">{{.Total}} result{{if ne .Total 1}}s{{end}} for “{{.Q}}” &nbsp; <a href="{{.Clear}}">Clear search</a></p>
+{{else if .Shelf}}<div class="scope">{{if eq .Selected "all"}}All entries ({{.Total}}){{else}}<a href="{{.AllLink}}">All entries</a>{{end}}</div>{{end}}
+{{end}}
+{{define "drawing"}}
+<form class="drawing" hidden method="post" action="/machine?id={{(index .Groups 0).ID}}&archive={{if .Archive}}1{{end}}">
+{{template "csrf" .}}
+{{$s := index .Groups 0}}
+<fieldset class="tiles"><legend>Machine drawing</legend>
+{{range art.Machines}}<label><input type="radio" name="drawing" value="{{.ID}}" {{if eq .ID $s.Shape.ID}}checked{{end}}>
+<svg class="art {{$s.Paint}}" width="{{.Width}}" height="{{.Height}}" aria-hidden="true"><use href="/art.svg#machine-{{.ID}}"/></svg>{{.Label}}</label>{{end}}</fieldset>
+<fieldset class="tiles colors"><legend>Color</legend>
+{{range art.Colors}}<label class="{{.ID}}"><input type="radio" name="color" value="{{.ID}}" {{if eq .ID $s.Paint}}checked{{end}}>{{.Label}}</label>{{end}}</fieldset>
+<div class="actions"><button class="primary">Save</button><button type="button" class="cancel">Cancel</button><button type="button" class="auto" data-guess="{{$s.Guess}}">Use automatic drawing</button></div>
+<p role="alert"></p>
+</form>
+{{end}}

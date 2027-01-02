@@ -2,6 +2,12 @@
 
 The project follows the [plan](PLAN.md).
 
+## Machine shelf
+
+The shelf replaces the five-machine list. Each page shows up to eight machines. The selected machine key travels in links. A first-party preference cookie remembers its short key or the All entries view for a year. Search covers all machines and keeps the previous selection for Clear search. Acorn piles stop at 15. Exact counts remain available in text.
+
+The server and editor share ordered rules in web/art.json. Suggestions stay out of the database. Schema version 5 stores explicit machine choices in systems and optional Picture in the entry JSON. Existing bodies stay unchanged during migration. The public SVG contains only bundled illustrations, including the sign-in squirrel.
+
 ## One binary
 
 Go serves rendered HTML and embeds the CSS and JavaScript. The editor uses native text areas and sends JSON so the browser does not apply form line-ending conversions. The browser decodes uploaded bytes as strict UTF-8 and keeps the original strings for unchanged fields. Editing a CRLF file uses CRLF for new lines. Use Download when byte fidelity matters. Text is always escaped. Markdown rendering is optional in the plan and remains off.
@@ -38,7 +44,7 @@ New Entry, Edit and Duplicate share one React editor. Local state keeps drafts, 
 
 To and Topic share Purpose. The run field stores Command and the Note field stores Notes. Suggest a title from the purpose or first file name until edited. The sentence and optional details share one ordered list of setup steps. Splitting shows that list above the main command so edits in either view stay in sync. A split attaches each preceding comment to its command. The optional CommandDescription field in the entry JSON keeps the last description searchable and separate from the copied text. Entries without it need no conversion. Optional transformations require an explicit choice. A file or setup step can start an entry without filling either blank. The owner chose a single layout during development, so there is no legacy rendering mode or Sentence flag.
 
-Schema version 3 protects Server from earlier writers that would drop the field on save. It takes the normal snapshot and changes only the version. Existing documents need no rewrite or reindexing. Suggestions use recent unarchived entries. Server is a label, never a network destination.
+Schema version 3 protects Server from earlier writers that would drop the field on save. It takes the normal snapshot and changes only the version. Existing documents need no rewrite or reindexing. Server is a label, never a network destination.
 
 The two Latin variable fonts come from Fontsource's Atkinson Hyperlegible Next and Mono packages at 6.0.1. Font and bundled JavaScript license texts are in `licenses/`. The Docker build mounts the filtered source read-only while compiling so it needs fewer intermediate layers on hosts using the vfs storage driver.
 

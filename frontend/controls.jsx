@@ -1,4 +1,5 @@
 import React, { useLayoutEffect, useRef } from "react";
+import { MachineChooser } from "./art.jsx";
 export function Button({ children, ...props }) {
   return (
     <button type="button" {...props}>
@@ -201,25 +202,10 @@ export function Field({
     </>
   );
 }
-export function Where({ entry, change, servers, platforms }) {
+export function Where({ entry, change, systems, platforms }) {
   return (
     <>
-      <Field
-        label="Server"
-        name="Server"
-        row={entry}
-        change={change}
-        spellCheck={false}
-      />
-      <div className="actions">
-        {servers
-          ?.filter((s) => s !== entry.Server)
-          .map((server) => (
-            <Button key={server} onClick={() => change({ Server: server })}>
-              {server}
-            </Button>
-          ))}
-      </div>
+      <MachineChooser entry={entry} change={change} systems={systems} />
       <fieldset>
         <legend>Platform</legend>
         {platforms.map((platform) => {

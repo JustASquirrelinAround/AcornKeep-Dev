@@ -21,6 +21,7 @@ import (
 var files embed.FS
 var assets, _ = fs.Sub(files, "web")
 var templates = template.Must(template.New("app").Funcs(template.FuncMap{
+	"art":  func() artCatalog { return art },
 	"json": func(v any) string { b, _ := json.Marshal(v); return string(b) },
 	"join": strings.Join, "same": func(a, b string) bool { return strings.EqualFold(strings.TrimSpace(a), strings.TrimSpace(b)) },
 	"inc": func(i int) int { return i + 1 }, "dec": func(i int) int { return i - 1 },
@@ -32,12 +33,14 @@ type Page struct {
 	Browse
 	Entry   Entry
 	Servers []string
+	Systems []SystemArt
+	Device  SystemArt
 
 	ArchivedID, ArchivedVersion int64
 }
 
-func (p Page) EditorOptions() map[string][]string {
-	return map[string][]string{"types": types, "platforms": platforms, "servers": p.Servers}
+func (p Page) EditorOptions() map[string]any {
+	return map[string]any{"types": types, "platforms": platforms, "systems": p.Systems}
 }
 
 func render(w http.ResponseWriter, p Page) { renderStatus(w, p, http.StatusOK) }
@@ -68,11 +71,16 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 			http.Error(w, "Reduce the entry size to 8 MiB or less.", 413)
 			return
 		}
-		var e Entry
-		if !utf8.Valid(raw) || json.Unmarshal(raw, &e) != nil {
+		var input struct {
+			Entry
+			Style
+		}
+		if !utf8.Valid(raw) || json.Unmarshal(raw, &input) != nil {
 			http.Error(w, "Check that your text is valid UTF-8.", 400)
 			return
 		}
+		e := input.Entry
+		e.newStyle = input.Style
 		if msg := e.validate(); msg != "" {
 			http.Error(w, msg, 422)
 			return
@@ -94,6 +102,26 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 		v := r.PostForm.Get("version")
 		var err error
 		switch path {
+		case "/machine":
+			style := Style{r.PostForm.Get("drawing"), r.PostForm.Get("color")}
+			if !style.valid() {
+				http.Error(w, "Choose a listed drawing and color.", 422)
+				return
+			}
+			var name string
+			err = a.db.QueryRow("UPDATE systems SET drawing=?,color=? WHERE id=? RETURNING name", style.Drawing, style.Color, id).Scan(&name)
+			if errors.Is(err, sql.ErrNoRows) {
+				http.Error(w, "Machine no longer exists.", 404)
+				return
+			}
+			if err != nil {
+				failure(w)
+				return
+			}
+			p.Archive = q.Get("archive") == "1"
+			p.Selected = digest(normalized(name))[:16]
+			http.Redirect(w, r, p.ListLink(), 303)
+			return
 		case "/archive", "/restore":
 			err = changed(a.db.Exec("UPDATE entries SET archived=?,version=version+1 WHERE id=? AND version=?", path == "/archive", id, v))
 		case "/delete":
@@ -130,6 +158,10 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 	if len(p.Q) > 4096 {
 		p.Q = ""
 	}
+	p.Selected = q.Get("machine")
+	if !validKey(p.Selected) {
+		p.Selected = ""
+	}
 	p.Open = expanded(q["more"])
 	p.Page, _ = strconv.Atoi(q.Get("page"))
 	if p.Page < 0 || p.Page > 1000000 {
@@ -141,6 +173,11 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 		return
 	case "/":
 		p.Mode = "list"
+		if !q.Has("machine") && !q.Has("page") && !p.Archive {
+			if c, err := r.Cookie("akMachine"); err == nil && validKey(c.Value) {
+				p.Selected = c.Value
+			}
+		}
 		if n, _ := strconv.ParseInt(q.Get("archived"), 10, 64); n > 0 {
 			e, err := get(a.db, n)
 			if err == nil && e.Archived && strconv.FormatInt(e.Version, 10) == q.Get("version") {
@@ -204,13 +241,23 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 			p.Mode = "editor"
 		}
 		p.Entry = e
+		if path == "/entry" && normalized(e.Server) != "" {
+			systems, err := systemArt(a.db, e.Server)
+			if err != nil {
+				failure(w)
+				return
+			}
+			if len(systems) > 0 {
+				p.Device = systems[0]
+			}
+		}
 	default:
 		p.problem(w, 404, "This page or entry could not be found.")
 		return
 	}
 	if p.Mode == "editor" {
 		var err error
-		if p.Servers, err = recentServers(a.db); err != nil {
+		if p.Systems, err = systemArt(a.db, ""); err != nil {
 			failure(w)
 			return
 		}
