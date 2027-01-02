@@ -2,7 +2,7 @@
 
 **Draft for owner review.** The [interactive mockup](review.html) runs from a local checkout in a browser. It uses a copy of [the fictional scan](example.json). Open a row to inspect it, check the entries to keep, then choose **Import selected**. Try Calendar sync to see a simulated warning. Only the theme switch and review controls are interactive. Refresh to reset.
 
-This draft adds no scanner, server routes, database changes or real detection. The current development downloads still contain Milestone 1.
+The [Milestone 2B scanner](../SCAN.md) now writes this draft format. It initially suggests each file separately. The review mockup uses a grouped example to illustrate the later workflow. It cannot read a scan or save entries.
 
 ## Scan v1
 
@@ -83,7 +83,7 @@ For the future importer, require a signed-in owner and CSRF protection. Keep pen
 | Missing file ID, duplicate keys or oversized payload | Reject before saving anything. |
 | Cancel after typing a purpose and new name | Discard both. Create no system. |
 
-**Next checkpoint:** owner review of the format, matching rules and mockup before 2B. The Linux scanner, grouping logic, real secret checks and import implementation are still pending.
+**Next checkpoint:** owner review of the 2B scanner before 2C. Grouping logic, real secret checks and import implementation are still pending.
 
 ## Review checks
 

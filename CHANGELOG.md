@@ -6,6 +6,11 @@
 
 - Update golang.org/x/crypto to v0.62.0 and require Go 1.27.5 or newer. Rebuild existing binaries and Docker images to apply the fixes. See the [dependency review](docs/TESTING.md#milestone-1-dependency-review).
 
+### Milestone 2B
+
+- Add `acornkeep scan --output scan.json` for Linux. Capture readable systemd units, cron jobs and local text scripts. Report skipped paths and uncertain package ownership.
+- Write a private version 1 report with one suggestion per captured file. Grouping, sensitive value checks and web import are still pending.
+
 ### Milestone 2A design
 
 - Separate machine search from naming a new machine in the mockup. Keep details visible in long lists and show missing files, editable titles and possible duplicates before confirmation.

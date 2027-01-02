@@ -30,6 +30,22 @@ func listenAddress() string {
 }
 
 func main() {
+	if len(os.Args) > 1 {
+		switch os.Args[1] {
+		case "scan":
+			if err := runScan(os.Args[2:], os.Stdout); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			return
+		case "--help", "-h":
+			fmt.Println("Usage: acornkeep [reset-password | scan --output scan.json]")
+			return
+		}
+		if len(os.Args) != 2 || os.Args[1] != "reset-password" {
+			log.Fatal("Usage: acornkeep [reset-password | scan --output scan.json]")
+		}
+	}
 	dir := os.Getenv("ACORNKEEP_DATA")
 	if dir == "" {
 		dir = "data"
@@ -48,9 +64,6 @@ func main() {
 	defer db.Close()
 	a := &app{db: db, attempts: map[string][]time.Time{}}
 	if len(os.Args) > 1 {
-		if len(os.Args) != 2 || os.Args[1] != "reset-password" {
-			log.Fatal("Usage: acornkeep [reset-password]")
-		}
 		fmt.Print("New password: ")
 		p, err := term.ReadPassword(0)
 		fmt.Println()

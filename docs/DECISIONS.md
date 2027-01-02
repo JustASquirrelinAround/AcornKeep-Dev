@@ -1,4 +1,4 @@
-# Milestone 1 decisions
+# AcornKeep decisions
 
 The project follows the [plan](PLAN.md).
 
@@ -45,3 +45,9 @@ The two Latin variable fonts come from Fontsource's Atkinson Hyperlegible Next a
 ## Copy and progress
 
 Ticks describe what the reader copied or marked during this visit. Saving them could imply that a command succeeded or that its work still applies on a later visit. They live only in the rendered page. Only successful copies under First, Run and Check set a tick.
+
+## Milestone 2B scan boundary
+
+Dispatch the Linux scan before notebook startup. The scanner reads local systemd files directly so it also works without a running systemd daemon. It does not request runtime service state. The package manager and the current user's crontab can be queried through fixed local programs. Commands taken from a job are only parsed as text. Open files relative to checked directory descriptors without following links. This prevents a job or symlink from redirecting a scan into a different directory during traversal.
+
+Keep the version 1 file and issue references. For the 2B review, emit one suggestion per captured file and cap capture at the draft's 1,000 suggestions. Multi-file grouping and possible-secret checks belong to 2C. No database migration is needed.

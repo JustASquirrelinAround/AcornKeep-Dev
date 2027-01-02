@@ -4,11 +4,11 @@ Remember how you built it.
 
 Keep a command, a script or a group of configuration files with the steps for setting them up, checking them and undoing the change. AcornKeep treats everything you save as text. It never runs commands, opens recorded paths or connects to the systems you describe.
 
-**Milestone 1 is available for review.** Use fictional data while testing. This development build has no automatic backups, restore or secret detection. There is no published release. The proposed MIT license awaits owner approval.
+**Milestone 2B is available for review.** Use fictional data while testing. This development build has no automatic backups, restore or secret detection. There is no published release. The proposed MIT license awaits owner approval.
 
 **Network access:** AcornKeep listens on all IPv4 interfaces on port 8787 by default. Before starting, restrict that port to trusted devices with your firewall. For local access only, run `ACORNKEEP_LISTEN=127.0.0.1:8787 ./acornkeep`. See [network settings](#use-another-computer) for Docker and HTTPS.
 
-[Milestone 2A design and interactive mockup](docs/import/README.md) are available for review. Scanning and importing are still in development.
+The Linux scanner writes a private JSON file. The [import screen](docs/import/README.md) is still a mockup. There is no upload or import yet.
 
 ## Upgrade an earlier development build
 
@@ -32,6 +32,16 @@ cd acornkeep-dev
 ```
 
 Open [http://127.0.0.1:8787](http://127.0.0.1:8787) on the same computer. Enter the setup code from the terminal and choose your password. Stop with Ctrl+C and restart from the same directory. Your notebook is in `./data`.
+
+## Scan a Linux machine
+
+Extract the archive on the machine you want to document. From the extracted folder, choose a new filename in a private local directory.
+
+```sh
+./acornkeep scan --output scan.json
+```
+
+Start as your normal user. Open the file locally to review the results. **Keep it private.** It contains original scripts and configuration text, which may include passwords or tokens. Do not post it in a public issue. The scanner does not require the web app or Go. See [what the scanner reads and skips](docs/SCAN.md) before using sudo.
 
 ## Build from source on Linux
 

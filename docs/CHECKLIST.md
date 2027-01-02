@@ -37,7 +37,13 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Draft the [scan format, fictional example and machine matching rules](import/README.md).
 - [x] Check the interactive review mockup on desktop and phone widths in both themes.
 - [x] Review long scans, search or name machines without moving the list, edit titles and show omitted files and possible duplicates in the mockup.
-- [ ] Owner review before 2B. No scanner or importer is included in this draft.
+- [x] Owner approved the review design and starting 2B.
+
+## Milestone 2B
+
+- [x] Add a read-only local Linux scan command and private v1 output.
+- [x] Test package exclusions, file limits, links, permissions and direct script references with fictional data.
+- [ ] Owner review before 2C. Related-file grouping and possible-secret checks have not started.
 
 ## Known limits
 
@@ -48,7 +54,7 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 
 ## Remaining work
 
-- [ ] Milestone 2. Linux scanner, import review, initial system association and possible-password checks.
+- [ ] Milestone 2. Group related files, implement import review, initial system association and possible-password checks.
 - [ ] Milestone 3. Reinstall guide, backup and restore.
 - [ ] Milestone 4. System and tag management, filters, favorites, revisions and repeat scans.
 - [ ] Milestone 5. Release testing, CI, builds and documentation. Confirm the license and obtain release approval.

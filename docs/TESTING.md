@@ -144,3 +144,18 @@ For a short-screen check, use a 320 × 750 or 390 × 750 viewport. Put at least 
 Run `python tests/import_review.py` with the same Playwright environment as the notebook suite. The existing CI browser run also invokes these checks. Set `IMPORT_SCREENSHOTS` to an output directory to capture the 1280 and 390 px views.
 
 The test supplies local styles, fonts and fictional scan data through Playwright. It generates 60 suggestions in memory. It checks both themes at 1280, 820, 390 and 320 px, including keyboard navigation, machine search and creation, warning details, title validation, cancellation, missing metadata, long text and narrow screens. These checks exercise the mockup only. They do not establish scanner behavior, real secret detection, screen reader compatibility or physical device support.
+
+## Milestone 2B scanner
+
+The Go tests use temporary directories containing fictional services, timer units, overrides, user units, cron jobs, scripts and package lookup results. They cover private output, refusing existing files, LF and CRLF text, a byte order mark, non-UTF-8 input, a pipe, links, uncertain ownership, shared omissions, ambiguous commands and size limits.
+
+To exercise the command with actual local package managers, build the Linux executable and run the disposable container checks from the repository root.
+
+```sh
+CGO_ENABLED=0 go build -o acornkeep .
+python tests/scan_containers.py
+```
+
+Docker needs the Debian 12 slim and Fedora 43 minimal images. Pulling them can require internet access. Each test container runs with networking disabled, a read-only root, read-only fictional sources and a writable temporary output directory. Tests run as root and UID 10001. They verify file captures, skipped packages, permissions, no notebook database, refusal to overwrite and that the scripts never create their marker. Set `SCANNER` to test an extracted build. For an arm64 executable on an amd64 host, set `ARM_EMULATOR` to a static qemu-aarch64 executable.
+
+The 2B checks used containers with Debian and Fedora user space on the same Linux kernel. ARM64 was emulated. Separate virtual machines, native ARM hardware and a running cron or systemd installation were not tested. The test suite does not scan the host.
