@@ -1,6 +1,6 @@
 # AcornKeep development downloads
 
-These standalone Linux builds come from [Milestone 2E source 595cea7](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/595cea78041b5689232472d1c9bcb1a0682b1f15). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
+These standalone Linux builds come from [Milestone 2E source a15f18d](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/a15f18d3d94042f717d94d26d903c84d05410833). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
 
 Run `uname -m` on your Linux computer to choose a download.
 
@@ -23,7 +23,7 @@ cd acornkeep-dev
 
 This command runs once, without starting the web server or opening the database. Use a new filename each time. Start as your normal user. **Keep the JSON file private.** It contains the original file contents and may contain passwords or keys.
 
-Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/595cea78041b5689232472d1c9bcb1a0682b1f15/docs/SCAN.md) for coverage and limits. Open scan.json on the Scan page. Choose a machine, check the suggestions you want to keep and select **Import selected**. Review any matching paths and confirm. Review warnings for possible passwords, tokens and private keys. The checks can miss secrets. Files and downloads retain the original text.
+Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/a15f18d3d94042f717d94d26d903c84d05410833/docs/SCAN.md) for coverage and limits. Open scan.json on the Scan page. Choose a machine, check the suggestions you want to keep and select **Import selected**. Review any matching paths and confirm. Review warnings for possible passwords, tokens and private keys. The checks can miss secrets. Files and downloads retain the original text.
 
 ## Start the notebook
 
@@ -43,7 +43,11 @@ Open [http://127.0.0.1:8787](http://127.0.0.1:8787) on that computer or use the 
 
 Stop AcornKeep and back up your entire data directory. Replace only the executable. Keep the original working directory and data path. Allow room for a snapshot and a temporary database copy.
 
-Version 4 links entries to machine records. All entries use the same three-step editor. Use test data during development. Earlier versions cannot open the upgraded database. Keep snapshots private because they can contain text you later delete.
+Version 5 adds optional machine drawings and entry pictures. All entries use the same three-step editor. Use test data during development. Earlier versions cannot open the upgraded database. Keep snapshots private because they can contain text you later delete.
+
+## Try the machine shelf
+
+Select a machine or use **All machines** to find it by name. Select **All entries** to browse every group. Use **Change drawing** beside a machine name or **Change picture** beneath the entry title in the editor. On phones, swipe along the shelf and expand long commands with **Show more**.
 
 ## Try the Scan page
 
