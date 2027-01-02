@@ -1491,3 +1491,30 @@ main:has(.back) .command pre.numbered,
   color: var(--ak-on-hero);
   opacity: 0.8;
 }
+
+#scan .secret-warning .warning-link,
+.secret-warning button.warning-link {
+  display: inline;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  min-height: 0;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+}
+.numbered [data-line]:focus {
+  background: color-mix(in srgb, var(--ak-peach) 30%, transparent);
+  outline: 1px solid var(--ak-accent);
+}
+#scanReady {
+  display: block;
+  padding: 9px;
+  text-align: center;
+  color: var(--ak-text);
+  background: var(--ak-app-command);
+}
+#scanReady:empty {
+  display: none;
+}

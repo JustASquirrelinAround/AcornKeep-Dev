@@ -2,6 +2,25 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import "../web/secrets.js";
 
+const secretWarning = (text) =>
+  warningParts(text)
+    .map((part) => part.text)
+    .join("")
+    .trimEnd();
+
+test("each warning points to the original line, including mixed endings", () => {
+  const text = "a\r\npassword=demo\r\ntoken=fake\n\rpassword=another";
+  const links = warningParts(text).filter((part) => part.line);
+  assert.deepEqual(
+    links.map((part) => part.line),
+    [2, 5, 3],
+  );
+  assert.deepEqual(
+    links.map((part) => text.slice(...lineOffsets(text, part.line))),
+    ["password=demo", "password=another", "token=fake"],
+  );
+});
+
 test("warnings contain only categories and one-based line numbers", () => {
   const text =
     '\uFEFF[Unit]\r\n\r\nEnvironment=API_TOKEN=EXAMPLE_ONLY\r\npassword: "synthetic"\r-----BEGIN OPENSSH PRIVATE KEY-----';

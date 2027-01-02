@@ -9,6 +9,7 @@ import {
   FileFields,
   Where,
   SecretWarning,
+  selectLine,
 } from "./controls.jsx";
 import {
   content,
@@ -100,6 +101,7 @@ function Editor({ root, original, duplicate, editing, options }) {
     const control = node.matches("input,textarea,select,button")
       ? node
       : node.querySelector("input:not([type=file]),textarea,select,button");
+    if (target.line && control) return selectLine(control, target.line);
     control?.focus();
     if (control?.name === "Title") control.select();
   }, [target]);
@@ -531,6 +533,10 @@ function Editor({ root, original, duplicate, editing, options }) {
               key={file._id}
               file={file.Name || "File"}
               text={file.Contents}
+              onJump={(line) => {
+                show(file._id);
+                focusAt({ id: "Contents-" + file._id, line });
+              }}
             />
           ),
         )}

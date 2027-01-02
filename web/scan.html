@@ -28,8 +28,13 @@ HTTP is unencrypted. Use it only on a trusted network.
 <section class="script-pane">
 <div class="scan-head"><h2>Script preview</h2><button id="expand">Full screen</button></div>
 <div id="scriptEditor">
+<div class="scan-head preview-tools">
+<div role="group" aria-label="Preview mode"><button id="sourceView" aria-pressed="true">Script</button><button id="guideView" aria-pressed="false">What it does</button></div>
+<label id="wrapLabel"><input type="checkbox" id="wrap" checked>Wrap lines</label>
+</div>
 <div class="scan-head"><code id="filename"></code><select id="jump" aria-label="Jump to section"></select></div>
 <pre id="code" tabindex="0"></pre>
+<div id="guide" tabindex="0" hidden></div>
 <div class="actions"><button class="copy" data-copy="null">{{template "icon" "copy"}}<span>Copy script</span></button><button id="downloadScript">Download</button></div>
 </div>
 <p id="privacy"></p>

@@ -1,7 +1,7 @@
 "use strict";
 
 // Keep only categories and line numbers. No matching text leaves this function.
-globalThis.secretWarning = (() => {
+globalThis.warningParts = (() => {
   const rules = [
     ["private key", /-----BEGIN (?:[A-Z0-9-]+ )*PRIVATE KEY(?: BLOCK)?-----/i],
     [
@@ -33,8 +33,8 @@ globalThis.secretWarning = (() => {
       if (literal(match[1])) return true;
     return false;
   }
-  return function secretWarning(text) {
-    if (!text) return "";
+  return function warningParts(text) {
+    if (!text) return [];
     const found = new Map();
     let number = 0;
     for (const line of text.split(/\r\n?|\n/)) {
@@ -47,15 +47,24 @@ globalThis.secretWarning = (() => {
         if (lines.length < 6 && lines.at(-1) !== number) lines.push(number);
       }
     }
-    return Array.from(
-      found,
-      ([kind, lines]) =>
-        "Possible " +
-        kind +
-        " on " +
-        (lines.length === 1 ? "line " : "lines ") +
-        lines.slice(0, 5).join(", ") +
-        (lines.length > 5 ? " and more." : "."),
-    ).join(" ");
+    const parts = [];
+    for (const [kind, lines] of found) {
+      const prefix =
+        "Possible " + kind + (lines.length === 1 ? " on line " : " on lines ");
+      lines.slice(0, 5).forEach((line, i) => {
+        if (i) parts.push({ text: ", " });
+        parts.push({ text: (i ? "" : prefix) + line, line });
+      });
+      parts.push({ text: lines.length > 5 ? " and more. " : ". " });
+    }
+    return parts;
   };
 })();
+
+// Find a logical line without building a second array for a large file.
+globalThis.lineOffsets = (text, line) => {
+  const breaks = /\r\n?|\n/g;
+  for (let n = 1; n < line; n++) breaks.exec(text);
+  const start = breaks.lastIndex;
+  return [start, breaks.exec(text)?.index ?? text.length];
+};

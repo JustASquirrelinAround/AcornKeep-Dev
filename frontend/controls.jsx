@@ -43,13 +43,47 @@ export function Stage({
   );
 }
 import { display, restore } from "./model.js";
-export const SecretWarning = React.memo(function SecretWarning({ text, file }) {
-  const warning = secretWarning(text);
-  if (!warning) return null;
+export function selectLine(box, line) {
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(...lineOffsets(box.value, line));
+  const map = box.parentElement.querySelector(".line-map");
+  const span = map?.querySelector('[data-line="' + line + '"]');
+  if (map) {
+    const y = span
+      ? span.offsetTop
+      : (line - 1) * parseFloat(getComputedStyle(box).lineHeight);
+    box.scrollTop = y - box.clientHeight / 2;
+    box.scrollLeft = 0;
+  }
+  box.scrollIntoView({ block: "center" });
+}
+
+export const SecretWarning = React.memo(function SecretWarning({
+  text,
+  file,
+  onJump,
+}) {
+  const warning = warningParts(text);
+  if (!warning.length) return null;
   return (
     <span className="secret-warning" role="status">
       {file && file + " · "}
-      {warning} Check before sharing. Other secrets may be missed.
+      {warning.map(({ text, line }, i) =>
+        line ? (
+          <button
+            type="button"
+            key={i}
+            className="warning-link"
+            title={"Go to line " + line}
+            onClick={() => onJump(line)}
+          >
+            {text}
+          </button>
+        ) : (
+          text
+        ),
+      )}
+      Check before sharing. Other secrets may be missed.
     </span>
   );
 });
@@ -136,26 +170,35 @@ export function Field({
     />
   );
   return (
-    <label>
-      <span>{label}</span>
-      {mono ? (
-        <span className="code-input">
-          {control}
-          {numbered && (
-            <span aria-hidden="true" className="line-map" ref={mirror} />
-          )}
-        </span>
-      ) : (
-        control
+    <>
+      {" "}
+      <label>
+        <span>{label}</span>
+        {mono ? (
+          <span className="code-input">
+            {control}
+            {numbered && (
+              <span aria-hidden="true" className="line-map" ref={mirror} />
+            )}
+          </span>
+        ) : (
+          control
+        )}
+
+        {error && (
+          <span role="alert" id={id + "-error"}>
+            {error}
+          </span>
+        )}
+        {children}
+      </label>
+      {lines && (
+        <SecretWarning
+          text={raw}
+          onJump={(line) => selectLine(ref.current, line)}
+        />
       )}
-      {lines && <SecretWarning text={raw} />}
-      {error && (
-        <span role="alert" id={id + "-error"}>
-          {error}
-        </span>
-      )}
-      {children}
-    </label>
+    </>
   );
 }
 export function Where({ entry, change, servers, platforms }) {

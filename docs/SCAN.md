@@ -1,6 +1,6 @@
 # Scan a machine
 
-Sign in and open **Scan**. Choose an existing machine or select **New machine** and enter a name. Set the operating system and, for Linux, the distribution. Review the source in **Full screen**. The selected sources appear near the top. Run scripts only on computers you administer, as your usual user.
+Sign in and open **Scan**. Choose an existing machine or select **New machine** and enter a name. Set the operating system and, for Linux, the distribution. Select **What it does** for a plain-language explanation that follows your choices. Select **Script** to read the source. **Wrap lines** starts on. Turn it off to scroll sideways through long commands. Both views work in **Full screen**. Changing the view leaves the script unchanged. The selected sources appear near the top. Run scripts only on computers you administer, as your usual user.
 
 ## Choose where to send the report
 
@@ -9,7 +9,7 @@ Sign in and open **Scan**. Choose an existing machine or select **New machine** 
 - **HTTP on a trusted LAN** needs no proxy or setting. Choose **Send to AcornKeep** to enable HTTP on the local network. Read the notice before creating the link. HTTP exposes the script, session, upload key and report to interception and changes. Use HTTPS for sensitive data. The server checks that the immediate connection comes from a private, loopback or link-local address. A proxy or container bridge can hide the original client, so keep port 8787 behind your firewall.
 - **HTTPS** works as before. With an [HTTPS proxy](../README.md#use-another-computer), set ACORNKEEP_HTTPS=1 on the server and block direct access to its HTTP port. HTTPS links never fall back to HTTP.
 
-For either direct method, choose **Create link** before copying or downloading. Keep the tab open. You can use the other notebook sections while you wait. A script contains a private key for one upload within 30 minutes. Cancel the link to change settings. Sign-out and server restart invalidate pending uploads. Closing or refreshing the tab loses the review. Unclaimed uploads expire automatically.
+For either direct method, choose **Create link** before copying or downloading. Keep the tab open. You can use the other notebook sections while you wait. If a report arrives while you are in another section, select **Scan results ready** to review it. The notice appears in the same tab. A script contains a private key for one upload within 30 minutes. Cancel the link to change settings. Sign-out and server restart invalidate pending uploads. Closing or refreshing the tab loses the review. Unclaimed uploads expire automatically.
 
 ## Run the generated script
 
@@ -29,7 +29,7 @@ By default, the script includes readable files from the sources checked on the p
 - **Send to AcornKeep** asks once before transfer. Check the destination and file list. Type **y** to send, **view** to inspect the full JSON first, or press Enter to cancel. HTTP is unencrypted.
 - To limit the report to individual files, enable **Scan options** and **Choose individual files in the terminal** before generating the script. Enter file numbers separated by spaces. Press Enter to skip a list. Linked scripts can appear in a second list.
 
-Reports may contain passwords, tokens or keys. Keep them private and delete scripts containing upload keys after use. The final review in AcornKeep controls which entries are saved. Generate a fresh script to use the new defaults.
+Reports may contain passwords, tokens or keys. Select a warning in review or confirmation to open the file at that line. Your selections and edits stay in place. Keep them private and delete scripts containing upload keys after use. The final review in AcornKeep controls which entries are saved. Generate a fresh script to use the new defaults.
 
 Each file must be UTF-8 text up to 1 MiB. Reports support up to 1,000 files and 8 MiB of JSON. Choose fewer items if needed. Detection is best effort. Linked commands with wrappers, variables or indirect paths may be missed. Package checks depend on installed tools. Use trusted local folders. Avoid network drives and folders writable by other people.
 

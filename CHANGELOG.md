@@ -8,6 +8,9 @@
 
 ### Milestone 2 usability fixes
 
+- Open flagged lines from the editor, saved entries, scan review and import confirmation.
+- Show a **Scan results ready** link when a report arrives in another notebook section.
+- Switch between the script and an explanation of the selected sources and destination. Toggle line wrapping in either size of the script preview.
 - Choose scan sources once. Save reports locally without prompts, or confirm once to send. Keep individual file selection under Scan options.
 - Keep searches, scan links, review drafts and editor state in the open tab when switching notebook sections.
 - Place Entries first, give Scan an icon and move New Entry away from the navigation links.

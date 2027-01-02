@@ -34,6 +34,7 @@
           <button>{{template "icon" "exit"}}Sign out</button>
         </form>{{end}}</div>
     </div></header>
+    {{if .Signed}}<div aria-live="polite"><a id="scanReady" href="/scan"></a></div>{{end}}
     <main data-mode="{{.Mode}}" data-archive="{{.Archive}}" tabindex="-1">
       {{if not .Signed}}
       <form method="post" class="access" {{if .Expired}}action="/login"{{end}}>{{template "csrf" .}}

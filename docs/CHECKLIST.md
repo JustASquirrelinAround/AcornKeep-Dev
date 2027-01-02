@@ -68,6 +68,8 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Preserve file contents and allow saves without an extra prompt.
 - [x] Simplify generated scans, retain work across notebook sections and number code lines.
 - [x] Review the top bar and desktop and phone layouts across notebook pages.
+- [x] Link secret warnings to the affected lines and announce background results in the open tab.
+- [x] Explain selected scan sources and destinations and let readers switch line wrapping on or off.
 - [ ] Owner review of the revised Milestone 2 build before Milestone 3.
 
 ## Known limits

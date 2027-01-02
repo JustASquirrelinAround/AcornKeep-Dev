@@ -94,6 +94,69 @@ globalThis.mountScan = (pane) => {
     ? location.origin
     : "Open AcornKeep on your local network or over HTTPS.";
   const ids = ["jobs", "cron", "linked", "local"];
+  function preview(guide) {
+    $("sourceView").setAttribute("aria-pressed", String(!guide));
+    $("guideView").setAttribute("aria-pressed", String(guide));
+    $("guide").hidden = !guide;
+    $("code").hidden = $("jump").hidden = $("wrapLabel").hidden = guide;
+  }
+  $("sourceView").onclick = () => preview(false);
+  $("guideView").onclick = () => preview(true);
+  $("wrap").onchange = () =>
+    $("code").classList.toggle("nowrap", !$("wrap").checked);
+
+  function explainScript(enabled, labels, platform) {
+    const guide = $("guide");
+    guide.replaceChildren();
+    guide.scrollTop = 0;
+    if (!enabled.length) {
+      add(guide, "p", "Choose what to include to see how the script works.");
+      return;
+    }
+    add(guide, "h3", "What it reads on " + platform);
+    const list = add(guide, "ul", "");
+    for (const id of enabled) {
+      const [name, where] = labels[ids.indexOf(id)];
+      const why = {
+        jobs: "See what runs automatically and how it starts.",
+        cron: win()
+          ? "See what runs when someone signs in."
+          : "See when each command runs.",
+        linked: "Keep the instructions a job uses with the job itself.",
+        local: "Find tools you may also run by hand.",
+      };
+      const item = add(list, "li", "");
+      add(item, "strong", name + ". ");
+      item.append(why[id] + " ");
+      add(item, "small", where);
+    }
+    add(guide, "h3", "What goes in the report");
+    add(
+      guide,
+      "p",
+      ($("manual").checked
+        ? "You choose files by number in the terminal."
+        : "The script includes matching files it can read.") +
+        " It records the computer name, file paths and contents so you can recreate the setup. These files may contain passwords or tokens. The script never runs the files it finds.",
+    );
+    add(
+      guide,
+      "h3",
+      direct() ? "Sending to AcornKeep" : "Saving on the machine",
+    );
+    add(
+      guide,
+      "p",
+      direct()
+        ? "Check the list and destination. Type view to read the report, y to send it to " +
+            location.origin +
+            " or press Enter to cancel. " +
+            (scheme === "http" ? "HTTP is unencrypted. " : "") +
+            "The link works once for 30 minutes."
+        : "The script writes scan.json in the current folder without replacing an existing file. Nothing is uploaded. Open scan.json in AcornKeep to choose which entries to save.",
+    );
+  }
+
   function render() {
     error("");
     const os = $("os").value,
@@ -138,6 +201,11 @@ globalThis.mountScan = (pane) => {
       add(el, "small", labels[i][1]);
     });
     const enabled = ids.filter((id) => $(id).checked && !$(id).disabled);
+    explainScript(
+      enabled,
+      labels,
+      os === "Linux" ? os + " (" + distro + ")" : os,
+    );
     const shell = mac() ? "zsh" : alpine || !distros[distro] ? "sh" : "bash";
     const ext = win() ? ".ps1" : mac() ? ".zsh" : ".sh";
     filename = "acornkeep-scan" + ext;
@@ -531,6 +599,8 @@ globalThis.mountScan = (pane) => {
     if ($("full").open) $("full").close();
     clear();
     screen("results");
+    if (!pane.isConnected)
+      document.getElementById("scanReady").textContent = "Scan results ready";
     const { Machines: machines, Ticket } = info;
     const normalize = (s) => s.trim().replace(/\s+/g, " ").toLowerCase();
     const matches = machines.filter((m) =>
@@ -584,7 +654,7 @@ globalThis.mountScan = (pane) => {
       paths = new Map(),
       active,
       busy = false;
-    const flags = new Map(files.map((f) => [f.id, secretWarning(f.contents)]));
+    const flags = new Map(files.map((f) => [f.id, warningParts(f.contents)]));
     const drafts = groups.map((g) => ({
       group: g,
       title: g.title,
@@ -616,7 +686,18 @@ globalThis.mountScan = (pane) => {
       for (const i of d.issues) add(box, "p", explain(i));
       for (const f of d.members) {
         const flag = flags.get(f.id);
-        if (flag) add(box, "p", f.path + " · " + flag, "secret-warning");
+        if (flag.length) {
+          const note = add(box, "p", f.path + " · ", "secret-warning");
+          linkWarnings(note, flag, (line) => {
+            if (busy) return;
+            if (dialog.open) dialog.close();
+            if (active !== d) open(d);
+            const file =
+              inspect.querySelectorAll("details")[d.members.indexOf(f)];
+            file.open = true;
+            jumpToLine(file.querySelector("pre"), line);
+          });
+        }
         const hits = paths.get(f.path);
         if (!hits) continue;
         const line = add(box, "p", f.path + " already saved in ");
@@ -638,7 +719,9 @@ globalThis.mountScan = (pane) => {
       for (const d of drafts) {
         const duplicate = d.members.some((f) => paths.has(f.path));
         d.alert.textContent = [
-          d.members.some((f) => flags.get(f.id)) ? "Check for secrets" : "",
+          d.members.some((f) => flags.get(f.id).length)
+            ? "Check for secrets"
+            : "",
           duplicate ? "Path already saved" : "",
           d.issues.size ? "Skipped files" : "",
         ]
@@ -798,6 +881,7 @@ globalThis.mountScan = (pane) => {
       }
     }, 86400000);
     function finish() {
+      document.getElementById("scanReady").textContent = "";
       clearTimeout(expiry);
       mobile.onchange = null;
       reviewing = null;

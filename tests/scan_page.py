@@ -1,6 +1,7 @@
 """Authenticated generation and offline review with fictional data."""
 
 import json
+import re
 import subprocess
 from pathlib import Path
 
@@ -14,6 +15,20 @@ def scan_page(p, base):
     for os, ext in [("Windows", "ps1"), ("macOS", "zsh"), ("Linux", "sh")]:
         p.select_option("#os", os)
         assert p.locator("#distro").is_visible() == (os == "Linux")
+        p.click("#guideView")
+        assert p.is_hidden("#code") and p.is_hidden("#wrap")
+        assert {
+            "Linux": "Systemd services",
+            "Windows": "Scheduled tasks",
+            "macOS": "Launch agents",
+        }[os] in p.inner_text("#guide")
+        assert "Nothing is uploaded" in p.inner_text("#guide")
+        p.click("#sourceView")
+        assert p.is_checked("#wrap")
+        p.uncheck("#wrap")
+        assert (
+            p.eval_on_selector("#code", "el=>getComputedStyle(el).whiteSpace") == "pre"
+        )
         with p.expect_download() as link:
             p.click("#downloadScript")
         file = link.value
@@ -28,7 +43,13 @@ def scan_page(p, base):
             subprocess.run(["sh", "-n"], input=script, text=True, check=True)
             code = script.split("<<'ACORNKEEP_PY'\n")[1].split("\nACORNKEEP_PY")[0]
             compile(code, "scan.py", "exec")
+        p.check("#wrap")
+        p.click("#guideView")
         p.check("#direct")
+        assert base in p.inner_text("#guide") and "HTTP is unencrypted" in p.inner_text(
+            "#guide"
+        )
+        p.click("#sourceView")
         assert p.is_visible("#httpWarning") and p.is_enabled("#next")
         generated = p.text_content("#code")
         assert "HTTP is unencrypted" in generated and "https://" not in generated
@@ -53,11 +74,30 @@ def scan_page(p, base):
     p.click('nav a[href="/scan"]')
     assert p.text_content("#code") == live
     p.click("#cancelLink")
+    p.click("#next")
+    p.wait_for_selector("#cancelLink")
+    key = re.search(r"Bearer ([a-f0-9]{48})", p.text_content("#code"))[1]
+    p.click('nav a[href="/"]')
+    p.focus("[name=q]")
+    result = p.context.request.post(
+        base + "/scan/receive",
+        headers={"Authorization": "Bearer " + key},
+        data=json.loads(Path("docs/import/example.json").read_text()),
+    )
+    assert result.status == 201
+    p.wait_for_selector("#scanReady")
+    assert p.input_value("[name=q]") == "retained"
+    p.click("#scanReady")
+    p.wait_for_selector("#results")
+    assert p.is_hidden("#scanReady")
+    p.click("#done")
     assert p.is_enabled("#next")
     p.check("#offline")
     p.click(".scan-options summary")
     p.check("#manual")
     assert "manual = True" in p.text_content("#code")
+    p.click("#guideView")
+    assert "choose files by number" in p.inner_text("#guide")
     p.uncheck("#manual")
     p.select_option("#distro", "Alpine Linux")
     assert 'package_tool = "apk"' in p.text_content("#code")
@@ -68,6 +108,9 @@ def scan_page(p, base):
     assert p.is_disabled("#next")
     p.check("#local")
     p.click("#expand")
+    assert "Other local scripts" in p.inner_text("#full #guide")
+    assert "OpenRC" not in p.inner_text("#guide")
+    p.click("#sourceView")
     p.select_option("#jump", label="Results")
     p.click("#full button")
     p.click("#next")
@@ -105,7 +148,11 @@ def scan_page(p, base):
     p.click("#import")
     assert warning in p.inner_text("#selection")
     assert "EXAMPLE_ONLY" not in p.inner_text("#selection")
-    p.click("#back")
+    p.click("#selection .warning-link")
+    p.wait_for_selector('#inspect [data-line="5"]:focus')
+    assert flagged.locator("input").is_checked()
+    p.click("#inspect .warning-link")
+    assert p.is_visible('#inspect details[open] [data-line="5"]:focus')
     flagged.locator("input").uncheck()
     rows.first.locator("button").click()
     assert p.is_disabled("#import")

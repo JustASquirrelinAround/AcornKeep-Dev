@@ -245,18 +245,75 @@ function initialize(pane) {
 
   // Show the warning beside the original text, outside the copy and download data.
   for (const field of all("main .command pre, main pre.preview, main .plain")) {
-    const warning = secretWarning(field.textContent);
-    if (!warning) continue;
+    const warning = warningParts(field.textContent);
+    if (!warning.length) continue;
     const note = document.createElement("p");
     note.className = "secret-warning";
-    note.textContent =
-      warning + " Check before sharing. Other secrets may be missed.";
+    linkWarnings(note, warning, (line) => {
+      const toggle = field.nextElementSibling;
+      if (toggle?.matches('.expand[aria-expanded="false"]:not([hidden])'))
+        toggle.click();
+      jumpToLine(field, line);
+    });
+    note.append("Check before sharing. Other secrets may be missed.");
     (field.closest(".command, .notes") || field).before(note);
   }
 
   for (const pre of all("pre:not(#code)", pane)) numberLines(pre);
   const query = new URLSearchParams(location.search).get("q");
   if (query?.trim() && !one("#editor") && !one(".access")) highlight(query);
+}
+
+function linkWarnings(note, parts, go) {
+  for (const { text, line } of parts) {
+    if (!line) {
+      note.append(text);
+      continue;
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "warning-link";
+    button.textContent = text;
+    button.title = "Go to line " + line;
+    button.onclick = () => go(line);
+    note.append(button);
+  }
+}
+
+function jumpToLine(field, line) {
+  const span = field.querySelector('[data-line="' + line + '"]');
+  if (span) {
+    span.tabIndex = -1;
+    span.focus({ preventScroll: true });
+    span.scrollIntoView({ block: "center", inline: "nearest" });
+    return;
+  }
+  // Plain notes and virtual gutters can contain search highlights.
+  const text = field.textContent;
+  const [offset, end] = lineOffsets(text, line);
+  const nodes = document.createTreeWalker(field, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  let pos = 0;
+  while (nodes.nextNode()) {
+    const node = nodes.currentNode;
+    const next = pos + node.length;
+    if (pos <= offset && offset < next) range.setStart(node, offset - pos);
+    if (end <= next) {
+      range.setEnd(node, end - pos);
+      break;
+    }
+    pos = next;
+  }
+  field.tabIndex = -1;
+  field.focus({ preventScroll: true });
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+  const delta = () =>
+    range.getBoundingClientRect().top - field.getBoundingClientRect().top;
+  field.scrollTop += delta() - field.clientHeight / 2;
+  field.scrollLeft = 0;
+  window.scrollBy(0, range.getBoundingClientRect().top - innerHeight / 2);
 }
 
 // Keep the original text nodes and line endings available to search and copy.
@@ -356,6 +413,7 @@ function prepare(pane) {
   }
 }
 function markSection() {
+  if (current.key === "/scan") one("#scanReady").textContent = "";
   for (const a of all(".bar nav a, .bar .new")) {
     const key =
       current.dataset.mode === "detail" ||

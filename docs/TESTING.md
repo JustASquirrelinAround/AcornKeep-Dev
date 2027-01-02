@@ -186,4 +186,6 @@ Run the browser suite. Switch to Archive during a scan and back to Scan. Verify 
 
 With fictional sources, run fresh scripts using the default options. Expect no questions for local output. For direct return, decline once and verify nothing arrives. Run again and confirm. Test the optional view command, individual selection and protection against overwriting an existing local report. Use a disposable machine or isolated fixture.
 
+Change the OS, sources, file selection and destination with **What it does** open. Compare the summary with the generated script. Check **Wrap lines** in full screen and compare downloads with the preview. Send a fictional report while using Entries. Check that the results link opens review without clearing the search. Follow a warning from import confirmation and verify the selection remains checked. Check the editor selection and saved preview with a flagged line below the fold in a CRLF file.
+
 The layout review covers setup, sign-in, empty and populated lists, search, archive, entry details, creation, editing, scan generation, waiting, review, import success and missing entries. Check all pages at desktop and phone widths in both themes. Include intermediate widths around the header breakpoint. Verify that navigation, account actions and the current page fit inside the viewport.
