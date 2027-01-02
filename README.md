@@ -1,6 +1,6 @@
 # AcornKeep development downloads
 
-These standalone Linux builds come from [Milestone 2E source 7de5819](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/7de5819dcc83daa047a6eb743788b54f464a7a71). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
+These standalone Linux builds come from [Milestone 2E source da94087](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/da9408798efc5d0b286ece5e59eee3bb383abeac). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
 
 Run `uname -m` on your Linux computer to choose a download.
 
@@ -23,7 +23,7 @@ cd acornkeep-dev
 
 This command runs once, without starting the web server or opening the database. Use a new filename each time. Start as your normal user. **Keep the JSON file private.** It contains the original file contents and may contain passwords or keys.
 
-Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/7de5819dcc83daa047a6eb743788b54f464a7a71/docs/SCAN.md) for coverage and limits. Open scan.json on the Scan page. Choose a machine, check the suggestions you want to keep and select **Import selected**. Review any matching paths and confirm. Review warnings for possible passwords, tokens and private keys. The checks can miss secrets. Files and downloads retain the original text.
+Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/da9408798efc5d0b286ece5e59eee3bb383abeac/docs/SCAN.md) for coverage and limits. Open scan.json on the Scan page. Choose a machine, check the suggestions you want to keep and select **Import selected**. Review any matching paths and confirm. Review warnings for possible passwords, tokens and private keys. The checks can miss secrets. Files and downloads retain the original text.
 
 ## Start the notebook
 
@@ -47,7 +47,9 @@ Version 5 adds optional machine drawings and entry pictures. All entries use the
 
 ## Try the machine shelf
 
-Select a machine or use **Find machine** to find it by name. Select **All entries** to browse every group. Use the pencil beside a machine name or **Change picture** beneath the entry title in the editor. On phones, swipe along the shelf and expand long commands with **Show full command**.
+Phones start in **Notebook**. Tap an entry, then a step or file to read it. Switch to **Command** to copy commands from the list. Larger screens start in Command. Your browser remembers each layout separately.
+
+On phones, open **Machine options** beside Search for the shelf controls. Select a machine or use **Find machine** to find it by name. Select **All entries** to browse every group. Use the pencil beside a machine name or **Change picture** beneath the entry title in the editor. On phones, swipe along the shelf and expand long commands with **Show full command**.
 
 ## Try the Scan page
 
