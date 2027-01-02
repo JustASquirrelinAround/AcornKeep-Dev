@@ -162,7 +162,7 @@ The 2B checks used containers with Debian and Fedora user space on the same Linu
 
 ## Generated scan checks
 
-Run the commands above. The browser suite includes tests/scan_page.py. It checks the HTTP fallback, downloads for all three platforms, shell syntax, changes to the selected sources, full-screen controls and review of untrusted text. TestScanInbox covers session isolation, CSRF, single use, cancellation, expired sessions and links, and report limits.
+Run the commands above. The browser suite includes tests/scan_page.py. It checks the per-scan HTTP warning, opt-in reset, downloads for all three platforms, shell syntax, changes to the selected sources, full-screen controls and review of untrusted text. TestScanInbox covers public address rejection, protocol changes, session isolation, CSRF, single use, cancellation, expired sessions and links, and report limits.
 
 For HTTPS, run behind a local test proxy with a trusted test certificate, the HTTPS setting enabled and a disposable database. Use a fictional systemd unit in a disposable Linux environment. Select only that unit, check the destination, decline once, then rerun and confirm. Verify that it opens for review, preserves CRLF and displays HTML as text. Save one entry and confirm its machine and text. Repeat using a local report. Never scan a live server as part of these checks.
 

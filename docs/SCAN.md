@@ -5,7 +5,11 @@ Sign in and open **Scan**. Choose an existing machine or select **New machine** 
 ## Choose where to send the report
 
 - **Save on the machine** works without a network connection to AcornKeep. Choose a private folder. The script refuses to overwrite scan.json. On Windows the new file inherits folder permissions. On Linux and macOS only its owner can read it. Transfer it securely and choose **Open scan.json** on the Scan page.
-- **Send to AcornKeep** requires a trusted HTTPS address reachable from the source machine. Configure an [HTTPS proxy](../README.md#use-another-computer), set ACORNKEEP_HTTPS=1 on the server and block direct access to its HTTP port. Open AcornKeep through the proxy. Choose **Create link** before copying or downloading. Keep the tab open. A script contains a private key for one upload within 30 minutes. Cancel the link to change settings. Sign-out and server restart invalidate pending uploads. Closing or refreshing the tab loses the review. Unclaimed uploads expire automatically.
+- **Send to AcornKeep** uses the same address you opened in your browser. For another machine, use the server’s LAN address, such as `http://192.168.1.20:8787`. On the other machine, localhost points back to itself.
+- **HTTP on a trusted LAN** needs no proxy or setting. Select Send to AcornKeep and confirm the warning for this scan. HTTP exposes the script, session, upload key and report to interception and changes. Use HTTPS for sensitive data. The server checks that the immediate connection comes from a private, loopback or link-local address. A proxy or container bridge can hide the original client, so keep port 8787 behind your firewall.
+- **HTTPS** works as before. With an [HTTPS proxy](../README.md#use-another-computer), set ACORNKEEP_HTTPS=1 on the server and block direct access to its HTTP port. HTTPS links never fall back to HTTP.
+
+For either direct method, choose **Create link** before copying or downloading. Keep the tab open. A script contains a private key for one upload within 30 minutes. Cancel the link to change settings. Sign-out and server restart invalidate pending uploads. Closing or refreshing the tab loses the review. Unclaimed uploads expire automatically.
 
 ## Run the generated script
 

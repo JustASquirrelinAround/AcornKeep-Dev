@@ -7,7 +7,7 @@ from pathlib import Path
 
 def scan_page(p, base):
     p.goto(base + "/scan")
-    assert p.locator("#direct").is_disabled()
+    assert p.is_checked("#offline") and p.is_hidden("#httpWarning")
     p.click("#newMachine")
     p.fill("#newName", "Studio ' & < >")
     p.press("#newName", "Enter")
@@ -25,6 +25,25 @@ def scan_page(p, base):
             subprocess.run(["sh", "-n"], input=script, text=True, check=True)
             code = script.split("<<'ACORNKEEP_PY'\n")[1].split("\nACORNKEEP_PY")[0]
             compile(code, "scan.py", "exec")
+        p.check("#direct")
+        assert p.is_visible("#httpWarning") and p.is_disabled("#next")
+        generated = p.text_content("#code")
+        assert "HTTP is unencrypted" in generated and "https://" not in generated
+        assert (
+            "http://" + base.split("://")[1] in generated
+            if os == "Windows"
+            else "http.client.HTTPConnection(" in generated
+        )
+        p.check("#allowHTTP")
+        assert p.is_enabled("#next")
+        p.check("#offline")
+        assert not p.is_checked("#allowHTTP")
+    p.check("#direct")
+    p.check("#allowHTTP")
+    p.click("#next")
+    p.click("#cancelLink")
+    assert not p.is_checked("#allowHTTP") and p.is_disabled("#next")
+    p.check("#offline")
     p.select_option("#distro", "Alpine Linux")
     assert 'package_tool = "apk"' in p.text_content("#code")
     p.uncheck("#cron")

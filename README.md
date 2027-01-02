@@ -8,7 +8,7 @@ Keep a command, a script or a group of configuration files with the steps for se
 
 **Network access:** AcornKeep listens on all IPv4 interfaces on port 8787 by default. Before starting, restrict that port to trusted devices with your firewall. For local access only, run `ACORNKEEP_LISTEN=127.0.0.1:8787 ./acornkeep`. See [network settings](#use-another-computer) for Docker and HTTPS.
 
-Open **Scan** to generate a script for Linux, macOS or Windows. Choose individual files in the terminal. Save a local report or confirm a single HTTPS upload. The [scan guide](docs/SCAN.md) explains requirements and limits. The original Linux command stays offline.
+Open **Scan** to generate a script for Linux, macOS or Windows. Choose individual files in the terminal. Save a local report or confirm a single upload over HTTPS or trusted local HTTP. The [scan guide](docs/SCAN.md) explains requirements and limits. The original Linux command stays offline.
 
 ## Upgrade an earlier development build
 

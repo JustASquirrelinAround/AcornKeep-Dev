@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"net/netip"
 	"os"
 	"slices"
 	"strings"
@@ -25,6 +26,7 @@ func (p Page) Script(name string) string {
 // can retrieve it. Nothing goes into the notebook automatically.
 type pendingScan struct {
 	owner   string
+	scheme  string
 	expires time.Time
 	data    []byte
 	busy    bool
@@ -43,11 +45,27 @@ func (s *scanInbox) logout(owner string) {
 		}
 	}
 }
-func secureScan(r *http.Request) bool { return r.TLS != nil || os.Getenv("ACORNKEEP_HTTPS") == "1" }
+
+// Use the socket peer, never a client-supplied forwarding header.
+// A configured TLS terminator must block direct access to its backend.
+func scanScheme(r *http.Request) string {
+	if r.TLS != nil || os.Getenv("ACORNKEEP_HTTPS") == "1" {
+		return "https"
+	}
+	peer, err := netip.ParseAddrPort(r.RemoteAddr)
+	if err == nil {
+		ip := peer.Addr().Unmap()
+		if ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() {
+			return "http"
+		}
+	}
+	return ""
+}
 
 func (a *app) scanAction(w http.ResponseWriter, r *http.Request, owner string) {
-	if !secureScan(r) {
-		http.Error(w, "Open AcornKeep over HTTPS to receive results.", 403)
+	scheme := scanScheme(r)
+	if scheme == "" || (r.URL.Path == "/scan/start" && scheme == "http" && r.PostForm.Get("allowHTTP") != "yes") {
+		http.Error(w, "Confirm HTTP on a trusted local network or use HTTPS.", 403)
 		return
 	}
 	s := &a.scans
@@ -64,7 +82,7 @@ func (a *app) scanAction(w http.ResponseWriter, r *http.Request, owner string) {
 		key := random()
 		id := digest(key)
 		const lifetime = 30 * time.Minute
-		s.jobs[id] = &pendingScan{owner: owner, expires: time.Now().Add(lifetime)}
+		s.jobs[id] = &pendingScan{owner: owner, scheme: scheme, expires: time.Now().Add(lifetime)}
 		time.AfterFunc(lifetime, func() { s.Lock(); delete(s.jobs, id); s.Unlock() })
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{"id": id, "key": key})
@@ -72,7 +90,7 @@ func (a *app) scanAction(w http.ResponseWriter, r *http.Request, owner string) {
 	}
 	id := r.PostForm.Get("id")
 	j := s.jobs[id]
-	if j == nil || j.owner != owner || !time.Now().Before(j.expires) {
+	if j == nil || j.owner != owner || j.scheme != scheme || !time.Now().Before(j.expires) {
 		http.Error(w, "Scan expired or canceled.", 410)
 		return
 	}
@@ -106,14 +124,20 @@ func validScan(data []byte) bool {
 
 func (a *app) receiveScan(w http.ResponseWriter, r *http.Request) {
 	key, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if !ok || len(key) != 48 || !secureScan(r) {
-		http.Error(w, "HTTPS and a valid scan key are required.", 403)
+	scheme := scanScheme(r)
+	if !ok || len(key) != 48 || scheme == "" {
+		http.Error(w, "Use a valid key and the original scan address.", 403)
 		return
 	}
 	s := &a.scans
 	id := digest(key)
 	s.Lock()
 	j := s.jobs[id]
+	if j != nil && j.scheme != scheme {
+		s.Unlock()
+		http.Error(w, "Use the original scan address.", 403)
+		return
+	}
 	if j == nil || j.busy || j.data != nil || !time.Now().Before(j.expires) {
 		s.Unlock()
 		http.Error(w, "Scan unavailable.", 410)

@@ -27,8 +27,8 @@ var templates = template.Must(template.New("app").Funcs(template.FuncMap{
 }).ParseFS(assets, "*.html"))
 
 type Page struct {
-	CSRF, Mode, Error, Q     string
-	Expired, Signed, Archive bool
+	CSRF, Mode, Error, Q, ScanScheme string
+	Expired, Signed, Archive         bool
 	Browse
 	Entry   Entry
 	Servers []string
@@ -155,6 +155,7 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 		}
 	case "/scan":
 		p.Mode = "scan"
+		p.ScanScheme = scanScheme(r)
 		var err error
 		if p.Servers, err = serverNames(a.db, 0); err != nil {
 			failure(w)

@@ -23,9 +23,12 @@ func TestScanInbox(t *testing.T) {
 		}
 	}
 	var link struct{ Key, ID string }
+	peer := "192.168.1.42:4783"
 	call := func(scheme, action, token, body string, want int) string {
 		t.Helper()
 		req := httptest.NewRequest("POST", scheme+"://keep.example/scan/"+action, strings.NewReader(body))
+		req.RemoteAddr = peer
+		req.Header.Set("X-Forwarded-For", "127.0.0.1")
 		if action == "receive" {
 			req.Header.Set("Authorization", "Bearer "+token)
 		} else {
@@ -74,6 +77,26 @@ func TestScanInbox(t *testing.T) {
 	start()
 	a.scans.jobs[link.ID].expires = time.Now().Add(-time.Second)
 	call("https", "receive", link.Key, report, 410)
+	optIn := form(owner) + "&allowHTTP=yes"
+	peer = "203.0.113.15:5000"
+	call("http", "start", owner, optIn, 403)
+	peer = "[fd01::2]:8043"
+	data := call("http", "start", owner, optIn, 200)
+	if json.Unmarshal([]byte(data), &link) != nil {
+		t.Fatal("missing local link")
+	}
+	call("https", "receive", link.Key, report, 403)
+	peer = "198.51.100.2:8034"
+	call("http", "receive", link.Key, report, 403)
+	peer = "10.0.0.4:3100"
+	call("http", "receive", link.Key, report, 201)
+	call("http", "receive", link.Key, report, 410)
+	call("http", "poll", other, form(other), 410)
+	call("https", "poll", owner, form(owner), 410)
+	if got := call("http", "poll", owner, form(owner), 200); got != report {
+		t.Fatal("report changed")
+	}
+	call("http", "cancel", owner, form(owner), 204)
 	start()
 	if _, err := a.db.Exec("DELETE FROM sessions"); err != nil {
 		t.Fatal(err)

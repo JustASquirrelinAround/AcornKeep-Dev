@@ -8,7 +8,7 @@
 
 ### Milestone 2B
 
-- Add Scan to the top bar. Generate scripts for Linux, macOS and Windows, review files and save individual entries. Direct return requires HTTPS and confirmation in the terminal. Offline reports work over HTTP.
+- Add Scan to the top bar. Generate scripts for Linux, macOS and Windows, review files and save individual entries. Direct return works over HTTPS or, with a warning and explicit opt-in, HTTP on a trusted local network. Confirm the destination in the terminal. Offline saving remains the default.
 
 - Add `acornkeep scan --output scan.json` for Linux. Capture readable systemd units, cron jobs and local text scripts. Report skipped paths and uncertain package ownership.
 - Write a private version 1 report with one suggestion per captured file. Grouped import and sensitive value checks are still pending.

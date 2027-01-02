@@ -75,12 +75,16 @@
       selectMachine(btn.textContent);
     };
 
-  const secure =
-    location.protocol === "https:" && /^[a-z0-9.:\[\]-]+$/i.test(location.host);
-  $("direct").disabled = !secure;
-  $("host").textContent = secure
+  const scheme = $("scan").dataset.scheme;
+  const available =
+    scheme &&
+    location.protocol === scheme + ":" &&
+    /^[a-z0-9.:\[\]-]+$/i.test(location.host);
+  $("direct").disabled = !available;
+  $("host").textContent = available
     ? location.origin
-    : "Open AcornKeep over HTTPS to send directly.";
+    : "Open AcornKeep on your local network or over HTTPS.";
+  $("allowHTTP").checked = false;
   const ids = ["jobs", "cron", "linked", "local"];
   function render() {
     error("");
@@ -134,7 +138,13 @@
     $("run").textContent = win() ? ".\\" + filename : shell + " " + filename;
     const ready = Boolean(machine && enabled.length && machine.length <= 255);
     const linked = direct() && !session;
-    $("next").disabled = !ready;
+    const unencrypted = direct() && scheme === "http";
+    $("httpWarning").hidden = !unencrypted;
+    if (!unencrypted) $("allowHTTP").checked = false;
+    $("next").disabled =
+      !ready ||
+      (direct() && !available) ||
+      (unencrypted && !$("allowHTTP").checked);
     $("next").textContent = linked
       ? "Create link"
       : direct()
@@ -163,6 +173,11 @@
       PACKAGE: distros[distro],
       INIT: alpine ? "openrc" : distros[distro] ? "systemd" : "auto",
       HOST: location.host,
+      SCHEME: scheme,
+      CONNECTION: scheme === "http" ? "HTTPConnection" : "HTTPSConnection",
+      WARNING: unencrypted
+        ? "HTTP is unencrypted. Anyone intercepting this transfer can read or change the files. "
+        : "",
       KEY: session?.key || "CREATE_LINK_FIRST",
       SOURCES: win()
         ? enabled.map((s) => "'" + s + "'").join(", ")
@@ -211,6 +226,8 @@
     if (!e.target.closest("dialog")) {
       downloaded = false;
       render();
+      if (e.target === $("direct") && !$("httpWarning").hidden)
+        $("httpWarning").scrollIntoView({ block: "nearest" });
     }
   };
   $("jump").onchange = () => {
@@ -241,7 +258,11 @@
   async function api(action, id = "") {
     const response = await fetch("/scan/" + action, {
       method: "POST",
-      body: new URLSearchParams({ csrf, id }),
+      body: new URLSearchParams({
+        csrf,
+        id,
+        allowHTTP: action === "start" && $("allowHTTP").checked ? "yes" : "no",
+      }),
     });
     if (!response.ok)
       throw Error(
@@ -249,7 +270,7 @@
           ? "The link expired or was canceled. Create a new one."
           : response.status === 429
             ? "Too many active scans. Cancel one or wait for it to expire."
-            : "Check your connection and sign in again over HTTPS.",
+            : "Check your connection and sign in again.",
       );
     return response.status === 204 ? null : response.json();
   }
@@ -262,6 +283,7 @@
     clearInterval(interval);
     const old = session;
     session = null;
+    $("allowHTTP").checked = false;
     if (old)
       api("cancel", old.id).catch(() =>
         error(
@@ -352,7 +374,8 @@
       ? "Confirm the destination"
       : "Open the report";
     $("resultHelp").textContent = direct()
-      ? "Check that the script asks to send to " +
+      ? (scheme === "http" ? "HTTP is unencrypted. " : "") +
+        "Check that the script asks to send to " +
         location.origin +
         ". This page opens your report automatically."
       : "Save scan.json and bring it to this device to review the files.";
