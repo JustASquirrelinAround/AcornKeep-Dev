@@ -217,8 +217,15 @@ button:disabled {
   }
   .signed .bar {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px 0;
+  }
+  .signed .bar nav {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .signed .bar nav a {
+    padding-inline: 4px;
   }
   .bar .brand {
     font-size: 19px;
