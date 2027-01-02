@@ -8,6 +8,8 @@ Keep a command, a script or a group of configuration files with the steps for se
 
 **Network access:** AcornKeep listens on all IPv4 interfaces on port 8787 by default. Before starting, restrict that port to trusted devices with your firewall. For local access only, run `ACORNKEEP_LISTEN=127.0.0.1:8787 ./acornkeep`. See [network settings](#use-another-computer) for Docker and HTTPS.
 
+[Milestone 2A design and interactive mockup](docs/import/README.md) are available for review. Scanning and importing are still in development.
+
 ## Upgrade an earlier development build
 
 Stop AcornKeep and copy the entire data directory to a safe place. Replace only the executable. Schema version 3 takes a migration snapshot to protect the new Server field. Older builds cannot open the upgraded database. Use test data during development. All entries use the same sentence layout. Permanent deletion clears the live record. Older snapshots and backups can still contain it.

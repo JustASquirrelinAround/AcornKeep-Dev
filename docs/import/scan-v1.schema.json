@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AcornKeep scan v1 (draft)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "version",
+    "scanned_at",
+    "machine",
+    "files",
+    "suggestions",
+    "issues"
+  ],
+  "properties": {
+    "format": {
+      "const": "acornkeep.scan"
+    },
+    "version": {
+      "const": 1
+    },
+    "scanned_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "machine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostname",
+        "platform"
+      ],
+      "properties": {
+        "hostname": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 255
+        },
+        "platform": {
+          "const": "Linux"
+        },
+        "os": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 255
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "path",
+          "contents",
+          "package"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "contents": {
+            "type": "string",
+            "maxLength": 1048576
+          },
+          "mode": {
+            "type": "string",
+            "pattern": "^[0-7]{4}$"
+          },
+          "owner": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 255
+          },
+          "package": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "unowned"
+            ]
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 2000
+    },
+    "suggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "type",
+          "files"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 255
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Scheduled job",
+              "Service",
+              "Script",
+              "Config change",
+              "General"
+            ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 1000
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "reason"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "binary",
+              "unreadable",
+              "packaged",
+              "too_large",
+              "unclear",
+              "link",
+              "limit"
+            ]
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 5000
+    }
+  }
+}

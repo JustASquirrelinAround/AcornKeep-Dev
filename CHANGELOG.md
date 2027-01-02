@@ -6,6 +6,10 @@
 
 - Update golang.org/x/crypto to v0.62.0 and require Go 1.27.5 or newer. Rebuild existing binaries and Docker images to apply the fixes. See the [dependency review](docs/TESTING.md#milestone-1-dependency-review).
 
+### Milestone 2A design
+
+- Add a draft scan format, machine matching rules and an interactive import review mockup with fictional data. The application is unchanged.
+
 ### Milestone 1
 
 - Link to setup steps from entry lists. Keep newly expanded results in view on phones. Simplify the active tab, machine links and step checkboxes.

@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, interactive-widget=resizes-content"
+  />
+  <title>Review import | AcornKeep mockup</title>
+  <link rel="stylesheet" href="../../web/app.css" />
+  <style>
+    @font-face {
+      font-family: Keep;
+      src: url(../../web/next.woff2);
+      font-weight: 200 800;
+    }
+    @font-face {
+      font-family: KeepMono;
+      src: url(../../web/mono.woff2);
+      font-weight: 200 800;
+    }
+    body,
+    button,
+    select,
+    input,
+    textarea {
+      font:
+        16px/1.45 Keep,
+        system-ui,
+        sans-serif;
+    }
+    body {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    .bar a {
+      cursor: default;
+    }
+    .bar .brand {
+      display: flex;
+      align-items: center;
+    }
+    .bar button {
+      font-size: 14px;
+      font-weight: 550;
+    }
+    .skip {
+      position: absolute;
+      left: -999px;
+      background: var(--ak-bg);
+      padding: 10px;
+    }
+    .skip:focus {
+      left: 0;
+      z-index: 2;
+    }
+    main {
+      width: 100%;
+      flex: 1;
+    }
+    #desktop,
+    #pane,
+    details,
+    summary {
+      min-width: 0;
+    }
+    h1 {
+      font-size: 34px;
+      margin: 0 0 6px;
+    }
+    h2,
+    h3,
+    p,
+    label {
+      margin: 0;
+    }
+    h2 {
+      font-size: 24px;
+      letter-spacing: -0.5px;
+    }
+    h3,
+    label,
+    .lead {
+      font-size: 16px;
+      font-weight: 650;
+    }
+    small,
+    .muted {
+      color: var(--ak-muted);
+      font-weight: 400;
+    }
+    small {
+      font-size: 14px;
+    }
+    .head,
+    .foot,
+    .tools,
+    .row,
+    .inspect,
+    summary,
+    .msg,
+    .buttons {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .head,
+    .tools {
+      justify-content: space-between;
+    }
+    #create {
+      margin: 0 0 20px;
+      max-width: 360px;
+      margin-left: auto;
+    }
+    .head {
+      align-items: end;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+    .head label {
+      width: 255px;
+      gap: 4px;
+    }
+    select {
+      padding: 8px 12px;
+      min-height: 44px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 36%) minmax(0, 1fr);
+      border-top: 1px solid var(--ak-app-control);
+    }
+    #list {
+      border-right: 1px solid var(--ak-app-border);
+      min-width: 0;
+    }
+    .tools {
+      height: 56px;
+      padding: 0 12px;
+    }
+    main .bare {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--ak-accent);
+      min-height: 44px;
+      font-weight: 550;
+      font-size: 15px;
+    }
+    main .bare:hover {
+      text-decoration: underline;
+    }
+    .row {
+      gap: 0;
+      border-top: 1px solid var(--ak-app-border);
+    }
+    .row:hover,
+    .row.current {
+      background: var(--ak-app-command);
+    }
+    .row.current {
+      box-shadow: inset 3px 0 var(--ak-accent);
+    }
+    .row label {
+      display: grid;
+      place-items: center;
+      min-width: 46px;
+      align-self: stretch;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--ak-app-solid);
+      cursor: pointer;
+      margin: 0;
+    }
+    main button.inspect {
+      padding: 13px 12px 13px 2px;
+      text-align: left;
+      background: none;
+      border: 0;
+      justify-content: space-between;
+      flex: 1;
+      min-width: 0;
+      color: inherit;
+      border-radius: 0;
+    }
+    .inspect strong {
+      font-size: 17px;
+      font-weight: 640;
+    }
+    .inspect small {
+      display: block;
+      margin-top: 2px;
+    }
+    .inspect > svg,
+    summary > svg:last-child {
+      color: var(--ak-muted);
+    }
+    .current .inspect > svg {
+      color: var(--ak-accent);
+    }
+    #pane {
+      padding: 20px 0 10px clamp(22px, 3.2vw, 48px);
+    }
+    #pane label {
+      display: block;
+      margin: 20px 0;
+    }
+    #pane textarea {
+      margin-top: 6px;
+      min-height: 68px;
+      padding: 9px 12px;
+    }
+    details {
+      padding: 0;
+    }
+    summary {
+      cursor: pointer;
+      list-style: none;
+      min-height: 48px;
+      font-weight: 550;
+      justify-content: start;
+      padding: 8px 0;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary > svg:last-child {
+      margin-left: auto;
+    }
+    details[open] > summary > svg:last-child {
+      transform: rotate(90deg);
+    }
+    #files details {
+      border-top: 1px solid var(--ak-app-border);
+    }
+    #files {
+      margin-top: 6px;
+    }
+    #files summary {
+      font:
+        14px/1.5 KeepMono,
+        monospace;
+    }
+    #files summary span {
+      min-width: 0;
+    }
+    #files summary > svg:first-child {
+      color: var(--ak-accent);
+    }
+    pre {
+      background: var(--ak-app-command);
+      color: var(--ak-text);
+      padding: 12px 14px;
+      font:
+        14px/1.5 KeepMono,
+        monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      margin: 7px 0 14px;
+      border: 0;
+      border-radius: 6px;
+      max-height: 158px;
+      overflow: auto;
+    }
+    .msg {
+      color: var(--ak-accent);
+      font-size: 14px;
+      gap: 6px;
+      font-weight: 570;
+      margin-top: 4px;
+    }
+    .msg svg {
+      width: 16px;
+      height: 16px;
+    }
+    #skips {
+      border-top: 1px solid var(--ak-app-border);
+      padding: 0 12px;
+    }
+    #skips summary {
+      font-size: 15px;
+      color: var(--ak-muted);
+    }
+    #skips p {
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+    code {
+      font:
+        14px KeepMono,
+        monospace;
+    }
+    footer {
+      position: sticky;
+      bottom: 0;
+      background: var(--ak-bg);
+      border-top: 1px solid var(--ak-app-border);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .foot {
+      max-width: 1210px;
+      margin: auto;
+      padding: 14px clamp(24px, 5vw, 80px);
+    }
+    .buttons {
+      margin-left: auto;
+      justify-content: end;
+    }
+    button {
+      min-height: 44px;
+      font-weight: 600;
+    }
+    button.primary:disabled {
+      color: var(--ak-muted);
+      background: var(--ak-app-border);
+    }
+    dialog {
+      max-width: min(480px, 94vw);
+      color: inherit;
+      background: var(--ak-bg);
+      border: 1px solid var(--ak-app-control);
+      border-radius: 9px;
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #170b0877;
+    }
+    dialog p,
+    dialog ul {
+      margin: 14px 0;
+    }
+    dialog .buttons {
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    html {
+      scroll-padding-block: 12px 95px;
+    }
+    @media (max-width: 1020px) {
+      .bar {
+        padding-inline: 16px;
+        gap: 8px;
+      }
+      .signed .bar :is(nav a, button) {
+        padding-inline: 7px;
+      }
+      .bar nav svg,
+      .account svg {
+        display: none;
+      }
+    }
+    @media (max-width: 810px) {
+      .signed .bar {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 4px 0;
+        padding: 8px 14px;
+      }
+      .bar .new {
+        justify-self: end;
+      }
+      main {
+        padding: 20px 16px;
+      }
+      h1 {
+        font-size: 28px;
+      }
+      .head {
+        margin-bottom: 16px;
+        gap: 14px;
+      }
+      .head label {
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        gap: 12px;
+      }
+      .grid {
+        display: block;
+      }
+      #list {
+        border: none;
+      }
+      #pane {
+        padding: 14px 4px;
+      }
+      #pane h2,
+      #pane h2 + p {
+        display: none;
+      }
+      #pane label {
+        margin: 0 0 18px;
+      }
+      .current .inspect > svg {
+        transform: rotate(90deg);
+      }
+      .foot {
+        padding: 10px 14px;
+        gap: 6px;
+      }
+      .buttons {
+        gap: 6px;
+      }
+      .foot button {
+        font-size: 15px;
+        padding-inline: 10px;
+      }
+      .foot small {
+        font-size: 12px;
+        line-height: 1.2;
+      }
+      .foot small span {
+        display: none;
+      }
+      #count {
+        font-size: 14px;
+      }
+      html {
+        scroll-padding-bottom: 80px;
+      }
+    }
+    @media (max-width: 410px) {
+      .signed .bar {
+        padding-inline: 8px;
+      }
+      .signed .bar :is(nav a, button) {
+        padding-inline: 4px;
+        font-size: 13px;
+      }
+      .bar nav,
+      .account {
+        gap: 0;
+      }
+      .foot {
+        padding-inline: 9px;
+      }
+      .foot button {
+        padding-inline: 7px;
+        font-size: 14px;
+      }
+    }
+  </style>
+  <body class="signed">
+    <a class="skip" href="#review">Skip to review</a>
+    <svg class="symbols" aria-hidden="true">
+      <defs>
+        <symbol id="book" viewBox="0 0 24 24">
+          <path
+            d="M6 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3M3 18q0-3 3-3h14M8 3v12"
+          />
+        </symbol>
+        <symbol id="archive" viewBox="0 0 24 24">
+          <path d="M2 4h20v5H2zM4 9v12h16V9m-11 5h6" />
+        </symbol>
+        <symbol id="copy" viewBox="0 0 24 24">
+          <rect x="8" y="8" width="13" height="13" rx="2" />
+          <path d="M15 5V3H3v12h2" />
+        </symbol>
+        <symbol id="plus" viewBox="0 0 24 24">
+          <path d="M5 12h14M12 5v14" />
+        </symbol>
+        <symbol id="moon" viewBox="0 0 24 24">
+          <path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z" />
+        </symbol>
+        <symbol id="search" viewBox="0 0 24 24">
+          <circle cx="10" cy="10" r="7" />
+          <path d="m15 15 6 6" />
+        </symbol>
+        <symbol id="exit" viewBox="0 0 24 24">
+          <path d="M10 3H3v18h7m-1-9h12m-5-5 5 5-5 5" />
+        </symbol>
+        <symbol id="import" viewBox="0 0 24 24">
+          <path d="M12 3v13m-5-5 5 5 5-5M3 16v5h18v-5" />
+        </symbol>
+        <symbol id="file" viewBox="0 0 24 24">
+          <path d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h4" />
+        </symbol>
+        <symbol id="warn" viewBox="0 0 24 24">
+          <path d="M12 3 2 21h20zM12 10v4m0 3v.2" />
+        </symbol>
+        <symbol id="arrow" viewBox="0 0 24 24">
+          <path d="m9 6 6 6-6 6" />
+        </symbol>
+      </defs>
+    </svg>
+    <header class="topbar">
+      <div class="bar">
+        <a class="brand"
+          ><svg viewBox="0 0 36 40" aria-hidden="true">
+            <g transform="rotate(20 18 20)">
+              <path
+                fill="currentColor"
+                stroke="none"
+                d="M5 19Q18 16 31 19C31 34 21 33 18 38C15 33 5 34 5 19"
+              />
+              <path
+                d="M3 16Q3 6 18 6T33 16Q18 12 3 16ZM18 6Q18 2 22 1"
+                stroke-width="3"
+              />
+              <path stroke="var(--ak-acorn-detail)" d="M10 22q0 4 4 7" />
+            </g></svg
+          >AcornKeep</a
+        >
+        <a class="button primary new"
+          ><svg aria-hidden="true"><use href="#plus" /></svg>New Entry</a
+        >
+        <nav aria-label="Notebook">
+          <a
+            ><svg aria-hidden="true"><use href="#book" /></svg>Entries</a
+          >
+          <a
+            ><svg aria-hidden="true"><use href="#archive" /></svg>Archive</a
+          >
+          <a aria-current="page"
+            ><svg aria-hidden="true"><use href="#import" /></svg>Import</a
+          >
+        </nav>
+        <div class="account">
+          <button id="theme">
+            <svg aria-hidden="true"><use href="#moon" /></svg
+            ><span>Dark mode</span>
+          </button>
+
+          <form>
+            <button disabled>
+              <svg aria-hidden="true"><use href="#exit" /></svg>Sign out
+            </button>
+          </form>
+        </div>
+      </div>
+    </header>
+    <main id="review">
+      <div class="head">
+        <div>
+          <h1>Review import</h1>
+          <p class="muted">Scanned nas-01 on 18 June 2026 at 09:42 UTC</p>
+        </div>
+        <label
+          >Machine<select id="machine">
+            <option>nas-01</option>
+            <option>office-nas</option>
+            <option value="">Add a machine…</option>
+          </select></label
+        >
+      </div>
+      <label id="create" hidden
+        >New machine name<input maxlength="255" autocomplete="off"
+      /></label>
+      <div class="grid">
+        <div id="list">
+          <div class="tools">
+            <h2 class="lead">Suggested entries</h2>
+            <button class="bare" id="all">Select all</button>
+          </div>
+          <div id="rows"></div>
+          <details id="skips">
+            <summary>
+              3 skipped files<svg aria-hidden="true"><use href="#arrow" /></svg>
+            </summary>
+          </details>
+        </div>
+        <div id="desktop">
+          <section id="pane" aria-labelledby="title">
+            <h2 id="title"></h2>
+            <p class="muted" id="meta"></p>
+            <label
+              >What is this for? <span class="muted">(optional)</span>
+              <textarea
+                rows="2"
+                placeholder="Add a note about this setup"
+              ></textarea>
+            </label>
+            <h3>Files</h3>
+            <div id="files"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer>
+      <div class="foot">
+        <div>
+          <strong id="count" role="status"></strong
+          ><small>Preview only<span>. Nothing will be saved.</span></small>
+        </div>
+        <div class="buttons">
+          <button id="cancel">Cancel</button
+          ><button class="primary" id="go" disabled>Import selected</button>
+        </div>
+      </div>
+    </footer>
+    <dialog aria-labelledby="question">
+      <h2 id="question"></h2>
+      <div id="summary"></div>
+      <div class="buttons">
+        <button id="back">Back</button
+        ><button class="primary" id="confirm"></button>
+      </div>
+    </dialog>
+    <script id="fixture" type="application/json">
+      {
+        "format": "acornkeep.scan",
+        "version": 1,
+        "scanned_at": "2026-06-18T09:42:00Z",
+        "machine": {
+          "hostname": "nas-01",
+          "platform": "Linux",
+          "os": "Debian 13"
+        },
+        "files": [
+          {
+            "id": "timer",
+            "path": "/etc/systemd/system/photos.timer",
+            "contents": "[Unit]\nDescription=Back up photos every night\n\n[Timer]\nOnCalendar=*-*-* 02:00:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n",
+            "mode": "0644",
+            "owner": "root",
+            "package": "unowned"
+          },
+          {
+            "id": "service",
+            "path": "/etc/systemd/system/photos.service",
+            "contents": "[Unit]\nDescription=Nightly photo backup\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/photos.sh\n",
+            "mode": "0644",
+            "owner": "root",
+            "package": "unowned"
+          },
+          {
+            "id": "photos",
+            "path": "/usr/local/bin/photos.sh",
+            "contents": "#!/bin/sh\nrsync -a /srv/photos/ /mnt/backup/photos/\n",
+            "mode": "0755",
+            "owner": "root",
+            "package": "unowned"
+          },
+          {
+            "id": "reports",
+            "path": "/etc/cron.d/disk-report",
+            "contents": "15 7 * * 1 root /usr/local/sbin/disk-report.sh\n",
+            "mode": "0644",
+            "owner": "root",
+            "package": "unowned"
+          },
+          {
+            "id": "disk",
+            "path": "/usr/local/sbin/disk-report.sh",
+            "contents": "#!/bin/sh\ndf -h /srv\n",
+            "mode": "0750",
+            "owner": "root",
+            "package": "unowned"
+          },
+          {
+            "id": "sync",
+            "path": "/etc/systemd/system/calendar.service",
+            "contents": "[Unit]\nDescription=Sync calendar\n\n[Service]\nEnvironment=API_TOKEN=EXAMPLE_ONLY\nExecStart=/opt/calendar/sync\n",
+            "mode": "0600",
+            "owner": "root",
+            "package": "unowned"
+          },
+          {
+            "id": "check",
+            "path": "/usr/local/bin/check-share.sh",
+            "contents": "#!/bin/sh\r\nmountpoint /mnt/share\r\n",
+            "mode": "0755",
+            "owner": "alex",
+            "package": "unknown"
+          },
+          {
+            "id": "index",
+            "path": "/etc/cron.weekly/media-index",
+            "contents": "#!/bin/sh\nfind /srv/media -type f -print\n",
+            "mode": "0755",
+            "owner": "root",
+            "package": "unowned"
+          }
+        ],
+        "suggestions": [
+          {
+            "title": "Nightly photo backup",
+            "type": "Scheduled job",
+            "files": ["timer", "service", "photos"]
+          },
+          {
+            "title": "Weekly disk report",
+            "type": "Scheduled job",
+            "files": ["reports", "disk"]
+          },
+          {
+            "title": "Calendar sync",
+            "type": "Service",
+            "files": ["sync"]
+          },
+          {
+            "title": "Check shared drive",
+            "type": "Script",
+            "files": ["check"]
+          },
+          {
+            "title": "Media index",
+            "type": "Scheduled job",
+            "files": ["index"]
+          }
+        ],
+        "issues": [
+          {
+            "path": "/opt/calendar/sync",
+            "reason": "binary"
+          },
+          {
+            "path": "/etc/cron.d/maintenance",
+            "reason": "unreadable"
+          },
+          {
+            "path": "/etc/cron.daily/logrotate",
+            "reason": "packaged"
+          }
+        ]
+      }
+    </script>
+    <script>
+      const $ = (selector) => document.querySelector(selector);
+      const scan = JSON.parse($("#fixture").textContent);
+      const items = scan.suggestions;
+      const narrow = matchMedia("(max-width:810px)");
+      const pane = $("#pane");
+      const modal = $("dialog");
+      const boxes = [],
+        rows = [],
+        notes = items.map(() => "");
+      let current = 0;
+      function make(tag, text, parent, cls = "") {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        el.className = cls;
+        parent.append(el);
+        return el;
+      }
+      function icon(name, parent) {
+        const svg = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          "svg",
+        );
+        const use = document.createElementNS(svg.namespaceURI, "use");
+        use.setAttribute("href", "#" + name);
+        svg.setAttribute("aria-hidden", "true");
+        svg.append(use);
+        parent.append(svg);
+      }
+      function warn(parent, message) {
+        const line = make("span", "", parent, "msg");
+        icon("warn", line);
+        make("span", message, line);
+      }
+      function theme(dark) {
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        $("#theme span").textContent = dark ? "Light mode" : "Dark mode";
+      }
+      theme(matchMedia("(prefers-color-scheme:dark)").matches);
+      $("#theme").onclick = () =>
+        theme(document.documentElement.dataset.theme !== "dark");
+      function selected() {
+        return items.filter((_, i) => boxes[i].checked);
+      }
+      function update() {
+        const n = selected().length;
+        $("#count").textContent = n + " of " + items.length + " selected";
+        $("#go").disabled = !n;
+        $("#all").textContent =
+          n === items.length ? "Clear selection" : "Select all";
+      }
+      $("#all").onclick = () => {
+        const check = selected().length !== items.length;
+        boxes.forEach((box) => (box.checked = check));
+        update();
+      };
+      $("#machine").onchange = () => {
+        $("#create").hidden = !!$("#machine").value;
+        if (!$("#create").hidden) $("#create input").focus();
+      };
+      function position() {
+        const phone = narrow.matches;
+        rows.forEach((row, i) => {
+          row.classList.toggle("current", current === i);
+          const btn = row.querySelector("button");
+          btn.removeAttribute(phone ? "aria-current" : "aria-expanded");
+          btn.setAttribute(
+            phone ? "aria-expanded" : "aria-current",
+            String(i === current),
+          );
+        });
+        pane.hidden = current < 0;
+        if (phone && current >= 0) rows[current].after(pane);
+        else $("#desktop").append(pane);
+      }
+      function inspect(i) {
+        current = i;
+        position();
+        if (i < 0) return;
+        const item = items[i];
+        $("#title").textContent = item.title;
+        $("#meta").textContent = item.type + " on " + scan.machine.platform;
+        $("textarea").value = notes[i];
+        $("#pane h3").textContent =
+          item.files.length === 1 ? "1 file" : item.files.length + " files";
+        $("#files").replaceChildren();
+        item.files.forEach((id, index) => {
+          const file = scan.files.find((f) => f.id === id);
+          const detail = make("details", "", $("#files"));
+          detail.open = !index;
+          const line = make("summary", "", detail);
+          icon("file", line);
+          make("span", file.path, line);
+          icon("arrow", line);
+          make(
+            "small",
+            "Owner " + file.owner + " · Permissions " + file.mode,
+            detail,
+          );
+          if (file.package === "unknown")
+            make(
+              "p",
+              "Could not check whether a package installed this file.",
+              detail,
+            );
+          if (id === "sync")
+            warn(detail, "Possible token on line 5. Review before importing.");
+          const pre = make("pre", file.contents, detail);
+          pre.tabIndex = 0;
+        });
+      }
+      $("textarea").oninput = (event) => (notes[current] = event.target.value);
+      items.forEach((item, i) => {
+        const row = make("div", "", $("#rows"), "row");
+        rows.push(row);
+        const box = make("input", "", make("label", "", row));
+        box.type = "checkbox";
+        box.setAttribute("aria-label", "Import " + item.title);
+        box.onchange = update;
+        boxes.push(box);
+        const btn = make("button", "", row, "inspect");
+        const text = make("span", "", btn);
+        make("strong", item.title, text);
+        make(
+          "small",
+          item.type +
+            " · " +
+            item.files.length +
+            (item.files.length === 1 ? " file" : " files"),
+          text,
+        );
+        if (item.files.includes("sync")) warn(text, "Possible token");
+        icon("arrow", btn);
+        btn.onclick = () => {
+          inspect(narrow.matches && current === i ? -1 : i);
+          row.scrollIntoView({ block: "nearest" });
+        };
+      });
+      for (const issue of scan.issues) {
+        const line = make("p", "", $("#skips"));
+        make("code", issue.path, line);
+        make(
+          "small",
+          {
+            binary: "Binary file",
+            unreadable: "Permission denied",
+            packaged: "Installed by a package",
+          }[issue.reason],
+          line,
+        );
+      }
+      narrow.onchange = () => inspect(current < 0 ? 0 : current);
+      function ask(cancel) {
+        const dest = $("#machine").value || $("#create input").value.trim();
+        const list = selected();
+        if (!cancel && !$("#machine").value) {
+          const field = $("#create input");
+          field.setCustomValidity(
+            !dest
+              ? "Enter a machine name."
+              : ["nas-01", "office-nas"].includes(dest.toLowerCase())
+                ? "Choose this machine from the list."
+                : "",
+          );
+          if (!field.reportValidity()) return;
+        }
+        const summary = $("#summary");
+        summary.replaceChildren();
+        $("#question").textContent = cancel
+          ? "Discard this review?"
+          : "Import to " + dest + "?";
+        if (!cancel) {
+          const ul = make("ul", "", summary);
+          list.forEach((item) => make("li", item.title, ul));
+          if (list.some((item) => item.files.includes("sync")))
+            warn(summary, "Calendar sync may contain a token on line 5.");
+        }
+        make(
+          "p",
+          cancel
+            ? "Your selections and notes will be cleared."
+            : "This is a preview. No entries will be saved.",
+          summary,
+        );
+        $("#back").textContent = "Back";
+        $("#confirm").hidden = false;
+        $("#confirm").textContent = cancel ? "Discard" : "Preview import";
+        $("#confirm").onclick = () => {
+          if (cancel) {
+            modal.close();
+            notes.fill("");
+            boxes.forEach((box) => (box.checked = false));
+            $("#machine").selectedIndex = 0;
+            $("#create input").value = "";
+            $("#create").hidden = true;
+            update();
+            inspect(narrow.matches ? -1 : 0);
+            $("#all").focus();
+            return;
+          }
+          $("#question").textContent = "Import preview";
+          summary.replaceChildren();
+          make(
+            "p",
+            list.length +
+              (list.length === 1 ? " entry would" : " entries would") +
+              " be added to " +
+              dest +
+              ". Nothing was saved.",
+            summary,
+          );
+          $("#confirm").hidden = true;
+          $("#back").textContent = "Return to review";
+          $("#back").focus();
+        };
+        modal.showModal();
+      }
+      $("#cancel").onclick = () => ask(true);
+      $("#go").onclick = () => ask(false);
+      $("#back").onclick = () => modal.close();
+      inspect(narrow.matches ? -1 : 0);
+      update();
+    </script>
+  </body>
+</html>

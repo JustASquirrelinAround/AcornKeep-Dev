@@ -30,7 +30,13 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Add a read-only CI workflow for the Go and browser checks.
 - [x] Three-step editor, recent server labels, note mode, optional command cleanup and undo.
 - [x] Local fonts, editor build verification and layout checks at 1280, 820, 390 and 320 px.
-- [ ] Owner review before Milestone 2.
+- [x] Owner authorized the Milestone 2A design.
+
+## Milestone 2A
+
+- [x] Draft the [scan format, fictional example and machine matching rules](import/README.md).
+- [x] Check the interactive review mockup on desktop and phone widths in both themes.
+- [ ] Owner review before 2B. No scanner or importer is included in this draft.
 
 ## Known limits
 
