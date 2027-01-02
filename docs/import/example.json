@@ -68,8 +68,6 @@
       "id": "index",
       "path": "/etc/cron.weekly/media-index",
       "contents": "#!/bin/sh\nfind /srv/media -type f -print\n",
-      "mode": "0755",
-      "owner": "root",
       "package": "unowned"
     }
   ],
@@ -116,7 +114,10 @@
   "issues": [
     {
       "path": "/opt/calendar/sync",
-      "reason": "binary"
+      "reason": "binary",
+      "files": [
+        "sync"
+      ]
     },
     {
       "path": "/etc/cron.d/maintenance",
@@ -125,6 +126,22 @@
     {
       "path": "/etc/cron.daily/logrotate",
       "reason": "packaged"
+    },
+    {
+      "path": "nightly task in user crontab",
+      "reason": "unclear"
+    },
+    {
+      "path": "/usr/local/bin/export.sh",
+      "reason": "too_large"
+    },
+    {
+      "path": "/usr/local/bin/latest",
+      "reason": "link"
+    },
+    {
+      "path": "/usr/local/sbin/monthly.sh",
+      "reason": "limit"
     }
   ]
 }

@@ -8,6 +8,8 @@
 
 ### Milestone 2A design
 
+- Separate machine search from naming a new machine in the mockup. Keep details visible in long lists and show missing files, editable titles and possible duplicates before confirmation.
+
 - Add a draft scan format, machine matching rules and an interactive import review mockup with fictional data. The application is unchanged.
 
 ### Milestone 1

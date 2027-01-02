@@ -8,6 +8,8 @@ import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
+from import_review import review
+
 shots = Path(os.environ.get("SCREENSHOTS", "/tmp/acornkeep-review"))
 shots.mkdir(exist_ok=True)
 address = os.environ.get("TEST_ADDRESS", "127.0.0.1:18787")
@@ -817,6 +819,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as pw:
             args=["--no-proxy-server"],
         )
         test(browser, code)
+        review(browser)
         print("Browser checks passed")
     finally:
         server.terminate()

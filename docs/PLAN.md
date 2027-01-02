@@ -87,7 +87,7 @@ One entry covers one setup, such as a backup job with its timer, service and scr
 **Import:**
 1. The user uploads `scan.json`.
 2. AcornKeep lists what was found, grouped into suggested entries.
-3. The user ticks what to keep and can answer "What is this for?" for each item.
+3. The user chooses a machine, ticks what to keep, edits suggested titles and can answer "What is this for?" for each item. Show possible duplicates on that machine, including archived entries, before confirmation. Leave saved entries unchanged.
 4. AcornKeep creates the entries and links them to a system.
 
 Nothing is saved as an entry until the user confirms. Delete the uploaded scan after import, on cancel, or after 24 hours.

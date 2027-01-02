@@ -153,6 +153,12 @@
       flex-direction: column;
       max-height: min(80dvh, 560px);
     }
+    dialog button:not(.primary) {
+      border-color: var(--ak-app-control);
+    }
+    #choices button:focus-visible {
+      outline-offset: -3px;
+    }
     dialog label {
       margin-top: 12px;
     }
@@ -162,7 +168,7 @@
       padding: 4px;
       scroll-padding: 6px;
     }
-    #choices button {
+    #picker #choices button {
       width: 100%;
       border: 0;
       border-radius: 0;
@@ -172,8 +178,8 @@
       text-align: left;
       color: inherit;
     }
-    #choices button:hover,
-    #choices button:focus-visible {
+    #picker #choices button:hover,
+    #picker #choices button:focus-visible {
       background: var(--ak-app-command);
     }
     #choices button span {
@@ -185,6 +191,9 @@
     #machine-error,
     #title-error {
       color: var(--danger);
+    }
+    .bar button:disabled {
+      opacity: 1;
     }
     #pane #title {
       font-size: 16px;
@@ -564,7 +573,6 @@
         top: 0;
         max-height: calc(100dvh - var(--dock, 90px));
         overflow: auto;
-        overscroll-behavior: contain;
         padding-right: 12px;
         scroll-padding: 12px;
       }
@@ -886,123 +894,153 @@
       </div>
     </dialog>
     <script id="fixture" type="application/json">
-      {
-        "format": "acornkeep.scan",
-        "version": 1,
-        "scanned_at": "2026-06-18T09:42:00Z",
-        "machine": {
-          "hostname": "nas-01",
-          "platform": "Linux",
-          "os": "Debian 13"
-        },
-        "files": [
-          {
-            "id": "timer",
-            "path": "/etc/systemd/system/photos.timer",
-            "contents": "[Unit]\nDescription=Back up photos every night\n\n[Timer]\nOnCalendar=*-*-* 02:00:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n",
-            "mode": "0644",
-            "owner": "root",
-            "package": "unowned"
-          },
-          {
-            "id": "service",
-            "path": "/etc/systemd/system/photos.service",
-            "contents": "[Unit]\nDescription=Nightly photo backup\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/photos.sh\n",
-            "mode": "0644",
-            "owner": "root",
-            "package": "unowned"
-          },
-          {
-            "id": "photos",
-            "path": "/usr/local/bin/photos.sh",
-            "contents": "#!/bin/sh\nrsync -a /srv/photos/ /mnt/backup/photos/\n",
-            "mode": "0755",
-            "owner": "root",
-            "package": "unowned"
-          },
-          {
-            "id": "reports",
-            "path": "/etc/cron.d/disk-report",
-            "contents": "15 7 * * 1 root /usr/local/sbin/disk-report.sh\n",
-            "mode": "0644",
-            "owner": "root",
-            "package": "unowned"
-          },
-          {
-            "id": "disk",
-            "path": "/usr/local/sbin/disk-report.sh",
-            "contents": "#!/bin/sh\ndf -h /srv\n",
-            "mode": "0750",
-            "owner": "root",
-            "package": "unowned"
-          },
-          {
-            "id": "sync",
-            "path": "/etc/systemd/system/calendar.service",
-            "contents": "[Unit]\nDescription=Sync calendar\n\n[Service]\nEnvironment=API_TOKEN=EXAMPLE_ONLY\nExecStart=/opt/calendar/sync\n",
-            "mode": "0600",
-            "owner": "root",
-            "package": "unowned"
-          },
-          {
-            "id": "check",
-            "path": "/usr/local/bin/check-share.sh",
-            "contents": "#!/bin/sh\r\nmountpoint /mnt/share\r\n",
-            "mode": "0755",
-            "owner": "alex",
-            "package": "unknown"
-          },
-          {
-            "id": "index",
-            "path": "/etc/cron.weekly/media-index",
-            "contents": "#!/bin/sh\nfind /srv/media -type f -print\n",
-            "mode": "0755",
-            "owner": "root",
-            "package": "unowned"
-          }
-        ],
-        "suggestions": [
-          {
-            "title": "Nightly photo backup",
-            "type": "Scheduled job",
-            "files": ["timer", "service", "photos"]
-          },
-          {
-            "title": "Weekly disk report",
-            "type": "Scheduled job",
-            "files": ["reports", "disk"]
-          },
-          {
-            "title": "Calendar sync",
-            "type": "Service",
-            "files": ["sync"]
-          },
-          {
-            "title": "Check shared drive",
-            "type": "Script",
-            "files": ["check"]
-          },
-          {
-            "title": "Media index",
-            "type": "Scheduled job",
-            "files": ["index"]
-          }
-        ],
-        "issues": [
-          {
-            "path": "/opt/calendar/sync",
-            "reason": "binary"
-          },
-          {
-            "path": "/etc/cron.d/maintenance",
-            "reason": "unreadable"
-          },
-          {
-            "path": "/etc/cron.daily/logrotate",
-            "reason": "packaged"
-          }
-        ]
-      }
+{
+  "format": "acornkeep.scan",
+  "version": 1,
+  "scanned_at": "2026-06-18T09:42:00Z",
+  "machine": {
+    "hostname": "nas-01",
+    "platform": "Linux",
+    "os": "Debian 13"
+  },
+  "files": [
+    {
+      "id": "timer",
+      "path": "/etc/systemd/system/photos.timer",
+      "contents": "[Unit]\nDescription=Back up photos every night\n\n[Timer]\nOnCalendar=*-*-* 02:00:00\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n",
+      "mode": "0644",
+      "owner": "root",
+      "package": "unowned"
+    },
+    {
+      "id": "service",
+      "path": "/etc/systemd/system/photos.service",
+      "contents": "[Unit]\nDescription=Nightly photo backup\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/photos.sh\n",
+      "mode": "0644",
+      "owner": "root",
+      "package": "unowned"
+    },
+    {
+      "id": "photos",
+      "path": "/usr/local/bin/photos.sh",
+      "contents": "#!/bin/sh\nrsync -a /srv/photos/ /mnt/backup/photos/\n",
+      "mode": "0755",
+      "owner": "root",
+      "package": "unowned"
+    },
+    {
+      "id": "reports",
+      "path": "/etc/cron.d/disk-report",
+      "contents": "15 7 * * 1 root /usr/local/sbin/disk-report.sh\n",
+      "mode": "0644",
+      "owner": "root",
+      "package": "unowned"
+    },
+    {
+      "id": "disk",
+      "path": "/usr/local/sbin/disk-report.sh",
+      "contents": "#!/bin/sh\ndf -h /srv\n",
+      "mode": "0750",
+      "owner": "root",
+      "package": "unowned"
+    },
+    {
+      "id": "sync",
+      "path": "/etc/systemd/system/calendar.service",
+      "contents": "[Unit]\nDescription=Sync calendar\n\n[Service]\nEnvironment=API_TOKEN=EXAMPLE_ONLY\nExecStart=/opt/calendar/sync\n",
+      "mode": "0600",
+      "owner": "root",
+      "package": "unowned"
+    },
+    {
+      "id": "check",
+      "path": "/usr/local/bin/check-share.sh",
+      "contents": "#!/bin/sh\r\nmountpoint /mnt/share\r\n",
+      "mode": "0755",
+      "owner": "alex",
+      "package": "unknown"
+    },
+    {
+      "id": "index",
+      "path": "/etc/cron.weekly/media-index",
+      "contents": "#!/bin/sh\nfind /srv/media -type f -print\n",
+      "package": "unowned"
+    }
+  ],
+  "suggestions": [
+    {
+      "title": "Nightly photo backup",
+      "type": "Scheduled job",
+      "files": [
+        "timer",
+        "service",
+        "photos"
+      ]
+    },
+    {
+      "title": "Weekly disk report",
+      "type": "Scheduled job",
+      "files": [
+        "reports",
+        "disk"
+      ]
+    },
+    {
+      "title": "Calendar sync",
+      "type": "Service",
+      "files": [
+        "sync"
+      ]
+    },
+    {
+      "title": "Check shared drive",
+      "type": "Script",
+      "files": [
+        "check"
+      ]
+    },
+    {
+      "title": "Media index",
+      "type": "Scheduled job",
+      "files": [
+        "index"
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "path": "/opt/calendar/sync",
+      "reason": "binary",
+      "files": [
+        "sync"
+      ]
+    },
+    {
+      "path": "/etc/cron.d/maintenance",
+      "reason": "unreadable"
+    },
+    {
+      "path": "/etc/cron.daily/logrotate",
+      "reason": "packaged"
+    },
+    {
+      "path": "nightly task in user crontab",
+      "reason": "unclear"
+    },
+    {
+      "path": "/usr/local/bin/export.sh",
+      "reason": "too_large"
+    },
+    {
+      "path": "/usr/local/bin/latest",
+      "reason": "link"
+    },
+    {
+      "path": "/usr/local/sbin/monthly.sh",
+      "reason": "limit"
+    }
+  ]
+}
     </script>
     <script>
       const $ = (selector) => document.querySelector(selector);
@@ -1326,7 +1364,10 @@
           detail.open = !!flag || (!index && !item.files.includes("sync"));
           const line = make("summary", "", detail);
           icon("file", line);
-          make("span", file.path, line);
+          const path = make("span", "", line);
+          for (const part of file.path.split(/(?<=\/)/)) {
+            path.append(part, document.createElement("wbr"));
+          }
           icon("arrow", line);
           make(
             "small",

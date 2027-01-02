@@ -160,6 +160,16 @@
               "link",
               "limit"
             ]
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            "minItems": 1,
+            "maxItems": 2000,
+            "uniqueItems": true
           }
         }
       },

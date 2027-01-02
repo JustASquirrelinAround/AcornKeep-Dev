@@ -138,3 +138,9 @@ Check expansion with and without JavaScript, keyboard focus, special characters,
 The Chromium suite checks the active navigation fill on hover, links for one and two setup steps, the Run checkbox position, mobile search spacing, focus after expanding a machine and the underline on machine paging links.
 
 For a short-screen check, use a 320 × 750 or 390 × 750 viewport. Put at least 14 entries under one machine with other machines following it. Scroll to Show 9 more and activate it. The first added result should receive focus and remain fully visible. Tab should reach Copy on that row. Check that a setup link opens First and that returning to the list preserves the search and expanded machines.
+
+### Milestone 2A import review
+
+Run `python tests/import_review.py` with the same Playwright environment as the notebook suite. The existing CI browser run also invokes these checks. Set `IMPORT_SCREENSHOTS` to an output directory to capture the 1280 and 390 px views.
+
+The test supplies local styles, fonts and fictional scan data through Playwright. It generates 60 suggestions in memory. It checks both themes at 1280, 820, 390 and 320 px, including keyboard navigation, machine search and creation, warning details, title validation, cancellation, missing metadata, long text and narrow screens. These checks exercise the mockup only. They do not establish scanner behavior, real secret detection, screen reader compatibility or physical device support.

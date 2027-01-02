@@ -36,6 +36,7 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 
 - [x] Draft the [scan format, fictional example and machine matching rules](import/README.md).
 - [x] Check the interactive review mockup on desktop and phone widths in both themes.
+- [x] Review long scans, search or name machines without moving the list, edit titles and show omitted files and possible duplicates in the mockup.
 - [ ] Owner review before 2B. No scanner or importer is included in this draft.
 
 ## Known limits
