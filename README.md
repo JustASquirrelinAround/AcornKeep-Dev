@@ -1,6 +1,6 @@
 # AcornKeep development downloads
 
-These standalone Linux builds come from [Milestone 1 source a30dfee](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/a30dfee1fd69eb86366519bf65c5ca9ad817a533). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
+These standalone Linux builds come from [Milestone 1 source aed7f32](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/aed7f329f2472ade7bbf311713554dd2387b3383). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
 
 Run `uname -m` on your Linux computer to choose a download.
 
