@@ -8,12 +8,13 @@
     <link rel="stylesheet" href="/app.css">
     {{if .Signed}}<script defer src="/secrets.js"></script>{{end}}
     <script defer src="/app.js"></script>
-  {{if eq .Mode "scan"}}<link rel="stylesheet" href="/scan.css"><script defer src="/scan.js"></script>{{end}}</head>
+  {{if .Signed}}<link rel="stylesheet" href="/scan.css">{{end}}</head>
   <body class="{{if .Signed}}signed{{else}}guest{{end}}">
     <svg class="symbols" aria-hidden="true"><defs>
     <symbol id="book" viewBox="0 0 24 24"><path d="M6 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3M3 18q0-3 3-3h14M8 3v12"/></symbol>
     <symbol id="archive" viewBox="0 0 24 24"><path d="M2 4h20v5H2zM4 9v12h16V9m-11 5h6"/></symbol>
     <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
+    <symbol id="scan-icon" viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M2 12h20"/></symbol>
     <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
     <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></symbol>
     <symbol id="search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
@@ -21,10 +22,11 @@
   </defs></svg>
     <header class="topbar"><div class="bar">
       <a href="/" class="brand"><svg viewBox="0 0 36 40" aria-hidden="true"><g transform="rotate(20 18 20)"><path fill="currentColor" stroke="none" d="M5 19Q18 16 31 19C31 34 21 33 18 38C15 33 5 34 5 19"/><path d="M3 16Q3 6 18 6T33 16Q18 12 3 16ZM18 6Q18 2 22 1" stroke-width="3"/><path stroke="var(--ak-acorn-detail)" d="M10 22q0 4 4 7"/></g></svg>AcornKeep</a>
-      {{if .Signed}}<a class="button primary new" href="/new">{{template "icon" "plus"}}New Entry</a>
+      {{if .Signed}}
       <nav aria-label="Notebook"><a href="/" {{if and (not .Archive) (ne .Mode "scan")}}aria-current="page"{{end}}>{{template "icon" "book"}}Entries</a>
         <a href="/?archive=1" {{if .Archive}}aria-current="page"{{end}}>{{template "icon" "archive"}}Archive</a>
-        <a href="/scan" {{if eq .Mode "scan"}}aria-current="page"{{end}}>Scan</a></nav>{{end}}
+        <a href="/scan" {{if eq .Mode "scan"}}aria-current="page"{{end}}>{{template "icon" "scan-icon"}}Scan</a></nav>
+      <a class="button primary new" href="/new">{{template "icon" "plus"}}New Entry</a>{{end}}
       <div class="account">
         <button id="theme">{{template "icon" "moon"}}<span>Theme</span></button>
         {{if .Signed}}
@@ -32,7 +34,7 @@
           <button>{{template "icon" "exit"}}Sign out</button>
         </form>{{end}}</div>
     </div></header>
-    <main>
+    <main data-mode="{{.Mode}}" data-archive="{{.Archive}}" tabindex="-1">
       {{if not .Signed}}
       <form method="post" class="access" {{if .Expired}}action="/login"{{end}}>{{template "csrf" .}}
         {{if eq .Mode "setup"}}

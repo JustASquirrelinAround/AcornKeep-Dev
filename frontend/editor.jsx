@@ -31,18 +31,13 @@ import {
 import { stripPrompts, splitCommands } from "./offers.js";
 import { persist } from "./request.js";
 
-const root = document.getElementById("editor");
-const original = draft(JSON.parse(root.dataset.entry));
-const duplicate = location.pathname === "/duplicate";
-const editing = Boolean(original.ID && !duplicate);
-const options = JSON.parse(root.dataset.options);
 const short = (text) => (text?.length > 100 ? text.slice(0, 99) + "…" : text);
 const idFor = (key) =>
   typeof key === "number"
     ? "Name-" + key
     : { where: "Server-entry", notes: "Notes-entry", type: "type" }[key];
 
-function Editor() {
+function Editor({ root, original, duplicate, editing, options }) {
   const [entry, setEntry] = useState(original);
   const [step, setStep] = useState(initialStep(original, duplicate));
   const [note, setNote] = useState(
@@ -99,7 +94,7 @@ function Editor() {
     focus(id ?? [null, "Purpose-entry", "Title-entry", "extras"][next]);
   }
   useLayoutEffect(() => {
-    if (!target) return;
+    if (!target || !root.isConnected) return;
     const node = document.getElementById(target.id);
     if (!node) return;
     const control = node.matches("input,textarea,select,button")
@@ -173,7 +168,7 @@ function Editor() {
         return;
       }
       dirty.current = false;
-      location.assign(result.target);
+      savedEntry(root, result.target);
       return;
     } catch {
       setError("Could not save. Check your connection and try again.");
@@ -182,6 +177,7 @@ function Editor() {
       setBusy(false);
     }
   }
+  root.closest("main").hasDraft = () => dirty.current;
   const latest = useRef(e);
   latest.current = e;
   function keydown(event) {
@@ -252,10 +248,15 @@ function Editor() {
       dragleave: leave,
       drop,
     };
-    for (const [key, fn] of Object.entries(handlers))
-      window.addEventListener(key, fn);
+    const active = {};
+    for (const [key, fn] of Object.entries(handlers)) {
+      active[key] = (ev) => {
+        if (root.isConnected || key === "beforeunload") fn(ev);
+      };
+      window.addEventListener(key, active[key]);
+    }
     return () => {
-      for (const [key, fn] of Object.entries(handlers))
+      for (const [key, fn] of Object.entries(active))
         window.removeEventListener(key, fn);
     };
   });
@@ -792,4 +793,15 @@ function Editor() {
     </form>
   );
 }
-createRoot(root).render(<Editor />);
+globalThis.mountEditor = (pane) => {
+  const root = pane.querySelector("#editor");
+
+  const original = draft(JSON.parse(root.dataset.entry));
+  const duplicate = location.pathname === "/duplicate";
+  const editing = Boolean(original.ID && !duplicate);
+  const options = JSON.parse(root.dataset.options);
+
+  const app = createRoot(root);
+  app.render(<Editor {...{ root, original, duplicate, editing, options }} />);
+  pane.dispose = () => app.unmount();
+};

@@ -1,6 +1,7 @@
 "use strict";
-(() => {
-  const $ = (id) => document.getElementById(id);
+globalThis.mountScan = (pane) => {
+  const one = (selector) => pane.querySelector(selector);
+  const $ = (id) => one("#" + id);
   const templates = JSON.parse($("scan").dataset.scripts);
   const csrf = $("scan").dataset.csrf;
   let machine = "",
@@ -9,7 +10,7 @@
     session = null,
     interval,
     downloaded = false;
-  let choices = all("#choices button");
+  let choices = [...pane.querySelectorAll("#choices button")];
   const win = () => $("os").value === "Windows";
   const mac = () => $("os").value === "macOS";
   const direct = () => $("direct").checked;
@@ -92,7 +93,6 @@
   $("host").textContent = available
     ? location.origin
     : "Open AcornKeep on your local network or over HTTPS.";
-  $("allowHTTP").checked = false;
   const ids = ["jobs", "cron", "linked", "local"];
   function render() {
     error("");
@@ -122,7 +122,7 @@
               ? "User crontab and /etc/crontab"
               : "System schedules and your crontab",
           ],
-      ["Scripts called by these jobs", "Review recognized paths separately"],
+      ["Scripts called by these jobs", "Include recognized script paths"],
       [
         "Other local scripts",
         win()
@@ -144,15 +144,13 @@
     $("filename").textContent = filename;
     $("downloadScript").textContent = "Download " + ext;
     $("run").textContent = win() ? ".\\" + filename : shell + " " + filename;
+    numberLines($("run"));
     const ready = Boolean(machine && enabled.length && machine.length <= 255);
     const linked = direct() && !session;
     const unencrypted = direct() && scheme === "http";
     $("httpWarning").hidden = !unencrypted;
-    if (!unencrypted) $("allowHTTP").checked = false;
-    $("next").disabled =
-      !ready ||
-      (direct() && !available) ||
-      (unencrypted && !$("allowHTTP").checked);
+
+    $("next").disabled = !ready || (direct() && !available);
     $("next").textContent = linked
       ? "Create link"
       : direct()
@@ -171,8 +169,14 @@
       ? linked
         ? "Create a private link to enable copying and downloading."
         : "Keep this tab open and the script private. The key works once for 30 minutes. You confirm before sending."
-      : "The script asks before saving scan.json. Keep it private. Files may contain passwords.";
+      : "The script saves scan.json in the current folder. Keep it private.";
     const vars = {
+      MANUAL: win()
+        ? "$" + $("manual").checked
+        : $("manual").checked
+          ? "True"
+          : "False",
+      DIRECT: win() ? "$" + direct() : direct() ? "True" : "False",
       NAME: win()
         ? Array.from(new TextEncoder().encode(machine)).join(",")
         : JSON.stringify(machine).slice(1, -1),
@@ -183,9 +187,7 @@
       HOST: location.host,
       SCHEME: scheme,
       CONNECTION: scheme === "http" ? "HTTPConnection" : "HTTPSConnection",
-      WARNING: unencrypted
-        ? "HTTP is unencrypted. Anyone intercepting this transfer can read or change the files. "
-        : "",
+      WARNING: unencrypted ? "HTTP is unencrypted. " : "",
       KEY: session?.key || "CREATE_LINK_FIRST",
       SOURCES: win()
         ? enabled.map((s) => "'" + s + "'").join(", ")
@@ -226,8 +228,8 @@
           add($("jump"), "option", i ? line.slice(2) : "Start").value = i;
       });
     $("code").scrollTop = 0;
-    one("#editor .copy").dataset.copy = JSON.stringify(script);
-    one("#editor .copy").disabled = $("downloadScript").disabled =
+    one("#scriptEditor .copy").dataset.copy = JSON.stringify(script);
+    one("#scriptEditor .copy").disabled = $("downloadScript").disabled =
       !ready || linked;
   }
   $("settings").onchange = (e) => {
@@ -247,10 +249,10 @@
     pre.focus({ preventScroll: true });
   };
   $("expand").onclick = $("again").onclick = () => {
-    $("full").append($("editor"));
+    $("full").append($("scriptEditor"));
     $("full").showModal();
   };
-  $("full").onclose = () => $("privacy").before($("editor"));
+  $("full").onclose = () => $("privacy").before($("scriptEditor"));
   function download(text, name) {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
@@ -262,14 +264,18 @@
     download(script, filename);
     downloaded = true;
   };
-  one("#editor .copy").addEventListener("click", () => (downloaded = false));
+  one("#scriptEditor .copy").addEventListener(
+    "click",
+    () => (downloaded = false),
+  );
   async function api(action, id = "") {
     const response = await fetch("/scan/" + action, {
       method: "POST",
       body: new URLSearchParams({
         csrf,
         id,
-        allowHTTP: action === "start" && $("allowHTTP").checked ? "yes" : "no",
+        allowHTTP:
+          action === "start" && direct() && scheme === "http" ? "yes" : "no",
       }),
     });
     if (!response.ok)
@@ -285,13 +291,13 @@
   function screen(id) {
     for (const part of ["setup", "waiting", "results", "success"])
       $(part).hidden = id !== part;
-    window.scrollTo(0, 0);
+    if (pane.isConnected) window.scrollTo(0, 0);
+    else pane.savedScroll = 0;
   }
   function clear() {
     clearInterval(interval);
     const old = session;
     session = null;
-    $("allowHTTP").checked = false;
     if (old)
       api("cancel", old.id).catch(() =>
         error(
@@ -378,15 +384,17 @@
       " Open " +
       (win() ? "PowerShell" : "a terminal") +
       " there and run this command as your usual user.";
+    $("selectionHelp").textContent = $("manual").checked
+      ? "Enter file numbers separated by spaces. Press Enter to skip a list."
+      : "The script includes files from the sources you chose.";
     $("resultTitle").textContent = direct()
       ? "Confirm the destination"
       : "Open the report";
     $("resultHelp").textContent = direct()
-      ? (scheme === "http" ? "HTTP is unencrypted. " : "") +
-        "Check that the script asks to send to " +
+      ? "Check the file list and destination (" +
         location.origin +
-        ". This page opens your report automatically."
-      : "Save scan.json and bring it to this device to review the files.";
+        "). Type y to send or view to inspect the report first."
+      : "The script saves scan.json in the current folder. Open it here to review the files.";
     $("loadFile").hidden = direct();
   };
   $("openFile").onclick = $("loadFile").onclick = () => $("reportFile").click();
@@ -723,7 +731,9 @@
         if (f.path.startsWith("crontab:") || f.path === "User crontab")
           notes.push("Original path unknown");
         if (notes.length) add(summary, "small", notes.join(" · "));
-        add(file, "pre", f.contents).tabIndex = 0;
+        const pre = add(file, "pre", f.contents);
+        pre.tabIndex = 0;
+        numberLines(pre);
         file.open = f === d.members[0];
       }
       inspect.scrollTop = 0;
@@ -889,6 +899,7 @@
         }
         const saved = await response.json();
         finish();
+        invalidateLists();
         screen("success");
         $("savedCount").textContent =
           saved.length +
@@ -908,7 +919,7 @@
         busy = $("saveBatch").disabled = $("back").disabled = false;
       }
     };
-    one("#results h1").focus();
+    if (pane.isConnected) one("#results h1").focus();
   }
   function parseReport(raw) {
     const report = JSON.parse(raw, (_, value) => {
@@ -935,4 +946,4 @@
     return report;
   }
   selectMachine(choices[0]?.textContent || "");
-})();
+};

@@ -15,19 +15,19 @@
 <fieldset id="scope"><legend>What to include</legend>
 {{range $id := .ScanOptions}}<label><input type="checkbox" checked id="{{$id}}"><span></span></label>{{end}}
 </fieldset>
+<details class="scan-options"><summary>Scan options</summary>
+<label><input type="checkbox" id="manual">Choose individual files in the terminal</label></details>
 <fieldset><legend>Where should the results go?</legend>
 <label><input type="radio" name="dest" id="direct"><span>Send to AcornKeep<small id="host"></small></span></label>
 <div id="httpWarning" hidden>
-<strong>HTTP is unencrypted</strong>
-<p>Someone on the network could read or change the script, upload key or files. Use HTTPS or save locally for sensitive files.</p>
-<label><input type="checkbox" id="allowHTTP" autocomplete="off"><span>I trust this network and want to use HTTP for this scan.</span></label>
+HTTP is unencrypted. Use it only on a trusted network.
 </div>
 <label><input type="radio" name="dest" id="offline" checked><span>Save on the machine<small>Open scan.json here to review it.</small></span></label>
 </fieldset>
 </div>
 <section class="script-pane">
 <div class="scan-head"><h2>Script preview</h2><button id="expand">Full screen</button></div>
-<div id="editor">
+<div id="scriptEditor">
 <div class="scan-head"><code id="filename"></code><select id="jump" aria-label="Jump to section"></select></div>
 <pre id="code" tabindex="0"></pre>
 <div class="actions"><button class="copy" data-copy="null">{{template "icon" "copy"}}<span>Copy script</span></button><button id="downloadScript">Download</button></div>
@@ -44,7 +44,7 @@
 <div class="scan-grid"><div>
 <h2 id="machineTitle"></h2>
 <p id="instructions"></p><pre id="run"></pre>
-<p>Enter the numbers of the files to include. Check for passwords or keys before confirming.</p>
+<p id="selectionHelp"></p>
 <div class="actions"><button id="again">View script</button><button id="cancelScan">Cancel scan</button></div>
 </div><div><h2 id="resultTitle"></h2><p id="resultHelp"></p><button id="loadFile">Open scan.json</button></div></div>
 </section>

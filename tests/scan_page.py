@@ -20,13 +20,16 @@ def scan_page(p, base):
         assert file.suggested_filename.endswith("." + ext)
         script = file.path().read_text()
         assert script == p.text_content("#code")
+        assert "Save scan.json here?" not in script
+        assert "Show the exact JSON" not in script
+        assert ("$manual = $false" if os == "Windows" else "manual = False") in script
         assert "Bearer" not in script and "/scan/receive" not in script
         if os != "Windows":
             subprocess.run(["sh", "-n"], input=script, text=True, check=True)
             code = script.split("<<'ACORNKEEP_PY'\n")[1].split("\nACORNKEEP_PY")[0]
             compile(code, "scan.py", "exec")
         p.check("#direct")
-        assert p.is_visible("#httpWarning") and p.is_disabled("#next")
+        assert p.is_visible("#httpWarning") and p.is_enabled("#next")
         generated = p.text_content("#code")
         assert "HTTP is unencrypted" in generated and "https://" not in generated
         assert (
@@ -34,16 +37,28 @@ def scan_page(p, base):
             if os == "Windows"
             else "http.client.HTTPConnection(" in generated
         )
-        p.check("#allowHTTP")
+
         assert p.is_enabled("#next")
         p.check("#offline")
-        assert not p.is_checked("#allowHTTP")
+        assert p.is_hidden("#httpWarning")
     p.check("#direct")
-    p.check("#allowHTTP")
+
     p.click("#next")
+    p.wait_for_selector("#cancelLink")
+    live = p.text_content("#code")
+    p.click('nav a[href="/"]')
+    p.fill("[name=q]", "retained")
+    p.click('nav a[href*="archive"]')
+    p.wait_for_selector('main[data-archive="true"]')
+    p.click('nav a[href="/scan"]')
+    assert p.text_content("#code") == live
     p.click("#cancelLink")
-    assert not p.is_checked("#allowHTTP") and p.is_disabled("#next")
+    assert p.is_enabled("#next")
     p.check("#offline")
+    p.click(".scan-options summary")
+    p.check("#manual")
+    assert "manual = True" in p.text_content("#code")
+    p.uncheck("#manual")
     p.select_option("#distro", "Alpine Linux")
     assert 'package_tool = "apk"' in p.text_content("#code")
     p.uncheck("#cron")
@@ -82,6 +97,7 @@ def scan_page(p, base):
     flagged = rows.nth(2)
     assert "Check for secrets" in flagged.inner_text()
     flagged.locator("button").click()
+    assert "API_TOKEN" in p.text_content('#inspect [data-line="5"]')
     warning = p.inner_text("#inspect .secret-warning")
     assert "Possible token on line 5" in warning and "EXAMPLE_ONLY" not in warning
     assert p.is_disabled("#import")
@@ -105,6 +121,11 @@ def scan_page(p, base):
     rows.first.locator("button").click()
     assert p.input_value("#purpose") == "Photo archive"
     rows.first.locator("input").check()
+    p.click('nav a[href="/"]')
+    assert p.input_value("[name=q]") == "retained"
+    p.click('nav a[href="/scan"]')
+    assert p.input_value("#purpose") == "Photo archive"
+    assert rows.first.locator("input").is_checked()
     p.click("#import")
     assert "My backup" in p.inner_text("#selection")
     p.press("#saveBatch", "Escape")

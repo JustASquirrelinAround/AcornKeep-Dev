@@ -135,12 +135,12 @@ button:disabled {
 }
 .bar {
   width: 100%;
-  max-width: 1210px;
+  max-width: 1600px;
   margin: auto;
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 12px clamp(24px, 5vw, 80px);
+  padding: 12px clamp(22px, 3.5vw, 60px);
 }
 .bar :is(a, button) {
   min-height: 44px;
@@ -192,79 +192,101 @@ button:disabled {
   outline-color: var(--ak-peach);
 }
 .account {
-  margin-left: auto;
+  gap: 8px;
 }
 .account form {
   border-left: 1px solid var(--ak-nav-divider);
   padding-left: 4px;
 }
-@media (max-width: 900px) {
+@media (max-width: 1020px) {
   .bar {
-    padding: 10px 22px;
+    padding: 10px 16px;
     gap: 10px;
   }
   .bar :is(nav a, button) {
-    padding-inline: 8px;
+    padding-inline: 7px;
   }
-  .bar nav svg,
   .account svg {
     display: none;
   }
 }
-@media (max-width: 720px) {
-  .bar {
-    padding: 9px 14px;
-  }
+@media (max-width: 820px) {
   .signed .bar {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 0;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 4px 0;
+    padding: 8px 14px;
   }
-  .signed .bar nav {
-    min-width: 0;
-    flex-wrap: wrap;
-  }
-  .signed .bar nav a {
-    padding-inline: 4px;
-  }
-  .bar .brand {
-    font-size: 19px;
+  .signed .bar .brand {
+    grid-column: 1;
+    grid-row: 1;
     justify-self: start;
+    font-size: 19px;
   }
   .brand svg {
     width: 26px;
   }
+  .bar .account {
+    grid-column: 2/-1;
+    grid-row: 1;
+    justify-self: end;
+    gap: 0;
+  }
+  .bar nav {
+    grid-column: 1/3;
+    grid-row: 2;
+    gap: 2px;
+  }
   .bar .new {
+    grid-column: 3;
+    grid-row: 2;
     justify-self: end;
     padding: 6px 12px;
   }
-  .bar :is(nav a, button) {
-    padding: 6px;
-  }
-  .bar nav,
-  .account {
-    gap: 0;
+  .bar nav a {
+    gap: 6px;
   }
 }
-@media (max-width: 390px) {
-  .bar {
-    padding: 8px 10px;
+@media (max-width: 450px) {
+  .signed .bar {
+    padding-inline: 9px;
   }
-  .bar :is(nav a, button) {
-    padding: 4px;
-    font-size: 13px;
+  .bar nav a {
+    padding-inline: 5px;
+    gap: 4px;
+  }
+  .bar nav svg {
+    width: 15px;
+    height: 15px;
   }
   .bar .new {
-    padding: 7px 9px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .bar button {
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 380px) {
+  .bar .new svg {
+    display: none;
+  }
+  .bar :is(nav a, button, .new) {
+    font-size: 13px;
+    padding-inline: 4px;
+  }
+  .signed .bar .brand {
+    font-size: 17px;
   }
 }
 main {
   margin: 0 auto;
-  padding: 32px clamp(24px, 5vw, 80px);
-  max-width: 1210px;
+  padding: 32px clamp(22px, 3.5vw, 60px);
+  max-width: 1600px;
 }
 main:has(.back) {
-  max-width: 980px;
+  max-width: 1340px;
 }
 h1,
 h2,
@@ -924,7 +946,6 @@ textarea[spellcheck="false"] {
 }
 main:has(.back) {
   font-size: 18px;
-  max-width: 950px;
 }
 main:has(.back) pre {
   font-size: 18px;
@@ -940,7 +961,7 @@ main:has(.back) .meta {
   font-size: 16px;
 }
 main:has(#editor) {
-  max-width: 920px;
+  max-width: 1240px;
 }
 .flow :is(.part, .sequence) :is(input, textarea, select),
 .sentence textarea:focus,
@@ -1378,9 +1399,9 @@ main .pages a:not(.button) {
 }
 
 @media (max-width: 360px) {
-  .signed .bar { padding-inline: 5px; }
-  .signed .bar :is(nav a, .account button) { font-size: 12px; padding-inline: 3px; }
-  .account form { padding-left: 1px; }
+  .account form {
+    padding-left: 1px;
+  }
 }
 
 .secret-warning,
@@ -1391,6 +1412,82 @@ main .pages a:not(.button) {
   padding: 6px 10px;
   background: var(--ak-app-command);
   color: var(--ak-text);
-  font: 500 15px/1.4 Atkinson, system-ui, sans-serif;
+  font:
+    500 15px/1.4 Atkinson,
+    system-ui,
+    sans-serif;
   overflow-wrap: anywhere;
+}
+
+main:focus {
+  outline: none;
+}
+main pre.numbered,
+main:has(.back) .command pre.numbered,
+#scan pre.numbered {
+  position: relative;
+  padding-left: calc((var(--digits) + 2.5) * 1ch);
+  overflow-wrap: anywhere;
+}
+.numbered [data-line] {
+  position: relative;
+}
+.numbered [data-line]::before,
+.numbered.long-file::before {
+  position: absolute;
+  content: attr(data-line);
+  width: calc(var(--digits) * 1ch);
+  font: inherit;
+  color: var(--ak-muted);
+  text-align: right;
+  user-select: none;
+  pointer-events: none;
+}
+.numbered [data-line]::before {
+  right: auto;
+  left: calc((-1 - var(--digits)) * 1ch);
+}
+.numbered.long-file {
+  white-space: pre;
+  overflow: auto;
+}
+.numbered.long-file::before {
+  content: attr(data-numbers);
+  left: 1ch;
+  right: auto;
+  transform: translateY(var(--offset, 0));
+}
+.code-input {
+  display: block;
+  position: relative;
+  min-width: 0;
+}
+.flow .code-input:has(.line-map) textarea {
+  padding-left: calc((var(--digits) + 2.5) * 1ch);
+}
+.line-map {
+  position: absolute;
+  visibility: hidden;
+  max-width: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+.line-map [data-line]::before,
+.line-map.long-file::before {
+  visibility: visible;
+}
+.line-map.long-file {
+  white-space: pre;
+  overflow: hidden;
+}
+.flow .sentence .secret-warning {
+  grid-column: 2;
+}
+
+.code.command .numbered [data-line]::before {
+  color: var(--ak-on-hero);
+  opacity: 0.8;
 }

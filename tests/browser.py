@@ -49,7 +49,11 @@ def test(browser, code):
     p.set_default_timeout(20000)
 
     def click(text):
-        p.get_by_text(text, exact=True).first.click()
+        link = p.get_by_text(text, exact=True).first
+        href = link.get_attribute("href")
+        link.click()
+        if href and href.startswith("/") and not href.startswith("/download"):
+            p.wait_for_url(base + href)
 
     def fill(key, text):
         p.locator('[name="' + key + '"]').first.fill(text)
@@ -128,6 +132,7 @@ def test(browser, code):
             click("Entries")
             fill("q", "-h /ho")
             p.keyboard.press("Enter")
+            p.wait_for_url("**/?q=-h+%2Fho")
             click(title)
             click("Copy")
             p.get_by_text("Copied", exact=True).wait_for()
@@ -325,7 +330,7 @@ def test(browser, code):
     login.wait_for_url("**/edit?**")
     login.close()
     p.once("dialog", lambda d: d.dismiss())
-    click("Cancel")
+    p.get_by_text("Cancel", exact=True).click()
     assert "/edit" in p.url
     save()
     assert "q=photos.timer" in p.url and "page=0" in p.url
@@ -422,6 +427,8 @@ def test(browser, code):
     fill("Notes", notes)
     save()
     assert p.locator(".notes p").text_content() == notes
+    assert p.locator(".command [data-line]").count() == 2
+    assert p.locator(".command pre").text_content() == command
     for selector, expected in ((".notes", notes), (".code", command)):
         p.locator(selector + " .copy").click()
         p.locator(selector).get_by_text("Copied", exact=True).wait_for()
@@ -544,6 +551,11 @@ systemctl list-timers photos.timer"""
     p.locator("[name=Purpose]").press("Enter")
     assert p.evaluate("document.activeElement.name") == "Command"
     fill("Command", "$ first\n$ second")
+    p.click('nav a[href="/scan"]')
+    p.wait_for_selector("#newMachine")
+    p.click(".bar .new")
+    assert p.input_value("#Command-entry") == "$ first\n$ second"
+    assert p.text_content('.line-map [data-line="2"]').strip() == "$ second"
     button("Remove the $")
     assert p.locator("[name=Command]").input_value() == "first\nsecond"
     button("Undo")
@@ -757,9 +769,12 @@ systemctl list-timers photos.timer"""
         seed(Title="Group test", Server=server, Command="echo")
     p.set_viewport_size({"width": 390, "height": 750})
     p.goto(base + "/?q=Group+test")
-    assert p.locator(".search").evaluate(
-        "el=>el.getBoundingClientRect().top-document.querySelector('.topbar').getBoundingClientRect().bottom"
-    ) == 24
+    assert (
+        p.locator(".search").evaluate(
+            "el=>el.getBoundingClientRect().top-document.querySelector('.topbar').getBoundingClientRect().bottom"
+        )
+        == 24
+    )
     assert p.locator(".pages a").first.evaluate(
         """el=>getComputedStyle(el).textDecorationLine==='none' &&
         getComputedStyle(el.querySelector('span')).textDecorationLine==='underline'"""
@@ -771,8 +786,12 @@ systemctl list-timers photos.timer"""
     first.locator(".more").press("Enter")
     first.get_by_text("Show fewer").wait_for()
     assert first.locator(".result").nth(5).evaluate("el=>el===document.activeElement")
-    assert first.locator(".result").nth(5).evaluate(
-        "el=>el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<=innerHeight"
+    assert (
+        first.locator(".result")
+        .nth(5)
+        .evaluate(
+            "el=>el.getBoundingClientRect().top>=0 && el.getBoundingClientRect().bottom<=innerHeight"
+        )
     )
     second.locator(".more").click()
     second.get_by_text("Show fewer").wait_for()
@@ -781,22 +800,28 @@ systemctl list-timers photos.timer"""
     click("Edit")
     click("Cancel")
     p.locator(".back").click()
+    first.locator(".result").nth(7).wait_for()
     assert first.locator(".result").count() == second.locator(".result").count() == 8
     first.locator(".result").last.click()
+    p.wait_for_url("**/entry?**")
     p.go_back()
+    first.locator(".result").nth(7).wait_for()
     assert first.locator(".result").count() == 8
     first.locator(".result").last.click()
     click("Edit")
     save()
     p.locator(".back").click()
+    first.locator(".result").nth(7).wait_for()
     assert first.locator(".result").count() == second.locator(".result").count() == 8
     first.locator(".more").click()
     first.get_by_text("Show 3 more").wait_for()
     assert first.locator(".more").evaluate("el=>el===document.activeElement")
     assert second.locator(".result").count() == 8
     p.locator(".pages a").last.click()
+    p.wait_for_selector('.machine h2:text-is("f")')
     assert p.locator(".machine h2").first.inner_text() == "f"
     p.locator(".pages a").first.click()
+    p.locator(".machine").nth(4).wait_for()
     assert p.locator(".machine").count() == 5
     plain = context.new_page()
     plain.route("**/*.js", lambda r: r.abort())

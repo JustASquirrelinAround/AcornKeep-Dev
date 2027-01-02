@@ -80,32 +80,74 @@ export function Field({
     window.addEventListener("resize", fit);
     return () => window.removeEventListener("resize", fit);
   }, [value, lines, name]);
+  // A non-interactive mirror follows soft wrapping without changing textarea
+  // values, selections, undo history or the bytes that will be saved.
+  const mirror = useRef(null);
+  const numbered = mono && (name === "Contents" || value.includes("\n"));
+  useLayoutEffect(() => {
+    if (!numbered) return;
+    const box = ref.current,
+      map = mirror.current;
+    map.textContent = value + " ";
+    numberLines(map);
+    box.style.setProperty("--digits", map.style.getPropertyValue("--digits"));
+    box.wrap = map.classList.contains("long-file") ? "off" : "soft";
+    const sync = () => {
+      const style = getComputedStyle(box);
+      map.style.font = style.font;
+      map.style.padding = style.padding;
+      map.style.width = box.clientWidth + "px";
+      map.style.height = box.clientHeight + "px";
+      map.style.top = box.offsetTop + box.clientTop + "px";
+      map.style.left = box.clientLeft + "px";
+      map.scrollTop = box.scrollTop;
+    };
+    sync();
+    const observer = new ResizeObserver(sync);
+    observer.observe(box);
+    box.addEventListener("scroll", sync);
+    return () => {
+      observer.disconnect();
+      box.removeEventListener("scroll", sync);
+      map.cleanup?.();
+    };
+  }, [numbered, value]);
   const Tag = lines ? "textarea" : "input";
+  const control = (
+    <Tag
+      {...props}
+      ref={ref}
+      id={id}
+      name={name}
+      autoComplete="off"
+      rows={lines ? 1 : undefined}
+      spellCheck={mono ? false : undefined}
+      className={mono ? "mono" : ""}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? id + "-error" : undefined}
+      value={value}
+      onChange={(ev) =>
+        change({
+          [name]: restore(raw, ev.target.value, () =>
+            confirm("This edit may change some mixed line endings. Continue?"),
+          ),
+        })
+      }
+    />
+  );
   return (
     <label>
       <span>{label}</span>
-      <Tag
-        {...props}
-        ref={ref}
-        id={id}
-        name={name}
-        autoComplete="off"
-        rows={lines ? 1 : undefined}
-        spellCheck={mono ? false : undefined}
-        className={mono ? "mono" : ""}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? id + "-error" : undefined}
-        value={value}
-        onChange={(ev) =>
-          change({
-            [name]: restore(raw, ev.target.value, () =>
-              confirm(
-                "This edit may change some mixed line endings. Continue?",
-              ),
-            ),
-          })
-        }
-      />
+      {mono ? (
+        <span className="code-input">
+          {control}
+          {numbered && (
+            <span aria-hidden="true" className="line-map" ref={mirror} />
+          )}
+        </span>
+      ) : (
+        control
+      )}
       {lines && <SecretWarning text={raw} />}
       {error && (
         <span role="alert" id={id + "-error"}>

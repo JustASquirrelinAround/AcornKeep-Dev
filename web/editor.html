@@ -4,5 +4,5 @@
 <div id="editor" data-entry="{{json .Entry}}" data-csrf="{{.CSRF}}"
   data-options="{{json .EditorOptions}}"
   data-cancel="{{if .Entry.ID}}{{.EntryLink .Entry.ID}}{{else}}/{{end}}"></div>
-<script defer src="/editor.js"></script>
+
 {{end}}

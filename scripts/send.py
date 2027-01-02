@@ -1,7 +1,11 @@
 import http.client
 
 host = "@HOST@"
-if ask("@WARNING@Send these files to @SCHEME@://" + host + "? [y/N]").lower() != "y":
+answer = ask("@WARNING@Send these files to @SCHEME@://" + host + "? [y/N/view]").lower()
+if answer == "view":
+    print(json.dumps(report, ensure_ascii=True, indent=2))
+    answer = ask("Send to @SCHEME@://" + host + "? [y/N]").lower()
+if answer != "y":
     sys.exit("Nothing sent.")
 connection = http.client.@CONNECTION@(host, timeout=30)
 try:

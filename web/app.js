@@ -44,7 +44,7 @@ function bindCopy(parent) {
       }
       if (ok) {
         const tick = button.closest(".workstep")?.querySelector(".tick");
-        if (tick) setTick(tick, true);
+        if (tick && tick.isConnected) setTick(tick, true);
       }
       button.focus({ preventScroll: true });
       const label = one("span", button);
@@ -55,42 +55,6 @@ function bindCopy(parent) {
     };
   }
 }
-bindCopy(document);
-one("#show-password")?.addEventListener("change", (event) => {
-  one("[name=password]").type = event.target.checked ? "text" : "password";
-});
-// Search inputs can drop pasted line breaks and join adjacent words.
-one(".search input[name=q]")?.addEventListener("paste", (event) => {
-  const text = event.clipboardData.getData("text/plain");
-  if (/[\r\n]/.test(text)) {
-    event.preventDefault();
-    const input = event.target;
-    input.setRangeText(
-      text.replace(/\s+/g, " "),
-      input.selectionStart,
-      input.selectionEnd,
-      "end",
-    );
-  }
-});
-const editor = one("#editor");
-for (const toggle of all(".expand")) {
-  const preview = document.getElementById(toggle.getAttribute("aria-controls"));
-  const measure = () => {
-    toggle.hidden =
-      !preview.classList.contains("expanded") &&
-      preview.scrollHeight <= preview.clientHeight;
-  };
-  toggle.onclick = () => {
-    const open = preview.classList.toggle("expanded");
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.textContent = open ? "Show less" : "Show all";
-    if (!open) preview.scrollIntoView({ block: "nearest" });
-  };
-  new ResizeObserver(measure).observe(preview);
-  measure();
-}
-
 // Use text nodes so even a match containing markup remains inert.
 function highlight(query, parent = document) {
   const words = query
@@ -100,7 +64,7 @@ function highlight(query, parent = document) {
   const phrase = new RegExp(words.join("\\s+"), "iu");
   const anyWord = new RegExp(words.join("|"), "iu");
   const fields = all(
-    "main h1, .meta, .plain, pre code, .code strong, .file-meta span, .machine h2, .result small, .result strong",
+    "main h1, .meta, .plain, pre code:not(:has([data-line])), pre code [data-line], .code strong, .file-meta span, .machine h2, .result small, .result strong",
     parent,
   );
   const exact =
@@ -140,9 +104,6 @@ function highlight(query, parent = document) {
     firstFile.mark.scrollIntoView({ block: "center" });
   }
 }
-const query = new URLSearchParams(location.search).get("q");
-if (query?.trim() && !editor && !one(".access")) highlight(query);
-
 // Each disclosure is also an ordinary link. Keep the other groups' URLs
 // in sync without replacing their controls or moving their focus.
 let loading = false;
@@ -169,6 +130,7 @@ document.addEventListener("click", async (event) => {
       await response.text(),
       "text/html",
     );
+    if (!group.isConnected) return;
     const replacement = doc.getElementById(group.id);
     if (!replacement) throw Error();
     for (const other of all(".machine")) {
@@ -189,8 +151,10 @@ document.addEventListener("click", async (event) => {
       }
     }
     history.replaceState(null, "", link.href);
+    current.url = link.href;
     group.replaceWith(replacement);
     bindCopy(replacement);
+    const query = new URL(link.href).searchParams.get("q");
     if (query?.trim()) highlight(query, replacement);
     const first = all(".result", replacement)[count];
     if (first) {
@@ -201,49 +165,317 @@ document.addEventListener("click", async (event) => {
       replacement.scrollIntoView({ block: "nearest" });
     }
   } catch {
-    location.assign(link.href);
+    if (link.isConnected) location.assign(link.href);
   } finally {
     loading = false;
   }
 });
 
 // Page-local progress only. A copy is never evidence that a command ran.
-const steps = all(".guide .workstep");
-const progress = one(".progress");
 function setTick(button, pressed) {
+  const steps = all(".guide .workstep");
+  const progress = one(".progress");
   button.setAttribute("aria-pressed", String(pressed));
   const count = all('.tick[aria-pressed="true"]').length;
   progress.hidden = count === 0;
   one("span", progress).textContent = count + " of " + steps.length + " done";
 }
-if (steps.length > 1) {
-  for (const step of steps) {
-    const tick = document.createElement("button");
-    tick.type = "button";
-    tick.className = "tick";
-    tick.setAttribute("aria-pressed", "false");
-    tick.setAttribute(
-      "aria-label",
-      "Done: " + (one(".plain", step) || one("code", step)).textContent,
+function initialize(pane) {
+  bindCopy(pane);
+  one("#show-password")?.addEventListener("change", (event) => {
+    one("[name=password]").type = event.target.checked ? "text" : "password";
+  });
+  // Search inputs can drop pasted line breaks and join adjacent words.
+  one(".search input[name=q]")?.addEventListener("paste", (event) => {
+    const text = event.clipboardData.getData("text/plain");
+    if (/[\r\n]/.test(text)) {
+      event.preventDefault();
+      const input = event.target;
+      input.setRangeText(
+        text.replace(/\s+/g, " "),
+        input.selectionStart,
+        input.selectionEnd,
+        "end",
+      );
+    }
+  });
+
+  for (const toggle of all(".expand")) {
+    const preview = document.getElementById(
+      toggle.getAttribute("aria-controls"),
     );
-    tick.onclick = () =>
-      setTick(tick, tick.getAttribute("aria-pressed") !== "true");
-    step.prepend(tick);
+    const measure = () => {
+      toggle.hidden =
+        !preview.classList.contains("expanded") &&
+        preview.scrollHeight <= preview.clientHeight;
+    };
+    toggle.onclick = () => {
+      const open = preview.classList.toggle("expanded");
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.textContent = open ? "Show less" : "Show all";
+      if (!open) preview.scrollIntoView({ block: "nearest" });
+    };
+    new ResizeObserver(measure).observe(preview);
+    measure();
   }
-  one("button", progress).onclick = () => {
-    for (const tick of all(".tick")) tick.setAttribute("aria-pressed", "false");
-    progress.hidden = true;
-    one(".tick").focus({ preventScroll: true });
-  };
+
+  const steps = all(".guide .workstep");
+  const progress = one(".progress");
+  if (steps.length > 1) {
+    for (const step of steps) {
+      const tick = document.createElement("button");
+      tick.type = "button";
+      tick.className = "tick";
+      tick.setAttribute("aria-pressed", "false");
+      tick.setAttribute(
+        "aria-label",
+        "Done: " + (one(".plain", step) || one("code", step)).textContent,
+      );
+      tick.onclick = () =>
+        setTick(tick, tick.getAttribute("aria-pressed") !== "true");
+      step.prepend(tick);
+    }
+    one("button", progress).onclick = () => {
+      for (const tick of all(".tick"))
+        tick.setAttribute("aria-pressed", "false");
+      progress.hidden = true;
+      one(".tick").focus({ preventScroll: true });
+    };
+  }
+
+  // Show the warning beside the original text, outside the copy and download data.
+  for (const field of all("main .command pre, main pre.preview, main .plain")) {
+    const warning = secretWarning(field.textContent);
+    if (!warning) continue;
+    const note = document.createElement("p");
+    note.className = "secret-warning";
+    note.textContent =
+      warning + " Check before sharing. Other secrets may be missed.";
+    (field.closest(".command, .notes") || field).before(note);
+  }
+
+  for (const pre of all("pre:not(#code)", pane)) numberLines(pre);
+  const query = new URLSearchParams(location.search).get("q");
+  if (query?.trim() && !one("#editor") && !one(".access")) highlight(query);
 }
 
-// Show the warning beside the original text, outside the copy and download data.
-for (const field of all("main .command pre, main pre.preview, main .plain")) {
-  const warning = secretWarning(field.textContent);
-  if (!warning) continue;
-  const note = document.createElement("p");
-  note.className = "secret-warning";
-  note.textContent =
-    warning + " Check before sharing. Other secrets may be missed.";
-  (field.closest(".command, .notes") || field).before(note);
+// Keep the original text nodes and line endings available to search and copy.
+// A separate gutter avoids creating an element per line in very large files.
+function numberLines(pre) {
+  pre.classList.remove("long-file");
+  const code = one("code", pre) || pre;
+  const text = code.textContent;
+  const lines = text.match(/\r\n?|\n/g)?.length || 0;
+  const count = lines + (/[\r\n]$/.test(text) ? 0 : 1);
+  if (!count) return;
+  pre.classList.add("numbered");
+  pre.style.setProperty("--digits", String(Math.max(2, String(count).length)));
+  if (count > 3000) {
+    pre.classList.add("long-file");
+    const paint = () => {
+      const height = parseFloat(getComputedStyle(pre).lineHeight);
+      const start = Math.floor(pre.scrollTop / height);
+      const end = Math.min(
+        count,
+        start + Math.ceil(pre.clientHeight / height) + 2,
+      );
+      pre.dataset.numbers = Array.from(
+        { length: end - start },
+        (_, i) => i + start + 1,
+      ).join("\n");
+      pre.style.setProperty("--offset", start * height + "px");
+    };
+    pre.addEventListener("scroll", paint, { passive: true });
+    const observer = new ResizeObserver(paint);
+    observer.observe(pre);
+    pre.cleanup = () => {
+      observer.disconnect();
+      pre.removeEventListener("scroll", paint);
+    };
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  let index = 0;
+  for (const line of text.matchAll(/[^\r\n]*(?:\r\n?|\n|$)/g)) {
+    if (!line[0]) continue;
+    const span = document.createElement("span");
+    span.dataset.line = ++index;
+    span.textContent = line[0];
+    fragment.append(span);
+  }
+  code.replaceChildren(fragment);
+}
+
+// Keep open notebook sections in this tab only. A full load or sign-out drops
+// the detached DOM, including scan keys, file contents and unsaved edits.
+const sections = new Map();
+let current = one("main");
+let navigation = 0;
+const pathKey = (url) =>
+  url.pathname === "/"
+    ? url.searchParams.get("archive") === "1"
+      ? "archive"
+      : "entries"
+    : url.pathname + (url.searchParams.get("id") || "");
+function invalidateLists() {
+  for (const [key, pane] of sections) {
+    if (["list", "detail"].includes(pane.dataset.mode)) sections.delete(key);
+  }
+}
+function savedEntry(root, target) {
+  const pane = root.closest("main");
+  one(".account [name=csrf]").value = root.dataset.csrf;
+  invalidateLists();
+  sections.delete(pane.key);
+  pane.dispose?.();
+  if (current === pane) visit(target, false, true);
+}
+function prepare(pane) {
+  pane.key = pathKey(new URL(location.href));
+  pane.url = location.href;
+  pane.title = document.title;
+  sections.set(pane.key, pane);
+  initialize(pane);
+  const mode = pane.dataset.mode;
+  if (mode === "editor" || mode === "scan") {
+    const mount = () => {
+      if (sections.get(pane.key) !== pane) return;
+      if (mode === "editor") mountEditor(pane);
+      else mountScan(pane);
+    };
+    if (mode === "editor" ? window.mountEditor : window.mountScan) mount();
+    else {
+      const asset = document.createElement("script");
+      asset.src = "/" + mode + ".js";
+      asset.onload = mount;
+      asset.onerror = () => {
+        pane.textContent = "Could not load this page. Reload to try again.";
+      };
+      document.head.append(asset);
+    }
+  }
+}
+function markSection() {
+  for (const a of all(".bar nav a, .bar .new")) {
+    const key =
+      current.dataset.mode === "detail" ||
+      (current.dataset.mode === "editor" && current.key !== "/new")
+        ? current.dataset.archive === "true"
+          ? "archive"
+          : "entries"
+        : current.key;
+    if (pathKey(new URL(a.href)) === key)
+      a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+}
+async function visit(url, tab = false, replace = false, back = false) {
+  const request = ++navigation;
+  let next = sections.get(pathKey(url));
+  if (
+    next &&
+    !tab &&
+    next.url !== url.href &&
+    ["list", "detail"].includes(next.dataset.mode)
+  )
+    next = null;
+  if (next === current && tab) return;
+  if (next && tab) url = new URL(next.url);
+  let fresh = false;
+  try {
+    if (!next) {
+      const response = await fetch(url);
+      if (response.redirected || !response.ok) throw Error();
+      const doc = new DOMParser().parseFromString(
+        await response.text(),
+        "text/html",
+      );
+      next = one("main", doc);
+      if (!next || !one(".signed", doc)) throw Error();
+      next.title = doc.title;
+      fresh = true;
+    }
+  } catch {
+    if (request === navigation) location.assign(url);
+    return;
+  }
+  if (request !== navigation) return;
+  current.savedScroll = scrollY;
+  if (!back) history[replace ? "replaceState" : "pushState"](null, "", url);
+  document.title = next.title;
+  current.replaceWith(next);
+  current = next;
+  if (fresh) {
+    // Retain only the most recent detail view and its local progress.
+    if (next.dataset.mode === "detail") {
+      for (const [key, view] of sections)
+        if (view.dataset.mode === "detail") sections.delete(key);
+    }
+    prepare(next);
+  }
+  markSection();
+  if (!next.contains(document.activeElement))
+    next.focus({ preventScroll: true });
+  if (url.hash === "#setup") one("#setup", next)?.scrollIntoView();
+  else if (
+    !fresh ||
+    !url.searchParams.get("q") ||
+    next.dataset.mode !== "detail"
+  )
+    scrollTo(0, next.savedScroll || 0);
+}
+prepare(current);
+if (one(".signed")) {
+  markSection();
+  history.scrollRestoration = "manual";
+  window.addEventListener("popstate", () =>
+    visit(new URL(location.href), false, false, true),
+  );
+  document.addEventListener("click", (event) => {
+    const a = event.target.closest("a[href]");
+    if (
+      !a ||
+      event.defaultPrevented ||
+      event.button ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.altKey ||
+      a.target ||
+      a.hasAttribute("download") ||
+      a.matches(".more")
+    )
+      return;
+    const url = new URL(a.href);
+    if (
+      url.origin !== location.origin ||
+      !["/", "/new", "/scan", "/entry", "/edit", "/duplicate"].includes(
+        url.pathname,
+      )
+    )
+      return;
+    if (a.closest("#success") && url.pathname === "/scan")
+      sections.delete("/scan");
+    event.preventDefault();
+    if (
+      a.closest(".actionBar") ||
+      (a.matches(".back") && current.dataset.mode === "editor")
+    ) {
+      if (current.hasDraft?.() && !confirm("Discard your changes?")) return;
+      sections.delete(current.key);
+      current.dispose?.();
+    }
+    const tab = !!a.closest(".bar nav, .bar .new");
+    const fromDetail =
+      current.dataset.mode === "detail" && a.hasAttribute("aria-current");
+    visit(url, tab && !fromDetail);
+  });
+  document.addEventListener("submit", (event) => {
+    if (!event.target.matches(".search")) return;
+    event.preventDefault();
+    const url = new URL("/", location.origin);
+    url.search = new URLSearchParams(new FormData(event.target));
+    sections.delete(current.key);
+    visit(url);
+  });
 }

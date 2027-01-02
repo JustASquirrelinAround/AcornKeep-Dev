@@ -66,7 +66,9 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Check scan suggestions and selected entries at confirmation for possible passwords, tokens and private keys.
 - [x] Show line numbers while editing and viewing entries. Keep matched values out of warnings.
 - [x] Preserve file contents and allow saves without an extra prompt.
-- [ ] Owner review before Milestone 3.
+- [x] Simplify generated scans, retain work across notebook sections and number code lines.
+- [x] Review the top bar and desktop and phone layouts across notebook pages.
+- [ ] Owner review of the revised Milestone 2 build before Milestone 3.
 
 ## Known limits
 

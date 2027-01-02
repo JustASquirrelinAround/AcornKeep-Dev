@@ -6,6 +6,13 @@
 
 - Update golang.org/x/crypto to v0.62.0 and require Go 1.27.5 or newer. Rebuild existing binaries and Docker images to apply the fixes. See the [dependency review](docs/TESTING.md#milestone-1-dependency-review).
 
+### Milestone 2 usability fixes
+
+- Choose scan sources once. Save reports locally without prompts, or confirm once to send. Keep individual file selection under Scan options.
+- Keep searches, scan links, review drafts and editor state in the open tab when switching notebook sections.
+- Place Entries first, give Scan an icon and move New Entry away from the navigation links.
+- Widen lists, entries, editing and scan review. Number code lines without changing the source text.
+
 ### Milestone 2E
 
 - Flag likely passwords, tokens and private keys in scan suggestions and confirmation, entry editing and saved entries.

@@ -162,11 +162,11 @@ The 2B checks used containers with Debian and Fedora user space on the same Linu
 
 ## Generated scan checks
 
-Run the commands above. The browser suite includes tests/scan_page.py. It checks the per-scan HTTP warning, opt-in reset, downloads for all three platforms, shell syntax, changes to the selected sources, full-screen controls and review of untrusted text. TestScanInbox covers public address rejection, protocol changes, session isolation, CSRF, single use, cancellation, expired sessions and links, and report limits.
+Run the commands above. The browser suite includes tests/scan_page.py. It checks the local HTTP notice, optional terminal selection, tab state, downloads for all three platforms, shell syntax, changes to the selected sources, full-screen controls and review of untrusted text. TestScanInbox covers public address rejection, protocol changes, session isolation, CSRF, single use, cancellation, expired sessions and links, and report limits.
 
-For Milestone 2C, check the timer, explicit service, override and shared-script fixtures in the Go suite and the grouped saves in the browser suite. The disposable container checks also verify that each expected timer or cron job includes its script. For generated scripts, use fictional jobs with absolute paths. Select the job and its script, review the suggestion and confirm that one save preserves both files. Repeat with the script omitted. Confirm the missing file is never added automatically.
+For Milestone 2C, check the timer, explicit service, override and shared-script fixtures in the Go suite and the grouped saves in the browser suite. The disposable container checks also verify that each expected timer or cron job includes its script. For generated scripts, use fictional jobs with absolute paths. Enable individual selection, select the job and its script, review the suggestion and confirm that one save preserves both files. Repeat with the script omitted. Confirm the missing file is never added automatically.
 
-For HTTPS, run behind a local test proxy with a trusted test certificate, the HTTPS setting enabled and a disposable database. Use a fictional systemd unit in a disposable Linux environment. Select only that unit, check the destination, decline once, then rerun and confirm. Verify that it opens for review, preserves CRLF and displays HTML as text. Save one entry and confirm its machine and text. Repeat using a local report. Never scan a live server as part of these checks.
+For HTTPS, run behind a local test proxy with a trusted test certificate, the HTTPS setting enabled and a disposable database. Use a fictional systemd unit in a disposable Linux environment. Use individual selection for that unit, check the destination, decline once, then rerun and confirm. Verify that it opens for review, preserves CRLF and displays HTML as text. Save one entry and confirm its machine and text. Repeat using a local report. Never scan a live server as part of these checks.
 
 Development checks used Chromium, Linux, a local TLS proxy and synthetic sources. Shell and PowerShell fixture tests on Linux do not establish native macOS or Windows compatibility. Check launchd, Task Scheduler, local permissions and certificate handling on those systems before a release.
 
@@ -179,3 +179,11 @@ For a live check, open docs/import/example.json. Edit a title and purpose. Selec
 ## Milestone 2E
 
 Run the frontend tests for common credentials, variable references, line endings and repeated matches. The browser suite checks Calendar sync in the sample report, selection and confirmation, then saves a fictional password in a CRLF file and verifies the downloaded bytes. Check a two-line command with a fictional password on line 2. Replace the password with a shell variable and verify the warning clears. Inspect both themes at desktop and phone widths.
+
+## Notebook navigation and scans
+
+Run the browser suite. Switch to Archive during a scan and back to Scan. Verify the same script and link remain. Keep a search and a multiline New Entry draft open while reviewing a report. Return to each section and check the query, command, checked items and purpose. Test browser Back and Forward. Compare downloaded and copied text with the original, including blank lines.
+
+With fictional sources, run fresh scripts using the default options. Expect no questions for local output. For direct return, decline once and verify nothing arrives. Run again and confirm. Test the optional view command, individual selection and protection against overwriting an existing local report. Use a disposable machine or isolated fixture.
+
+The layout review covers setup, sign-in, empty and populated lists, search, archive, entry details, creation, editing, scan generation, waiting, review, import success and missing entries. Check all pages at desktop and phone widths in both themes. Include intermediate widths around the header breakpoint. Verify that navigation, account actions and the current page fit inside the viewport.

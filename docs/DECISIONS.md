@@ -54,9 +54,9 @@ Keep the version 1 file and issue references. For the 2B review, emit one sugges
 
 ## Generated scripts and return links
 
-The owner expanded the 2B scope to Windows, macOS and optional direct return. HTTPS links stay bound to HTTPS. For networks without TLS, the owner requested an HTTP option. Require explicit confirmation for each link and check the socket peer on every request. Never trust forwarded address headers. These checks cannot prevent interception on a compromised LAN. The existing Linux command remains offline. The browser assembles a readable script from bundled source. Shell launchers use isolated Python 3 for JSON, file handling and TLS. Windows uses PowerShell. These requirements apply only to the machine running a generated script. No agent or remote execution is involved.
+The owner expanded the 2B scope to Windows, macOS and optional direct return. HTTPS links stay bound to HTTPS. For networks without TLS, the owner requested an HTTP option. Choosing direct return and creating the link opts into the displayed destination. Check the socket peer on every request. Never trust forwarded address headers. These checks cannot prevent interception on a compromised LAN. The existing Linux command remains offline. The browser assembles a readable script from bundled source. Shell launchers use isolated Python 3 for JSON, file handling and TLS. Windows uses PowerShell. These requirements apply only to the machine running a generated script. No agent or remote execution is involved.
 
-A signed-in user can issue a key for one upload. The script lists local choices, includes only explicitly selected files and asks before sending full text to the current browser origin. The key travels in an authorization header to keep it out of URL logs. A separate session check protects retrieval. An in-memory limit of six pending reports of up to 8 MiB each bounds retention. Restart, sign-out, cancellation or a 30-minute timeout ends access. The browser releases its pending report on review. Saving uses the existing authenticated entry form endpoint. There is no schema migration.
+A signed-in user can issue a key for one upload. The script uses the chosen source categories, lists included paths and asks once before sending full text to the current browser origin. Individual file selection is optional. The key travels in an authorization header to keep it out of URL logs. A separate session check protects retrieval. An in-memory limit of six pending reports of up to 8 MiB each bounds retention. Restart, sign-out, cancellation or a 30-minute timeout ends access. The browser releases its pending report on review. Saving uses the existing authenticated entry form endpoint. There is no schema migration.
 
 ## Milestone 2C grouping
 
@@ -73,3 +73,9 @@ Offline review checks a local report in the browser. Fetch saved paths for the c
 ## Milestone 2E warnings
 
 Use the same local JavaScript checks for the scan page, editor and saved entry. Keep only the warning type and line numbers in the result. Recheck on display so older entries benefit without a database migration. Scan each distinct file once during review, including when several suggestions reference it. Offline review sends no contents for these checks. There is no persisted warning state or confirmation prompt on save.
+
+## Switching sections
+
+Use ordinary links with a small in-memory page cache for the current tab. Keep the active scan and draft forms in their original DOM nodes. Detached editors ignore keyboard and paste events. Users can still open a link in a separate tab. Use the browser history for Back and Forward. Saving invalidates lists and the last detail view. Do not put reports, upload keys or drafts in local storage.
+
+Number lines in the display layer. Preserve logical line numbers when a line wraps. For large files, display only the visible numbers in a separate gutter. Copy and download continue to use the original unnumbered data.

@@ -41,8 +41,8 @@
 }
 .scan-grid {
   display: grid;
-  grid-template-columns: minmax(320px, 38%) minmax(0, 1fr);
-  gap: 5%;
+  grid-template-columns: minmax(320px, 34%) minmax(0, 1fr);
+  gap: 3%;
   border-top: 1px solid var(--ak-app-border);
   margin-top: 22px;
   padding: 20px 0;
@@ -137,18 +137,18 @@
   position: sticky;
   top: 12px;
 }
-#editor {
+#scriptEditor {
   background: #2b1e19;
   color: #fff7f1;
   border-radius: 9px;
   margin: 10px 0 15px;
 }
-#editor .scan-head,
-#editor .actions {
+#scriptEditor .scan-head,
+#scriptEditor .actions {
   padding: 10px 16px;
 }
 #jump,
-#editor button {
+#scriptEditor button {
   background: transparent;
   color: inherit;
   border: 1px solid #b7a294;
@@ -158,12 +158,12 @@
   padding: 7px;
   background: #2b1e19;
 }
-#editor .copy {
+#scriptEditor .copy {
   background: var(--ak-peach);
   color: var(--ak-on-peach);
   border: 0;
 }
-#editor :focus-visible {
+#scriptEditor :focus-visible {
   outline-color: var(--ak-peach);
   outline-offset: -2px;
 }
@@ -233,17 +233,17 @@
   #scan #code {
     font-size: 13px;
   }
-  #editor .actions,
-  #editor .scan-head {
+  #scriptEditor .actions,
+  #scriptEditor .scan-head {
     padding: 10px;
     gap: 6px;
   }
-  #editor button,
+  #scriptEditor button,
   #settings button {
     font-size: 14px;
     padding-inline: 9px;
   }
-  #editor .scan-head {
+  #scriptEditor .scan-head {
     font-size: 13px;
   }
   #jump {
@@ -261,7 +261,7 @@
   .platforms {
     display: block;
   }
-  #editor button svg {
+  #scriptEditor button svg {
     display: none;
   }
 }
@@ -272,11 +272,7 @@
   margin: 6px 0 10px;
   background: var(--ak-app-command);
 }
-#scan #httpWarning p {
-  color: inherit;
-  font-size: 15px;
-  margin: 4px 0;
-}
+
 .review-grid {
   display: grid;
   grid-template-columns: minmax(260px, 34%) minmax(0, 1fr);
@@ -401,4 +397,24 @@
     font-size: 15px;
     padding-inline: 9px;
   }
+}
+#scan .scan-options {
+  margin-top: 14px;
+  border: 0;
+}
+#scan .scan-options label {
+  display: flex;
+  align-items: center;
+  font-weight: 400;
+  font-size: 16px;
+  margin: 8px 0;
+}
+.scan-options input {
+  width: 19px;
+  height: 19px;
+  accent-color: var(--ak-app-solid);
+}
+#scan #httpWarning {
+  font-size: 15px;
+  padding: 8px 12px;
 }

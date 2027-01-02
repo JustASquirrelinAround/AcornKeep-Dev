@@ -450,29 +450,7 @@
     html {
       scroll-padding-block: 12px 95px;
     }
-    @media (max-width: 1020px) {
-      .bar {
-        padding-inline: 16px;
-        gap: 8px;
-      }
-      .signed .bar :is(nav a, button) {
-        padding-inline: 7px;
-      }
-      .bar nav svg,
-      .account svg {
-        display: none;
-      }
-    }
     @media (max-width: 810px) {
-      .signed .bar {
-        display: grid;
-        grid-template-columns: auto 1fr;
-        gap: 4px 0;
-        padding: 8px 14px;
-      }
-      .bar .new {
-        justify-self: end;
-      }
       main {
         padding: 20px 16px;
       }
@@ -528,17 +506,6 @@
       }
     }
     @media (max-width: 410px) {
-      .signed .bar {
-        padding-inline: 8px;
-      }
-      .signed .bar :is(nav a, button) {
-        padding-inline: 4px;
-        font-size: 13px;
-      }
-      .bar nav,
-      .account {
-        gap: 0;
-      }
       .foot {
         padding-inline: 9px;
       }
@@ -746,9 +713,6 @@
             </g></svg
           >AcornKeep</a
         >
-        <a class="button primary new"
-          ><svg aria-hidden="true"><use href="#plus" /></svg>New Entry</a
-        >
         <nav aria-label="Notebook">
           <a
             ><svg aria-hidden="true"><use href="#book" /></svg>Entries</a
@@ -757,9 +721,12 @@
             ><svg aria-hidden="true"><use href="#archive" /></svg>Archive</a
           >
           <a aria-current="page"
-            ><svg aria-hidden="true"><use href="#import" /></svg>Import</a
+            ><svg aria-hidden="true"><use href="#import" /></svg>Scan</a
           >
         </nav>
+        <a class="button primary new"
+          ><svg aria-hidden="true"><use href="#plus" /></svg>New Entry</a
+        >
         <div class="account">
           <button id="theme">
             <svg aria-hidden="true"><use href="#moon" /></svg

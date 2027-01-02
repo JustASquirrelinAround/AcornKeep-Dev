@@ -6,10 +6,10 @@ Sign in and open **Scan**. Choose an existing machine or select **New machine** 
 
 - **Save on the machine** works without a network connection to AcornKeep. Choose a private folder. The script refuses to overwrite scan.json. On Windows the new file inherits folder permissions. On Linux and macOS only its owner can read it. Transfer it securely and choose **Open scan.json** on the Scan page.
 - **Send to AcornKeep** uses the same address you opened in your browser. For another machine, use the server’s LAN address, such as `http://192.168.1.20:8787`. On the other machine, localhost points back to itself.
-- **HTTP on a trusted LAN** needs no proxy or setting. Select Send to AcornKeep and confirm the warning for this scan. HTTP exposes the script, session, upload key and report to interception and changes. Use HTTPS for sensitive data. The server checks that the immediate connection comes from a private, loopback or link-local address. A proxy or container bridge can hide the original client, so keep port 8787 behind your firewall.
+- **HTTP on a trusted LAN** needs no proxy or setting. Choose **Send to AcornKeep** to enable HTTP on the local network. Read the notice before creating the link. HTTP exposes the script, session, upload key and report to interception and changes. Use HTTPS for sensitive data. The server checks that the immediate connection comes from a private, loopback or link-local address. A proxy or container bridge can hide the original client, so keep port 8787 behind your firewall.
 - **HTTPS** works as before. With an [HTTPS proxy](../README.md#use-another-computer), set ACORNKEEP_HTTPS=1 on the server and block direct access to its HTTP port. HTTPS links never fall back to HTTP.
 
-For either direct method, choose **Create link** before copying or downloading. Keep the tab open. A script contains a private key for one upload within 30 minutes. Cancel the link to change settings. Sign-out and server restart invalidate pending uploads. Closing or refreshing the tab loses the review. Unclaimed uploads expire automatically.
+For either direct method, choose **Create link** before copying or downloading. Keep the tab open. You can use the other notebook sections while you wait. A script contains a private key for one upload within 30 minutes. Cancel the link to change settings. Sign-out and server restart invalidate pending uploads. Closing or refreshing the tab loses the review. Unclaimed uploads expire automatically.
 
 ## Run the generated script
 
@@ -23,7 +23,13 @@ Download it or paste it into a plain text file. Use a private folder and open a 
 
 Linux and macOS require Python 3.8 or newer on the machine. Windows needs PowerShell 5.1 or later with permission to run scripts. Follow your computer's policy. On Linux or macOS you can use nano to paste the text, Ctrl+O and Enter to save, then Ctrl+X to exit. On Windows use Notepad and save as a .ps1 file with **All files** selected.
 
-Enter file numbers separated by spaces. Press Enter to skip a list. Selected jobs can offer another list of directly referenced scripts. Check the paths and inspect the JSON privately before confirming. **Full text may contain passwords, tokens or keys.** Verify the destination. Decline if anything looks wrong. No automatic redaction is available. Delete local reports and scripts containing keys after use.
+By default, the script includes readable files from the sources checked on the page, including matching scripts if enabled. It lists the paths in the terminal.
+
+- **Save on the machine** writes scan.json without prompting. Use a private folder.
+- **Send to AcornKeep** asks once before transfer. Check the destination and file list. Type **y** to send, **view** to inspect the full JSON first, or press Enter to cancel. HTTP is unencrypted.
+- To limit the report to individual files, enable **Scan options** and **Choose individual files in the terminal** before generating the script. Enter file numbers separated by spaces. Press Enter to skip a list. Linked scripts can appear in a second list.
+
+Reports may contain passwords, tokens or keys. Keep them private and delete scripts containing upload keys after use. The final review in AcornKeep controls which entries are saved. Generate a fresh script to use the new defaults.
 
 Each file must be UTF-8 text up to 1 MiB. Reports support up to 1,000 files and 8 MiB of JSON. Choose fewer items if needed. Detection is best effort. Linked commands with wrappers, variables or indirect paths may be missed. Package checks depend on installed tools. Use trusted local folders. Avoid network drives and folders writable by other people.
 

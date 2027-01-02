@@ -1,9 +1,10 @@
 # AcornKeep | Windows
-# Run in PowerShell. Only selected items can be included.
+# Run in PowerShell. Use the sources chosen in AcornKeep.
 $ErrorActionPreference = 'Stop'
 $sources = @(@SOURCES@)
 $machine = [Text.Encoding]::UTF8.GetString([byte[]]@(@NAME@))
-if ($env:OS -ne 'Windows_NT' -or [Console]::IsInputRedirected) {
+$manual = @MANUAL@
+if ($env:OS -ne 'Windows_NT' -or (($manual -or @DIRECT@) -and [Console]::IsInputRedirected)) {
     throw 'Open an interactive Windows PowerShell terminal.'
 }
 
@@ -59,12 +60,14 @@ $start = 0
 $bytes = 0
 while ($start -lt $items.Count) {
     $end = $items.Count
-    for ($i=$start; $i -lt $end; $i++) {
-        Write-Host ($i+1) ($items[$i].path -replace '\p{C}', '?')
+    if ($manual) {
+        for ($i=$start; $i -lt $end; $i++) {
+            Write-Host ($i+1) ($items[$i].path -replace '\p{C}', '?')
+        }
+        $choice = (Read-Host 'Enter file numbers separated by spaces. Enter alone skips these files') -split '\s+'
     }
-    $choice = (Read-Host 'Enter file numbers separated by spaces. Enter alone skips these files') -split '\s+'
     for ($i=$start; $i -lt $end; $i++) {
-        if ($choice -notcontains [string]($i+1)) { continue }
+        if ($manual -and $choice -notcontains [string]($i+1)) { continue }
         $item = $items[$i]
         try {
             if ($item.task) {
@@ -129,4 +132,3 @@ $json = ConvertTo-Json -InputObject $report -Depth 6 -Compress
 $data = $utf8.GetBytes($json)
 if ($data.Length -gt 8MB) { throw 'Choose fewer files. The report must fit in 8 MiB.' }
 Write-Warning 'The report contains full file text and may include passwords.'
-if ((Read-Host 'Show the JSON here? [y/N]') -eq 'y') { Write-Host $json }

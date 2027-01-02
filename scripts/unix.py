@@ -1,5 +1,5 @@
 # AcornKeep | @TARGET@
-# Run locally. Only files you select can be included.
+# Run locally. Use the sources chosen in AcornKeep.
 import datetime
 import json
 import os
@@ -19,8 +19,9 @@ package_tool = "@PACKAGE@"
 if sys.platform != ("darwin" if platform == "macOS" else "linux"):
     sys.exit("Choose the correct operating system in AcornKeep.")
 
+manual = @MANUAL@
 terminal = os.fdopen(3)
-if not terminal.isatty():
+if (manual or @DIRECT@) and not terminal.isatty():
     sys.exit("Open the script in an interactive terminal.")
 
 
@@ -149,8 +150,8 @@ def references(path, body):
 
 def choose(options):
     items = list(options)
-    if not items:
-        return []
+    if not manual or not items:
+        return items
     for number, item in enumerate(items, 1):
         print(number, ascii(str(item)))
     answer = ask("Enter file numbers separated by spaces. Enter alone skips these files.")
@@ -158,7 +159,7 @@ def choose(options):
     return [p for n, p in enumerate(items, 1) if str(n) in selected]
 
 
-# Suggested entries use only the selected files. Paths are never executed.
+# Suggested entries use only the included files. Paths are never executed.
 def suggestions(files):
     by_path = {f["path"]: f for f in files}
     kinds = {str(path): kind for path, kind in {**candidates, **linked}.items()}
@@ -221,7 +222,7 @@ files = []
 issues = []
 linked = {}
 for options in (candidates, linked):
-    if options is linked and linked:
+    if manual and options is linked and linked:
         print("Scripts referenced by your selection")
     for path in choose(options):
         try:
@@ -255,5 +256,3 @@ data = json.dumps(report, ensure_ascii=False).encode()
 if len(data) > 8388608:
     sys.exit("Choose fewer files. The report must fit in 8 MiB.")
 print("The report contains full file text and may include passwords.")
-if ask("Show the exact JSON here? [y/N]").lower() == "y":
-    print(json.dumps(report, ensure_ascii=True, indent=2))
