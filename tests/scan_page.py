@@ -107,11 +107,30 @@ def scan_page(p, base):
     assert payload["Report"]["suggestions"] == [dict(group, title="My backup")]
     assert payload["Report"]["files"] == doc["files"][:3]
     p.goto(base + "/scan")
+    p.route(
+        "**/scan/review",
+        lambda route: route.fulfill(
+            json={
+                "Ticket": "fixture",
+                "Machines": [
+                    {"ID": 1, "Name": "Desk", "Hostname": "nas-01"},
+                    {"ID": 2, "Name": "Office", "Hostname": "nas-01"},
+                ],
+            }
+        ),
+    )
     doc["suggestions"] = []
     load(json.dumps(doc).encode())
     p.wait_for_selector("#results")
     assert rows.count() == len(doc["files"])
     p.check("#selectAll")
+    assert p.is_disabled("#import")
+    p.click("#destination")
+    p.fill("#findMachine", "off")
+    p.press("#findMachine", "Enter")
+    assert p.is_hidden("#picker") and p.inner_text("#destination") == "Office"
+    p.wait_for_selector("#import:enabled")
+    p.unroute("**/scan/review")
     p.click("#createMachine")
     p.fill("#newName", "Kitchen")
     p.press("#newName", "Enter")

@@ -64,7 +64,10 @@
     $("none").hidden = choices.some((b) => !b.hidden);
   };
   $("findMachine").onkeydown = (e) => {
-    if (e.key === "Enter") choices.find((b) => !b.hidden)?.click();
+    if (e.key !== "Enter") return;
+    // Closing the dialog restores focus to the trigger. Do not activate it again.
+    e.preventDefault();
+    choices.find((b) => !b.hidden)?.click();
   };
   $("machineName").onclick = () => {
     if (!choices.length) return $("newMachine").click();
