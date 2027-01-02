@@ -108,24 +108,32 @@
     .tools {
       justify-content: space-between;
     }
-    #create {
-      margin: 0 0 20px;
-      max-width: 360px;
-      margin-left: auto;
-    }
-    .head {
-      align-items: end;
-      margin-bottom: 28px;
-      flex-wrap: wrap;
-    }
-    .head label {
-      width: 255px;
-      gap: 4px;
-    }
-    select {
-      padding: 8px 12px;
-      min-height: 44px;
-    }
+
+.head{align-items:center;margin-bottom:22px;flex-wrap:wrap}
+.destination{width:min(100%,385px);min-width:0}
+.dest-line{display:flex;gap:10px;align-items:center;margin:4px 0}
+#machine{flex:1;min-width:0;justify-content:space-between;padding:8px 12px}
+#machine span,#count{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#machine-msg{display:block;min-height:2.9em}
+#new{white-space:nowrap}
+#picker,#add{width:430px}
+#picker[open]{display:flex;flex-direction:column;max-height:min(80dvh,560px)}
+dialog label{margin-top:12px}
+#choices{overflow:auto;margin:12px -4px 0;padding:4px;scroll-padding:6px}
+#choices button{width:100%;border:0;border-radius:0;border-top:1px solid var(--ak-app-border);background:none;justify-content:space-between;text-align:left;color:inherit}
+#choices button:hover,#choices button:focus-visible{background:var(--ak-app-command)}
+#choices button span{min-width:0}
+#choices small{flex:none}
+#machine-error,#title-error{color:var(--danger)}
+#pane #title{font-size:16px;letter-spacing:0;margin-top:16px}
+#pane #title label{margin:0 0 4px}
+#title-error:empty,#machine-error:empty{display:none}
+#alerts{margin-bottom:16px}
+#alerts:empty{display:none}
+.inspect span,.msg span,.foot>div:first-child{min-width:0}
+.head>div:first-child{min-width:0;flex:1 1 270px}
+@media(max-width:810px){.destination{width:100%}}
+@media(min-width:420px){#machine-msg{min-height:1.45em}}
     .grid {
       display: grid;
       grid-template-columns: minmax(300px, 36%) minmax(0, 1fr);
@@ -376,13 +384,6 @@
         margin-bottom: 16px;
         gap: 14px;
       }
-      .head label {
-        white-space: nowrap;
-        display: flex;
-        align-items: center;
-        width: 100%;
-        gap: 12px;
-      }
       .grid {
         display: block;
       }
@@ -580,19 +581,17 @@
       <div class="head">
         <div>
           <h1>Review import</h1>
-          <p class="muted">Scanned nas-01 on 18 June 2026 at 09:42 UTC</p>
+          <p class="muted" id="source"></p>
         </div>
-        <label
-          >Machine<select id="machine">
-            <option>nas-01</option>
-            <option>office-nas</option>
-            <option value="">Add a machine…</option>
-          </select></label
-        >
+        <div class="destination">
+          <strong id="dest-label">Machine</strong>
+          <div class="dest-line">
+            <button id="machine" aria-haspopup="dialog" aria-labelledby="dest-label dest-name" aria-describedby="machine-msg"><span id="dest-name"></span><svg aria-hidden="true"><use href="#search"/></svg></button>
+            <button id="new" aria-haspopup="dialog"><svg aria-hidden="true"><use href="#plus"/></svg>New machine</button>
+          </div>
+          <small id="machine-msg" role="status"></small>
+        </div>
       </div>
-      <label id="create" hidden
-        >New machine name<input maxlength="255" autocomplete="off"
-      /></label>
       <div class="grid">
         <div id="list">
           <div class="tools">
@@ -610,9 +609,10 @@
         </div>
         <div id="desktop">
           <section id="pane" aria-labelledby="title">
-            <h2 tabindex="-1" id="title"></h2>
-            <button id="return" class="bare">Back to list</button>
             <p class="muted" id="meta"></p>
+<h2 tabindex="-1" id="title"><label for="edit-title">Title</label></h2>
+<input id="edit-title" aria-describedby="title-error"><span id="title-error" role="alert"></span>
+            <button id="return" class="bare">Back to list</button>
             <label
               >What is this for? <span class="muted">(optional)</span>
               <textarea
@@ -620,7 +620,7 @@
                 placeholder="Add a note about this setup"
               ></textarea>
             </label>
-            <h3>Files</h3>
+            <div id="alerts"></div><h3>Files</h3>
             <div id="files"></div>
           </section>
         </div>
@@ -638,7 +638,22 @@
         </div>
       </div>
     </footer>
-    <dialog aria-labelledby="question">
+    
+<dialog id="picker" aria-labelledby="pick-label">
+<h2 id="pick-label">Choose a machine</h2>
+<label>Find a machine<input id="find" autocomplete="off" type="search" placeholder="Name or hostname" autofocus></label>
+<div id="choices"></div>
+<div class="buttons"><button id="close-picker">Cancel</button></div>
+</dialog>
+<dialog id="add" aria-labelledby="add-label">
+<form id="name-form">
+<h2 id="add-label">New machine</h2>
+<label>Machine name<input id="name" maxlength="255" autocomplete="off" autofocus aria-describedby="machine-error"></label>
+<p role="alert" id="machine-error"></p>
+<p>It will be added when you import.</p>
+<div class="buttons"><button type="button" id="close-add">Cancel</button><button class="primary">Use name</button></div>
+</form></dialog>
+<dialog id="decision" aria-labelledby="question">
       <h2 id="question"></h2>
       <div id="summary"></div>
       <div class="buttons">
@@ -771,7 +786,7 @@
       const items = scan.suggestions;
       const narrow = matchMedia("(max-width:810px)");
       const pane = $("#pane");
-      const modal = $("dialog");
+      const modal = $("#decision");
       const boxes = [],
         rows = [],
         notes = items.map(() => "");
@@ -812,7 +827,7 @@
       function update() {
         const n = selected().length;
         $("#count").textContent = n + " of " + items.length + " selected";
-        $("#go").disabled = !n;
+        $("#go").disabled = !n || !destination;
         $("#all").textContent =
           n === items.length ? "Clear selection" : "Select all";
       }
@@ -821,10 +836,113 @@
         boxes.forEach((box) => (box.checked = check));
         update();
       };
-      $("#machine").onchange = () => {
-        $("#create").hidden = !!$("#machine").value;
-        if (!$("#create").hidden) $("#create input").focus();
-      };
+// Fictional notebook data stays separate from the scan.
+const machines=["archive","backup-01","backup-02","desk","garage-pi","kitchen","lab","media","nas-01","nas-02","office-nas","printer","router","studio","test-vm","web-01","web-02","workshop"].map(name=>({name,host:name}));
+machines.push({name:"East mirror",host:"mirror"},{name:"West mirror",host:"mirror"});
+const saved=[
+ {machine:"nas-01",title:"Nightly photo backup",path:"/etc/systemd/system/photos.timer"},
+ {machine:"office-nas",title:"Storage report",path:"/etc/cron.d/disk-report",archived:true}
+];
+const titles=items.map(item=>item.title);
+const source=scan.machine.hostname;
+$("#source").textContent="Scanned "+source+" on "+new Date(scan.scanned_at).toLocaleString("en-GB",{timeZone:"UTC",dateStyle:"medium",timeStyle:"short"})+" UTC";
+const key=name=>name.trim().toLowerCase().replace(/\s+/g," ");
+const matches=machines.filter(m=>[m.host,m.name].some(name=>key(name)===key(source)));
+const initial=matches.length===1?matches[0]:matches.length?null:{name:source,fresh:true};
+let destination=initial;
+const picker=$("#picker"), add=$("#add"), field=$("#name");
+function choices(){
+ const q=key($("#find").value);
+ const list=$("#choices");
+ list.replaceChildren();
+ const options=[...matches,...machines.filter(m=>!matches.includes(m))];
+ if(initial?.fresh)options.unshift(initial);
+ for(const m of options){
+  if(![m.name,m.host||""].some(name=>key(name).includes(q)))continue;
+  const option=make("button","",list);
+  make("span",(m.fresh?"Add ":"")+m.name,option);
+  if(m===destination) make("small","Current",option);
+  else if(m.host && m.host!==m.name)make("small",m.host,option);
+  option.onclick=()=>{picker.close();choose(m)};
+ }
+ if(!list.children.length)make("p","No matching machines.",list);
+ list.scrollTop=0;
+}
+$("#machine").onclick=()=>{
+ $("#find").value="";choices();picker.showModal();
+};
+$("#find").oninput=choices;
+$("#find").onkeydown=e=>{
+ if(e.key==="ArrowDown" || e.key==="Enter"){
+ e.preventDefault();
+ const results=$("#choices").querySelectorAll("button");
+ if(e.key==="Enter" && results.length===1) results[0].click();
+ else results[0]?.focus();
+ }
+};
+$("#choices").onkeydown=e=>{
+ if(!["ArrowDown","ArrowUp"].includes(e.key))return;
+ e.preventDefault();
+ (e.key==="ArrowDown"?e.target.nextElementSibling:e.target.previousElementSibling||$("#find"))?.focus();
+};
+$("#close-picker").onclick=()=>picker.close();
+$("#new").onclick=()=>{
+ field.value=destination?.fresh?destination.name:"";
+ field.oninput();add.showModal();field.select();
+};
+field.oninput=()=>{$("#machine-error").textContent="";field.removeAttribute("aria-invalid")};
+$("#close-add").onclick=()=>add.close();
+$("#name-form").onsubmit=e=>{
+ e.preventDefault();
+ const name=field.value.trim();
+ if(!name||machines.some(m=>key(m.name)===key(name))){
+  $("#machine-error").textContent=name?"That name is already in use. Choose the existing machine or enter another name.":"Enter a machine name.";
+  field.setAttribute("aria-invalid","true");field.focus();return;
+ }
+ add.close();choose({name,fresh:true});
+};
+function choose(m){
+ destination=m;
+ $("#dest-name").textContent=m?(m.fresh?"Add ":"")+m.name:"Choose a machine";
+ $("#machine-msg").textContent=!m?"More than one machine matches. Choose one.":m.fresh?"New machine. It will be added when you import.":matches.includes(m)?"Matches a machine you already have.":"Scanned from "+source+".";
+ items.forEach((_,i)=>refresh(i));
+ if(current>=0 && items.length)showAlerts(current);
+ update();
+}
+function missing(item){
+ return scan.issues.filter(issue=>issue.reason!=="packaged" && issue.files?.some(id=>item.files.includes(id)));
+}
+function duplicates(item){
+ if(!destination||destination.fresh)return [];
+ return saved.filter(record=>record.machine===destination.name && record.path && item.files.some(id=>scan.files.some(f=>f.id===id && f.path===record.path && !f.path.startsWith("crontab:"))));
+}
+function warnings(item){
+ return [
+ ...missing(item).map(x=>x.path+" was left out. "+reasons[x.reason]),
+ ...duplicates(item).map(x=>x.title+(x.archived?" (archived)":"")+" already has "+x.path+"."),
+ ...(item.files.includes("sync")?["Possible token on line 5. Review before importing."]:[])
+ ];
+}
+function showAlerts(i){
+ $("#alerts").replaceChildren();
+ warnings(items[i]).forEach(msg=>warn($("#alerts"),msg));
+}
+function refresh(i){
+ const item=items[i],row=rows[i];
+ const name=titles[i].trim()||item.title;
+ row.querySelector("strong").textContent=name;
+ boxes[i].setAttribute("aria-label","Import "+name);
+ const flags=row.querySelector(".flags");
+ flags.replaceChildren();
+ const count=missing(item).length;
+ if(count)warn(flags,count+(count===1?" file":" files")+" left out");
+ if(duplicates(item).length)warn(flags,"May already be saved");
+}
+const edit=$("#edit-title");
+edit.oninput=()=>{
+ titles[current]=edit.value;refresh(current);
+ $("#title-error").textContent="";edit.removeAttribute("aria-invalid");
+};
       function position() {
         const phone = narrow.matches;
         rows.forEach((row, i) => {
@@ -846,7 +964,9 @@
         if (current < 0) return;
         pane.scrollTop = 0;
         const item = items[i];
-        $("#title").textContent = item.title;
+        edit.value=titles[i];
+ $("#title-error").textContent="";edit.removeAttribute("aria-invalid");
+ showAlerts(i);
         $("#meta").textContent = item.type + " on " + scan.machine.platform;
         $("textarea").value = notes[i];
         $("#pane h3").textContent =
@@ -903,7 +1023,7 @@
           text,
         );
         if (item.files.includes("sync")) warn(text, "Possible token");
-        icon("arrow", btn);
+        make("span","",text,"flags");icon("arrow", btn);
         btn.onclick = (event) => {
           inspect(narrow.matches && current === i ? -1 : i);
           if (narrow.matches && current === i)
@@ -961,19 +1081,16 @@
       }
       narrow.onchange = () => inspect(current < 0 ? 0 : current);
       function ask(cancel) {
-        const dest = $("#machine").value || $("#create input").value.trim();
-        const list = selected();
-        if (!cancel && !$("#machine").value) {
-          const field = $("#create input");
-          field.setCustomValidity(
-            !dest
-              ? "Enter a machine name."
-              : ["nas-01", "office-nas"].includes(dest.toLowerCase())
-                ? "Choose this machine from the list."
-                : "",
-          );
-          if (!field.reportValidity()) return;
-        }
+const dest=destination?.name;
+ const list=selected();
+ if(!cancel){
+ const invalid=boxes.findIndex((box,i)=>box.checked && !titles[i].trim());
+ if(invalid>=0){
+ inspect(invalid);
+ $("#title-error").textContent="Enter a title.";edit.setAttribute("aria-invalid","true");
+ edit.focus();edit.scrollIntoView({block:"center"});return;
+ }
+ }
         const summary = $("#summary");
         summary.replaceChildren();
         $("#question").textContent = cancel
@@ -981,9 +1098,10 @@
           : "Import to " + dest + "?";
         if (!cancel) {
           const ul = make("ul", "", summary);
-          list.forEach((item) => make("li", item.title, ul));
-          if (list.some((item) => item.files.includes("sync")))
-            warn(summary, "Calendar sync may contain a token on line 5.");
+list.forEach(item=>{
+ const li=make("li",titles[items.indexOf(item)].trim(),ul);
+ warnings(item).forEach(msg=>warn(li,msg));
+ });
         }
         make(
           "p",
@@ -1000,10 +1118,8 @@
             modal.close();
             notes.fill("");
             boxes.forEach((box) => (box.checked = false));
-            $("#machine").selectedIndex = 0;
-            $("#create input").value = "";
-            $("#create").hidden = true;
-            update();
+items.forEach((item,i)=>titles[i]=item.title);
+ choose(initial);
             inspect(narrow.matches ? -1 : 0);
             $("#all").focus();
             return;
@@ -1028,8 +1144,7 @@
       $("#cancel").onclick = () => ask(true);
       $("#go").onclick = () => ask(false);
       $("#back").onclick = () => modal.close();
-      inspect(narrow.matches ? -1 : 0);
-      update();
+      choose(initial);inspect(narrow.matches ? -1 : 0);
     </script>
   </body>
 </html>
