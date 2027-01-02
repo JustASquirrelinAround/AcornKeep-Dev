@@ -1,6 +1,6 @@
 # AcornKeep development downloads
 
-These standalone Linux builds come from [Milestone 2B source 0d22863](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/0d22863f5c44bec50c9c2dc817a33897f4a64e60). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
+These standalone Linux builds come from [Milestone 2B source 86883da](https://github.com/JustASquirrelinAround/AcornKeep-Dev/tree/86883dae692af3c0c9d447929561d95c3bc9f28e). They include SQLite and the web interface. No Go installation or Docker is required. Use test data. Automatic backups are not available yet.
 
 Run `uname -m` on your Linux computer to choose a download.
 
@@ -23,7 +23,7 @@ cd acornkeep-dev
 
 This command runs once, without starting the web server or opening the database. Use a new filename each time. Start as your normal user. **Keep the JSON file private.** It contains the original file contents and may contain passwords or keys.
 
-Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/0d22863f5c44bec50c9c2dc817a33897f4a64e60/docs/SCAN.md) for coverage and limits. Milestone 2B suggests one entry per file. Open scan.json on the Scan page to save files individually. Grouping and secret detection are still pending.
+Read the [scan guide](https://github.com/JustASquirrelinAround/AcornKeep-Dev/blob/86883dae692af3c0c9d447929561d95c3bc9f28e/docs/SCAN.md) for coverage and limits. Milestone 2B suggests one entry per file. Open scan.json on the Scan page to save files individually. Grouping and secret detection are still pending.
 
 ## Start the notebook
 
@@ -47,6 +47,6 @@ Version 3 adds a searchable Server field. All entries use the same three-step ed
 
 ## Try the Scan page
 
-Start the Linux notebook and sign in. Open **Scan** and choose a machine, operating system and sources. Choose a distribution for Linux. Use **Save on the machine** over HTTP, then **Open scan.json**. For **Send to AcornKeep**, use a trusted HTTPS reverse proxy with ACORNKEEP_HTTPS=1 and block direct HTTP access. Keep the waiting tab open. A link accepts one report in 30 minutes.
+Start the Linux notebook and sign in. Open **Scan** and choose a machine, operating system and sources. Choose a distribution for Linux. For **Send to AcornKeep**, use the server’s LAN address. On HTTP, confirm the warning for this scan. HTTP exposes the script, key and report to interception or changes. Use HTTPS for sensitive files. You can also choose **Save on the machine**, then **Open scan.json**. Keep the waiting tab open. A link accepts one report in 30 minutes.
 
 Generated scripts need Python 3.8 or later on Linux or macOS, or PowerShell 5.1 or later on Windows. Choose file numbers in the terminal and check the full text before confirming. Scripts with active links and scan reports are private. Use fictional data. Native Windows and macOS checks are still pending. The prebuilt notebook runs on Linux.
