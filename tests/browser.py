@@ -9,6 +9,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 from import_review import review
+from scan_page import scan_page
 
 shots = Path(os.environ.get("SCREENSHOTS", "/tmp/acornkeep-review"))
 shots.mkdir(exist_ok=True)
@@ -93,6 +94,7 @@ def test(browser, code):
     p.wait_for_url(base + "/")
     assert p.title() == "Entries | AcornKeep"
     shot("empty")
+    scan_page(p, base)
 
     def button(name, page=p):
         page.get_by_role("button", name=name, exact=True).first.click()

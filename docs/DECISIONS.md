@@ -51,3 +51,9 @@ Ticks describe what the reader copied or marked during this visit. Saving them c
 Dispatch the Linux scan before notebook startup. The scanner reads local systemd files directly so it also works without a running systemd daemon. It does not request runtime service state. The package manager and the current user's crontab can be queried through fixed local programs. Commands taken from a job are only parsed as text. Open files relative to checked directory descriptors without following links. This prevents a job or symlink from redirecting a scan into a different directory during traversal.
 
 Keep the version 1 file and issue references. For the 2B review, emit one suggestion per captured file and cap capture at the draft's 1,000 suggestions. Multi-file grouping and possible-secret checks belong to 2C. No database migration is needed.
+
+## Generated scripts and return links
+
+The owner expanded the 2B scope to Windows, macOS and optional HTTPS return. The existing Linux command remains offline. The browser assembles a readable script from bundled source. Shell launchers use isolated Python 3 for JSON, file handling and TLS. Windows uses PowerShell. These requirements apply only to the machine running a generated script. No agent or remote execution is involved.
+
+A signed-in user can issue a key for one upload. The script lists local choices, includes only explicitly selected files and asks before sending full text to the current HTTPS origin. The key travels in an authorization header to keep it out of URL logs. A separate session check protects retrieval. An in-memory limit of six pending reports of up to 8 MiB each bounds retention. Restart, sign-out, cancellation or a 30-minute timeout ends access. The browser releases its pending report on review. Saving uses the existing authenticated entry form endpoint. There is no schema migration.

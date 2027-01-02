@@ -2,16 +2,16 @@
 
 **Draft for owner review.** The [interactive mockup](review.html) runs from a local checkout in a browser. It uses a copy of [the fictional scan](example.json). Open a row to inspect it, check the entries to keep, then choose **Import selected**. Try Calendar sync to see a simulated warning. Only the theme switch and review controls are interactive. Refresh to reset.
 
-The [Milestone 2B scanner](../SCAN.md) now writes this draft format. It initially suggests each file separately. The review mockup uses a grouped example to illustrate the later workflow. It cannot read a scan or save entries.
+The [Milestone 2B scanner](../SCAN.md) now writes this draft format. It initially suggests each file separately. The review mockup uses a grouped example to illustrate the later workflow. The live Scan page supports individual file review and saving. Generated reports leave suggestions empty until grouping is implemented.
 
 ## Scan v1
 
-The [JSON Schema](scan-v1.schema.json) describes one Linux machine per UTF-8 JSON document. Use the literal format name `acornkeep.scan` and integer version 1. A breaking change needs a new version. The review filename is independent of the format.
+The [JSON Schema](scan-v1.schema.json) describes one Linux, macOS or Windows machine per UTF-8 JSON document. Use the literal format name `acornkeep.scan` and integer version 1. A breaking change needs a new version. The review filename is independent of the format.
 
 | Field | Meaning |
 |---|---|
 | scanned_at | Valid UTC time in whole seconds, for example `2026-06-18T09:42:00Z`. Treat the sender's clock as informational. |
-| machine | Source hostname, Linux platform and optional OS description. No address, credentials, hardware identifiers or notebook IDs. |
+| machine | Source hostname or chosen machine name, platform and optional OS description. No address, credentials, hardware identifiers or notebook IDs. |
 | files | Each captured text file once. Include a scan-local ID, original path, exact contents and package status. Include owner and four octal mode digits if known. Use `unowned` for a confirmed custom file and `unknown` when package ownership is uncertain. |
 | suggestions | Ordered groups of file IDs, a proposed title and an existing entry type. A timer, its service and their script can share one suggestion. A shared script may occur in different groups. |
 | issues | A source path or source label and a reason for each omission or unresolved reference. The review supplies plain-language descriptions. Omit skipped contents and raw error output. |

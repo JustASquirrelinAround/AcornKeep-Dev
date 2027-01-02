@@ -1369,3 +1369,9 @@ main .pages a:not(.button) {
     gap: 2px;
   }
 }
+
+@media (max-width: 360px) {
+  .signed .bar { padding-inline: 5px; }
+  .signed .bar :is(nav a, .account button) { font-size: 12px; padding-inline: 3px; }
+  .account form { padding-left: 1px; }
+}

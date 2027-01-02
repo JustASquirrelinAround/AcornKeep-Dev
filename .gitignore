@@ -2,3 +2,4 @@
 /acornkeep
 *.db*
 /frontend/node_modules/
+/tests/__pycache__/

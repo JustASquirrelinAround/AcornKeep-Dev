@@ -1,0 +1,147 @@
+package main
+
+import (
+	"embed"
+	"encoding/json"
+	"io"
+	"net/http"
+	"os"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+	"unicode/utf8"
+)
+
+//go:embed scripts/*
+var sources embed.FS
+
+func (p Page) Script(name string) string {
+	data, _ := sources.ReadFile("scripts/" + name)
+	return string(data)
+}
+
+// A key can deposit one report. Only the browser session that created it
+// can retrieve it. Nothing goes into the notebook automatically.
+type pendingScan struct {
+	owner   string
+	expires time.Time
+	data    []byte
+	busy    bool
+}
+type scanInbox struct {
+	sync.Mutex
+	jobs map[string]*pendingScan
+}
+
+func (s *scanInbox) logout(owner string) {
+	s.Lock()
+	defer s.Unlock()
+	for id, j := range s.jobs {
+		if j.owner == owner {
+			delete(s.jobs, id)
+		}
+	}
+}
+func secureScan(r *http.Request) bool { return r.TLS != nil || os.Getenv("ACORNKEEP_HTTPS") == "1" }
+
+func (a *app) scanAction(w http.ResponseWriter, r *http.Request, owner string) {
+	if !secureScan(r) {
+		http.Error(w, "Open AcornKeep over HTTPS to receive results.", 403)
+		return
+	}
+	s := &a.scans
+	s.Lock()
+	defer s.Unlock()
+	if r.URL.Path == "/scan/start" {
+		if len(s.jobs) >= 6 {
+			http.Error(w, "Close an active scan or wait for a link to expire.", 429)
+			return
+		}
+		if s.jobs == nil {
+			s.jobs = make(map[string]*pendingScan)
+		}
+		key := random()
+		id := digest(key)
+		const lifetime = 30 * time.Minute
+		s.jobs[id] = &pendingScan{owner: owner, expires: time.Now().Add(lifetime)}
+		time.AfterFunc(lifetime, func() { s.Lock(); delete(s.jobs, id); s.Unlock() })
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]string{"id": id, "key": key})
+		return
+	}
+	id := r.PostForm.Get("id")
+	j := s.jobs[id]
+	if j == nil || j.owner != owner || !time.Now().Before(j.expires) {
+		http.Error(w, "Scan expired or canceled.", 410)
+		return
+	}
+	if r.URL.Path == "/scan/cancel" {
+		delete(s.jobs, id)
+		w.WriteHeader(204)
+		return
+	}
+	if j.data == nil {
+		w.WriteHeader(204)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.Write(j.data)
+}
+
+func validScan(data []byte) bool {
+	var report scanReport
+	if !utf8.Valid(data) || json.Unmarshal(data, &report) != nil || report.Format != "acornkeep.scan" || report.Version != 1 || !slices.Contains([]string{"Windows", "macOS", "Linux"}, report.Machine.Platform) || strings.TrimSpace(report.Machine.Hostname) == "" || len(report.Files) == 0 || len(report.Files) > 1000 {
+		return false
+	}
+	seen := map[string]bool{}
+	for _, f := range report.Files {
+		if seen[f.ID] || f.ID == "" || strings.TrimSpace(f.Path) == "" || len(f.Path) > 4096 || strings.ContainsRune(f.Contents, 0) || len(f.Contents) > 1<<20 {
+			return false
+		}
+		seen[f.ID] = true
+	}
+	return true
+}
+
+func (a *app) receiveScan(w http.ResponseWriter, r *http.Request) {
+	key, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+	if !ok || len(key) != 48 || !secureScan(r) {
+		http.Error(w, "HTTPS and a valid scan key are required.", 403)
+		return
+	}
+	s := &a.scans
+	id := digest(key)
+	s.Lock()
+	j := s.jobs[id]
+	if j == nil || j.busy || j.data != nil || !time.Now().Before(j.expires) {
+		s.Unlock()
+		http.Error(w, "Scan unavailable.", 410)
+		return
+	}
+	j.busy = true
+	s.Unlock()
+	defer func() { s.Lock(); j.busy = false; s.Unlock() }()
+	var active bool
+	if err := a.db.QueryRow("SELECT EXISTS(SELECT 1 FROM sessions WHERE token=? AND expires>unixepoch())", j.owner).Scan(&active); err != nil || !active {
+		http.Error(w, "Session expired.", 403)
+		return
+	}
+	data, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 8<<20))
+	if err != nil {
+		http.Error(w, "Choose fewer files.", 413)
+		return
+	}
+	if !validScan(data) {
+		http.Error(w, "Invalid scan report.", 400)
+		return
+	}
+	s.Lock()
+	defer s.Unlock()
+	if s.jobs[id] != j || !time.Now().Before(j.expires) {
+		http.Error(w, "Scan unavailable.", 410)
+		return
+	}
+	j.data = data
+	w.WriteHeader(http.StatusCreated)
+}

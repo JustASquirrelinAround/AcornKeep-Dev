@@ -16,6 +16,7 @@ import (
 )
 
 type app struct {
+	scans    scanInbox
 	db       *sql.DB
 	code     string
 	mu       sync.Mutex

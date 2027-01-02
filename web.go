@@ -153,6 +153,13 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 			failure(w)
 			return
 		}
+	case "/scan":
+		p.Mode = "scan"
+		var err error
+		if p.Servers, err = serverNames(a.db, 0); err != nil {
+			failure(w)
+			return
+		}
 	case "/new":
 		p.Mode = "editor"
 		p.Entry.Type = "General"
@@ -209,3 +216,11 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 	}
 	render(w, p)
 }
+func (p Page) ScanScripts() map[string]string {
+	m := map[string]string{}
+	for _, name := range []string{"unix.py", "windows.ps1", "send.py", "save.py", "send.ps1", "save.ps1"} {
+		m[name] = p.Script(name)
+	}
+	return m
+}
+func (p Page) ScanOptions() []string { return []string{"jobs", "cron", "linked", "local"} }

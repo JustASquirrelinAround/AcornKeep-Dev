@@ -1,0 +1,62 @@
+{{define "scan"}}
+<div id="scan" data-scripts="{{json .ScanScripts}}" data-csrf="{{.CSRF}}">
+<section id="setup">
+<div class="scan-head"><h1>Scan a machine</h1><button id="openFile">Open scan.json</button></div>
+<input type="file" accept=".json" id="reportFile" hidden>
+<p>Review the script, then run it on the machine you want to document.</p>
+<div class="scan-grid">
+<div id="settings">
+<label for="machineName">Machine</label>
+<div class="actions"><button id="machineName" aria-haspopup="dialog">Choose a machine</button><button id="newMachine">{{template "icon" "plus"}}New machine</button></div>
+<dialog id="picker" aria-label="Choose a machine">
+<label>Find a machine<input type="search" id="findMachine"></label>
+<div id="choices">{{range .Servers}}<button>{{.}}</button>{{end}}</div><p id="none">No matching machines.</p>
+<form method="dialog"><button>Close</button></form>
+</dialog>
+<dialog id="namer" aria-label="New machine">
+<form method="dialog"><label>Machine name<input id="newName" maxlength="100" pattern=".*\S.*" required></label>
+<p>Saved when you add an entry.</p><div class="actions"><button class="primary" value="ok">Use name</button><button formnovalidate value="cancel">Cancel</button></div></form></dialog>
+<div class="platforms">
+<label>Operating system<select id="os"><option>Linux</option><option>macOS</option><option>Windows</option></select></label>
+<label id="distribution">Distribution<select id="distro"></select></label>
+</div>
+<fieldset id="scope"><legend>What to include</legend>
+{{range $id := .ScanOptions}}<label><input type="checkbox" checked id="{{$id}}"><span></span></label>{{end}}
+</fieldset>
+<fieldset><legend>Where should the results go?</legend>
+<label><input type="radio" name="dest" id="direct"><span>Send to AcornKeep<small id="host"></small></span></label>
+<label><input type="radio" name="dest" id="offline" checked><span>Save on the machine<small>Open scan.json here to review it.</small></span></label>
+</fieldset>
+</div>
+<section class="script-pane">
+<div class="scan-head"><h2>Script preview</h2><button id="expand">Full screen</button></div>
+<div id="editor">
+<div class="scan-head"><code id="filename"></code><select id="jump" aria-label="Jump to section"></select></div>
+<pre id="code" tabindex="0"></pre>
+<div class="actions"><button class="copy" data-copy="null">{{template "icon" "copy"}}<span>Copy script</span></button><button id="downloadScript">Download</button></div>
+</div>
+<p id="privacy"></p>
+</section>
+</div>
+<div class="scan-foot"><span id="requires"></span><button hidden id="cancelLink">Cancel link</button><button id="next" class="primary">How to run</button></div>
+</section>
+<dialog id="full" aria-label="Script preview"><form method="dialog"><button>Close</button></form></dialog>
+<section hidden id="waiting">
+<h1 id="stateTitle" tabindex="-1"></h1>
+<p id="clock"></p>
+<div class="scan-grid"><div>
+<h2 id="machineTitle"></h2>
+<p id="instructions"></p><pre id="run"></pre>
+<p>Enter the numbers of the files to include. Check for passwords or keys before confirming.</p>
+<div class="actions"><button id="again">View script</button><button id="cancelScan">Cancel scan</button></div>
+</div><div><h2 id="resultTitle"></h2><p id="resultHelp"></p><button id="loadFile">Open scan.json</button></div></div>
+</section>
+<section id="results" hidden>
+<div class="scan-head"><h1 tabindex="-1">Review files</h1><button id="done">Done</button></div>
+<p id="summary"></p><p>Check for passwords and keys. Each save creates a new entry.</p>
+<label>Machine<input id="server" maxlength="255"></label>
+<div id="items"></div>
+</section>
+<p role="alert" id="scanError"></p>
+</div>
+{{end}}

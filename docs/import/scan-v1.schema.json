@@ -38,7 +38,7 @@
           "maxLength": 255
         },
         "platform": {
-          "const": "Linux"
+          "enum": ["Linux", "macOS", "Windows"]
         },
         "os": {
           "type": "string",

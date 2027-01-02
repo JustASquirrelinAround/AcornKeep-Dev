@@ -1,0 +1,277 @@
+#scan {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+#scan h1,
+#scan h2 {
+  margin: 0;
+}
+#scan h2,
+#scan legend,
+#settings > label {
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 650;
+}
+#scan p,
+#requires {
+  color: var(--ak-muted);
+  margin: 8px 0 15px;
+}
+#scan #scanError {
+  color: var(--danger);
+  position: sticky;
+  bottom: 0;
+  background: var(--ak-bg);
+}
+#scan button {
+  min-height: 44px;
+}
+.scan-head,
+.scan-foot,
+.platforms {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.scan-head,
+.scan-foot {
+  flex-wrap: wrap;
+}
+.scan-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 38%) minmax(0, 1fr);
+  gap: 5%;
+  border-top: 1px solid var(--ak-app-border);
+  margin-top: 22px;
+  padding: 20px 0;
+}
+.scan-grid > * {
+  min-width: 0;
+}
+#machineName {
+  flex: 1;
+  min-width: 0;
+  justify-content: space-between;
+  text-align: left;
+}
+#machineName:after {
+  content: "⌄";
+}
+#settings > label,
+#scan legend {
+  margin: 0 0 8px;
+}
+#scan .actions {
+  flex-wrap: wrap;
+}
+.platforms label {
+  min-width: 0;
+  flex: 1;
+  font-size: 16px;
+}
+#scan fieldset {
+  margin-top: 20px;
+}
+#scan fieldset label {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 7px 0;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 550;
+  cursor: pointer;
+}
+#scan fieldset input {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  accent-color: var(--ak-app-solid);
+  margin: 1px 0;
+}
+#scan label:has(:disabled) {
+  color: var(--ak-muted);
+}
+#scan small {
+  display: block;
+  color: var(--ak-muted);
+  font-weight: 400;
+  font-size: 14px;
+  margin-top: 3px;
+}
+#scan dialog {
+  color: var(--ak-text);
+  background: var(--ak-bg);
+  border: 1px solid var(--ak-app-border);
+  border-radius: 10px;
+  padding: 20px;
+  width: min(420px, 95vw);
+}
+#scan dialog::backdrop {
+  background: #1a110ca8;
+}
+#choices {
+  max-height: 50dvh;
+  overflow: auto;
+  margin-bottom: 14px;
+}
+#choices button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--ak-app-border);
+}
+#scan #full {
+  width: min(920px, 96vw);
+  padding: 14px;
+}
+#full form {
+  text-align: right;
+}
+.script-pane {
+  align-self: start;
+  position: sticky;
+  top: 12px;
+}
+#editor {
+  background: #2b1e19;
+  color: #fff7f1;
+  border-radius: 9px;
+  margin: 10px 0 15px;
+}
+#editor .scan-head,
+#editor .actions {
+  padding: 10px 16px;
+}
+#jump,
+#editor button {
+  background: transparent;
+  color: inherit;
+  border: 1px solid #b7a294;
+}
+#jump {
+  width: auto;
+  padding: 7px;
+  background: #2b1e19;
+}
+#editor .copy {
+  background: var(--ak-peach);
+  color: var(--ak-on-peach);
+  border: 0;
+}
+#editor :focus-visible {
+  outline-color: var(--ak-peach);
+  outline-offset: -2px;
+}
+#scan pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 12px;
+  background: var(--ak-app-command);
+  max-height: 50vh;
+  overflow: auto;
+  border-radius: 6px;
+}
+#scan #code {
+  border-block: 1px solid #67564c;
+  margin: 0;
+  padding: 12px 8px 12px 0;
+  font: 14px/1.6 var(--fixed);
+  background: transparent;
+  color: inherit;
+  max-height: clamp(320px, 48vh, 570px);
+}
+#scan #full #code {
+  max-height: calc(95dvh - 275px);
+}
+#code span {
+  display: block;
+  padding-left: 4em;
+  position: relative;
+}
+#code span:before {
+  content: attr(data-line);
+  position: absolute;
+  left: 0;
+  width: 3em;
+  text-align: right;
+  color: #b9a598;
+  user-select: none;
+}
+#code .comment {
+  color: #d8c2b6;
+}
+#code .keyword {
+  color: #ffab80;
+}
+.scan-foot {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--ak-app-border);
+  background: var(--ak-bg);
+}
+#requires {
+  margin: 0;
+  font-size: 14px;
+  flex: 1;
+}
+#items details {
+  margin-top: 10px;
+}
+#items summary {
+  font: 15px var(--fixed);
+}
+#items label,
+#results > label {
+  max-width: 420px;
+}
+@media (max-width: 810px) {
+  .scan-grid {
+    grid-template-columns: 100%;
+    gap: 20px;
+  }
+  .script-pane {
+    position: static;
+    border-top: 1px solid var(--ak-app-border);
+    padding-top: 12px;
+  }
+  #scan #code {
+    font-size: 13px;
+  }
+  #editor .actions,
+  #editor .scan-head {
+    padding: 10px;
+    gap: 6px;
+  }
+  #editor button,
+  #settings button {
+    font-size: 14px;
+    padding-inline: 9px;
+  }
+  #editor .scan-head {
+    font-size: 13px;
+  }
+  #jump {
+    font-size: 14px;
+    padding: 5px;
+  }
+  #scan h1 {
+    font-size: 25px;
+  }
+  #requires {
+    font-size: 13px;
+  }
+}
+@media (max-width: 375px) {
+  .platforms {
+    display: block;
+  }
+  #editor button svg {
+    display: none;
+  }
+}

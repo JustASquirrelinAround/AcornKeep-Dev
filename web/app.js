@@ -20,7 +20,7 @@ function legacyCopy(text) {
   const box = document.createElement("textarea");
   box.className = "clipboard";
   box.value = text;
-  document.body.append(box);
+  (document.querySelector("dialog[open]") || document.body).append(box);
   box.focus();
   box.select();
   try {

@@ -137,6 +137,10 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.FileServer(http.FS(assets)).ServeHTTP(w, r)
 		return
 	}
+	if path == "/scan/receive" && r.Method == "POST" {
+		a.receiveScan(w, r)
+		return
+	}
 	token := value(r, "session")
 	var active bool
 	if token != "" {
@@ -191,12 +195,21 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if path == "/logout" && r.Method == "POST" {
+		a.scans.logout(digest(token))
 		if _, err := a.db.Exec("DELETE FROM sessions WHERE token=?", digest(token)); err != nil {
 			failure(w)
 			return
 		}
 		cookie(w, r, "session", "", -1)
 		http.Redirect(w, r, "/login", 303)
+		return
+	}
+	if r.Method == "POST" && (path == "/scan/start" || path == "/scan/poll" || path == "/scan/cancel") {
+		a.scanAction(w, r, digest(token))
+		return
+	}
+	if path == "/scan.js" || path == "/scan.css" {
+		http.FileServer(http.FS(assets)).ServeHTTP(w, r)
 		return
 	}
 	a.entries(w, r, p)
@@ -209,7 +222,7 @@ func returnPath(raw string) string {
 		return "/"
 	}
 	switch u.Path {
-	case "/", "/entry", "/new", "/edit", "/duplicate", "/download":
+	case "/", "/scan", "/entry", "/new", "/edit", "/duplicate", "/download":
 		return (&url.URL{Path: u.Path, RawQuery: u.Query().Encode()}).RequestURI()
 	}
 	return "/"

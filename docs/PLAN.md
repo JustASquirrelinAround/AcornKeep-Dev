@@ -21,7 +21,7 @@ A notebook alone does not fix this, because people forget to write things down. 
 
 People who run a home server, a few computers or a small office. They may not know Git, Markdown or systemd.
 
-AcornKeep runs on Linux and opens in a browser on any computer. Entries can describe Linux, Windows, macOS or anything else. Only the scan is limited to Linux in v0.1.0.
+AcornKeep runs on Linux and opens in a browser on any computer. Entries can describe Linux, Windows, macOS or anything else. The original command is Linux-only. The owner expanded Milestone 2B to include generated scripts for Linux, macOS and Windows. See [the scan guide](SCAN.md).
 
 ## 3. What v0.1.0 includes
 
@@ -233,7 +233,7 @@ Accessibility, writing review, upgrade tests, amd64 and arm64 builds, release CI
 
 Not part of v0.1.0. Each needs owner approval.
 
-- Scanning Windows Task Scheduler and services, or macOS launchd
+- Scanning Windows services
 - Finding edited package configuration files and Docker Compose projects
 - Side-by-side comparison of revisions
 - More entry types and custom templates

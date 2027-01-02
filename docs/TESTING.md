@@ -159,3 +159,11 @@ python tests/scan_containers.py
 Docker needs the Debian 12 slim and Fedora 43 minimal images. Pulling them can require internet access. Each test container runs with networking disabled, a read-only root, read-only fictional sources and a writable temporary output directory. Tests run as root and UID 10001. They verify file captures, skipped packages, permissions, no notebook database, refusal to overwrite and that the scripts never create their marker. Set `SCANNER` to test an extracted build. For an arm64 executable on an amd64 host, set `ARM_EMULATOR` to a static qemu-aarch64 executable.
 
 The 2B checks used containers with Debian and Fedora user space on the same Linux kernel. ARM64 was emulated. Separate virtual machines, native ARM hardware and a running cron or systemd installation were not tested. The test suite does not scan the host.
+
+## Generated scan checks
+
+Run the commands above. The browser suite includes tests/scan_page.py. It checks the HTTP fallback, downloads for all three platforms, shell syntax, changes to the selected sources, full-screen controls and review of untrusted text. TestScanInbox covers session isolation, CSRF, single use, cancellation, expired sessions and links, and report limits.
+
+For HTTPS, run behind a local test proxy with a trusted test certificate, the HTTPS setting enabled and a disposable database. Use a fictional systemd unit in a disposable Linux environment. Select only that unit, check the destination, decline once, then rerun and confirm. Verify that it opens for review, preserves CRLF and displays HTML as text. Save one entry and confirm its machine and text. Repeat using a local report. Never scan a live server as part of these checks.
+
+Development checks used Chromium, Linux, a local TLS proxy and synthetic sources. Shell and PowerShell fixture tests on Linux do not establish native macOS or Windows compatibility. Check launchd, Task Scheduler, local permissions and certificate handling on those systems before a release.

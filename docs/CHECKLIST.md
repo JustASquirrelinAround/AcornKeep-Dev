@@ -43,6 +43,8 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 
 - [x] Add a read-only local Linux scan command and private v1 output.
 - [x] Test package exclusions, file limits, links, permissions and direct script references with fictional data.
+- [x] Generate scripts for Linux, Windows and macOS. Review files offline or through an expiring HTTPS link.
+- [ ] Verify scripts on native Windows and macOS and across Linux distributions.
 - [ ] Owner review before 2C. Related-file grouping and possible-secret checks have not started.
 
 ## Known limits

@@ -270,7 +270,8 @@ func excerpt(fields []string, q string) string {
 	return ""
 }
 
-func recentServers(db *sql.DB) ([]string, error) {
+func recentServers(db *sql.DB) ([]string, error) { return serverNames(db, 5) }
+func serverNames(db *sql.DB, limit int) ([]string, error) {
 	rows, err := db.Query("SELECT json_extract(body,'$.Server') FROM entries WHERE archived=0 ORDER BY modified DESC,id DESC")
 	if err != nil {
 		return nil, err
@@ -284,7 +285,7 @@ func recentServers(db *sql.DB) ([]string, error) {
 		}
 		if strings.TrimSpace(server.String) != "" && !slices.Contains(names, server.String) {
 			names = append(names, server.String)
-			if len(names) == 5 {
+			if len(names) == limit {
 				break
 			}
 		}
