@@ -2358,7 +2358,7 @@ main .tools .shelf-menu {
     flex: 1;
     min-width: 0;
   }
-  :root[data-view] main .tools .shelf-menu {
+  :root[data-view] main .tools .shelf-menu:not(.on-phone) {
     display: inline-flex;
     color: var(--on-band);
     background: none;
@@ -2371,7 +2371,9 @@ main .tools .shelf-menu {
     width: 22px;
     height: 22px;
   }
-  :root[data-view] .shelf-menu[aria-expanded="false"] + .shelf-tools {
+  :root[data-view]
+    .shelf-menu:not(.on-phone)[aria-expanded="false"]
+    + .shelf-tools {
     display: none;
   }
   :root[data-view] main .tools .shelf-menu[aria-expanded="true"] {
@@ -2430,21 +2432,6 @@ main .tools .shelf-menu {
 }
 :root[data-view="notebook"] main:has(.back) .intro {
   margin-top: 8px;
-}
-:root[data-view="notebook"] .phase ol {
-  counter-reset: step;
-}
-:root[data-view="notebook"] li.workstep {
-  counter-increment: step;
-}
-:root[data-view="notebook"] li .tick[aria-pressed="false"]::before {
-  content: counter(step);
-  border-radius: 50%;
-  font-size: 14px;
-  font-weight: 650;
-  background: var(--ak-app-solid);
-  color: var(--ak-app-ink);
-  border-color: transparent;
 }
 :root[data-view="notebook"] .phase .code.command {
   background: var(--ak-app-command);
@@ -2510,5 +2497,208 @@ main .tools .shelf-menu {
   }
   :root[data-view="notebook"] .machine .listing .result strong {
     font-size: 17px;
+  }
+}
+
+/* Keep the notebook controls independent of the narrow desktop layout. */
+.on-phone,
+.computer-message {
+  display: none;
+}
+main .tick {
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin-top: -8px;
+}
+main .review-line,
+.pending {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  background: var(--ak-app-surface);
+  border: 1px solid var(--ak-app-border);
+  border-radius: 8px;
+  margin-block: 20px;
+}
+.pending {
+  display: block;
+}
+.pending h2 {
+  margin: 0;
+  font-size: 18px;
+}
+.pending p {
+  white-space: pre-wrap;
+  margin: 10px 0;
+}
+.pending .actions {
+  margin-top: 12px;
+}
+.new-note {
+  display: block;
+  color: var(--ak-accent);
+  font-size: 14px;
+  font-weight: 550;
+  margin-top: 4px;
+}
+main .machine + .machine,
+main .results-title ~ .machine,
+main .views + .machine {
+  margin-top: 16px;
+}
+#note-dialog {
+  background: var(--ak-bg);
+  color: var(--ak-text);
+  width: min(100%, 540px);
+  max-height: calc(var(--visible-height, 100dvh) - 12px);
+  margin: auto auto 0;
+  top: auto;
+  bottom: calc(100dvh - var(--visible-bottom, 100dvh));
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  padding: 16px 16px max(12px, env(safe-area-inset-bottom));
+}
+#note-dialog::backdrop {
+  background: #130c097a;
+}
+#note-dialog h2 {
+  margin: 0;
+  font-size: 22px;
+}
+#note-dialog p {
+  margin: 5px 0 12px;
+  color: var(--ak-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#note-dialog label {
+  display: block;
+  font-weight: 600;
+  margin: 4px 0;
+}
+#note-dialog textarea {
+  font-size: 16px;
+  min-height: 50px;
+  max-height: max(52px, calc(var(--visible-height, 100dvh) - 230px));
+}
+#note-dialog .actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--ak-bg);
+  padding-top: 10px;
+}
+#note-dialog button {
+  min-height: 48px;
+}
+#note-dialog [role="alert"]:not(:empty) {
+  margin-top: 8px;
+}
+@media (pointer: coarse) and (max-width: 720px),
+  (pointer: coarse) and (max-width: 960px) and (max-height: 500px) {
+  .signed .bar {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+  .signed .bar nav,
+  .signed .bar .new,
+  #scanReady,
+  main[data-mode="list"] > form.actions,
+  .computer-new,
+  .pending,
+  .new-note,
+  main .review-line,
+  :root[data-view] main .views,
+  main .machine .change-drawing,
+  main .drawing,
+  main .entry-heading a,
+  main[data-mode="detail"] .end,
+  main[data-setup]:not([data-started]) > :not(.computer-message) {
+    display: none !important;
+  }
+  main[data-setup]:not([data-started]) > .computer-message,
+  .on-phone {
+    display: block;
+  }
+  :root[data-view] main .tools .shelf-menu {
+    display: inline-flex;
+    min-width: 44px;
+    height: 44px;
+    justify-content: center;
+    color: var(--on-band);
+    padding: 0;
+    border: none;
+    background: none;
+  }
+  .tools .search {
+    min-width: 0;
+    flex: 1;
+  }
+  .shelf-menu[aria-expanded="false"] + .shelf-tools {
+    display: none;
+  }
+  .shelf-menu svg {
+    width: 22px;
+    height: 22px;
+  }
+  .shelf-tools {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .phone-menu {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    width: 100%;
+  }
+  .machine:has(> .views) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main[data-mode="detail"]:has(.phone-actions) {
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+  .phone-actions {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    display: flex;
+    gap: 10px;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    background: var(--ak-bg);
+    border-top: 1px solid var(--ak-app-border);
+  }
+  main .phone-actions :is(button, a) {
+    flex: 1;
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .phone-actions [role="status"]:not(:empty) {
+    position: absolute;
+    bottom: 100%;
+    background: var(--ak-text);
+    color: var(--ak-bg);
+    padding: 8px 14px;
+    border-radius: 7px;
+  }
+  main[data-mode="detail"] :focus-visible {
+    scroll-margin-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+  main .machine-heading {
+    margin-top: 10px;
+  }
+  main .machine-heading h2 {
+    margin: 0;
+  }
+  main .listing .setup-link {
+    min-height: 44px;
   }
 }

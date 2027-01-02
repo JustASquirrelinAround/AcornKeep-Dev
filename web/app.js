@@ -74,7 +74,7 @@ function highlight(query, parent = document) {
   const phrase = new RegExp(words.join("\\s+"), "iu");
   const anyWord = new RegExp(words.join("|"), "iu");
   const fields = all(
-    "main h1, .meta, .plain, pre code:not(:has([data-line])), pre code [data-line], .code strong, .file-meta span, .machine h2, .result small, .result strong",
+    "main h1, .meta, .plain, pre code:not(:has([data-line])), pre code [data-line], .code strong, .file-meta span, .machine h2, .result small, .result .entry-title",
     parent,
   );
   const exact =
@@ -201,7 +201,6 @@ function setTick(button, pressed) {
 }
 function setupShelf(pane) {
   const stand = one(".stand", pane);
-  if (!stand) return;
   const menu = one(".shelf-menu", pane);
   if (menu)
     menu.onclick = () =>
@@ -209,6 +208,7 @@ function setupShelf(pane) {
         "aria-expanded",
         String(menu.getAttribute("aria-expanded") !== "true"),
       );
+  if (!stand) return;
   const selected = one("[aria-current]", stand);
   const arrows = one(".arrows", pane);
   const [left, right] = all("button", arrows);
@@ -301,21 +301,21 @@ function setupShelf(pane) {
       if (form.hidden) {
         form.reset();
         paint(form);
-        form.removeAttribute("data-auto");
+        delete form.dataset.resetStyle;
         trigger.focus();
       } else one("input:checked", form).focus();
     }
     if (btn.matches(".auto")) {
       form.elements.drawing.value = btn.dataset.guess;
       form.elements.color.value = "brown";
-      form.dataset.auto = "true";
+      form.dataset.resetStyle = "true";
       paint(form);
     }
   });
   pane.addEventListener("change", (e) => {
     const form = e.target.closest(".drawing");
     if (!form) return;
-    if (e.target.name === "drawing") form.removeAttribute("data-auto");
+
     paint(form);
   });
   pane.addEventListener("submit", async (e) => {
@@ -323,7 +323,17 @@ function setupShelf(pane) {
     if (!form.matches(".drawing")) return;
     e.preventDefault();
     const data = new FormData(form);
-    if (form.dataset.auto) data.set("drawing", "");
+    const automatic = one(".auto", form).dataset.guess;
+    for (const [field, guess] of [
+      ["drawing", automatic],
+      ["color", "brown"],
+    ]) {
+      if (
+        (form.dataset.resetStyle || !form.dataset[field]) &&
+        data.get(field) === guess
+      )
+        data.set(field, "");
+    }
     const submit = one(".primary", form);
     submit.disabled = true;
     try {
@@ -364,6 +374,7 @@ function positionShelf() {
   }
   if (
     current.dataset.archive === "false" &&
+    !current.dataset.review &&
     band.dataset.selected &&
     !one("[name=q]", band).defaultValue
   ) {
@@ -391,38 +402,36 @@ function wrapCommands(parent) {
     fit();
   }
 }
-// Keep separate preferences so using a phone-sized window does not change the desktop.
-const phone = matchMedia("(max-width: 720px)");
-const choices = {};
-function viewKey() {
-  return phone.matches ? "phone" : "desktop";
-}
-function syncView(pane) {
-  const key = viewKey();
-  let view = choices[key];
-  if (!view)
-    try {
-      view = localStorage.getItem("ak-view-" + key);
-    } catch {}
-  if (view !== "notebook" && view !== "command")
-    view = phone.matches ? "notebook" : "command";
-  root.dataset.view = view;
+const layout = window.akView;
+function syncView(pane, choice) {
+  layout.apply(choice);
+  const view = root.dataset.view;
   for (const button of all(".views button", pane)) {
     button.setAttribute("aria-pressed", String(button.dataset.view === view));
-    button.onclick = () => {
-      choices[viewKey()] = button.dataset.view;
-      try {
-        localStorage.setItem("ak-view-" + viewKey(), button.dataset.view);
-      } catch {}
-      syncView(current);
+    button.onclick = () => syncView(current, button.dataset.view);
+  }
+  const change = one("#switch-view", pane);
+  if (change) {
+    change.textContent = view === "notebook" ? "Command view" : "Notebook view";
+    change.onclick = () => {
+      syncView(current, view === "notebook" ? "command" : "notebook");
+      const menu = one(".shelf-menu", pane);
+      menu.click();
+      menu.focus();
     };
   }
 }
-phone.addEventListener("change", () => {
-  syncView(current);
-  foldDetails(current);
-});
-
+for (const media of [layout.phone, layout.narrow])
+  media.addEventListener("change", () => {
+    syncView(current);
+    foldDetails(current);
+    if (
+      layout.phone.matches &&
+      current.dataset.review &&
+      current.dataset.mode === "list"
+    )
+      visit(new URL("/", location.origin), false, true);
+  });
 // Preserve the original controls and copy handlers. Search matches and
 // sensitive lines must remain visible even when the reader prefers summaries.
 function foldDetails(pane) {
@@ -462,7 +471,196 @@ function foldDetails(pane) {
     item.append(box);
   }
 }
+function bindNotes(pane) {
+  const reviewed = one("#reviewed", pane);
+  const dialog = one("#note-dialog", pane);
+  if (!reviewed && !dialog) return;
+  const entryURL = new URL(pane.url);
+  async function send(path, body) {
+    const url = new URL(entryURL);
+    url.pathname = path;
+    const token = one(".account [name=csrf]");
+    const post = () =>
+      fetch(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-Token": token.value,
+        },
+        body: JSON.stringify(body),
+      });
+    let response = await post();
+    if (response.status === 403) {
+      const fresh = await fetch("/csrf", { redirect: "manual" });
+      if (
+        fresh.ok &&
+        fresh.headers.get("content-type")?.startsWith("text/plain")
+      ) {
+        token.value = await fresh.text();
+        response = await post();
+      }
+    }
+    if (!response.ok) {
+      const error = await response.text();
+      throw new Error(
+        response.status === 403
+          ? "Sign in again in another tab and retry."
+          : response.headers.get("content-type")?.startsWith("text/plain")
+            ? error.trim()
+            : "Could not save. Try again.",
+      );
+    }
+    return response;
+  }
+  if (reviewed)
+    reviewed.onclick = async () => {
+      reviewed.disabled = true;
+      const panel = reviewed.closest(".pending");
+      try {
+        await send("/note-done", { Version: Number(reviewed.dataset.version) });
+        invalidateLists();
+        const editor = sections.get("/edit" + entryURL.searchParams.get("id"));
+        if (
+          editor &&
+          one("#editor", editor)?.dataset.entry &&
+          JSON.parse(one("#editor", editor).dataset.entry).Version ===
+            Number(reviewed.dataset.version)
+        )
+          one(".pending", editor)?.remove();
+        panel.remove();
+      } catch (error) {
+        one("[role=alert]", panel).textContent = error.message;
+        reviewed.disabled = false;
+      }
+    };
+  if (!dialog) return;
+  const form = one("form", dialog),
+    field = one("textarea", form),
+    error = one("[role=alert]", form);
+  const save = one(".primary", form),
+    cancel = one("button[type=button]", form);
+  let requestKey, position, completed;
+  const resize = () => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    dialog.style.setProperty("--visible-height", viewport.height + "px");
+    dialog.style.setProperty(
+      "--visible-bottom",
+      viewport.offsetTop + viewport.height + "px",
+    );
+  };
+  const warn = (e) => {
+    if (field.value) {
+      e.preventDefault();
+      e.returnValue = true;
+    }
+  };
+  function close() {
+    window.visualViewport?.removeEventListener("resize", resize);
+    window.visualViewport?.removeEventListener("scroll", resize);
+    window.removeEventListener("beforeunload", warn);
+    dialog.close();
+    pane.noteBack = null;
+    form.reset();
+    scrollTo(0, position);
+  }
+  one("#add-note", pane).onclick = () => {
+    position = scrollY;
+    error.textContent = "";
+    requestKey = Array.from(crypto.getRandomValues(new Uint32Array(4))).join(
+      "-",
+    );
+    completed = null;
+    history.pushState({ note: true }, "", location.href);
+    pane.noteBack = () => {
+      if (
+        (save.disabled && !completed) ||
+        (!completed && field.value && !confirm("Discard your changes?"))
+      ) {
+        history.pushState({ note: true }, "", pane.url);
+        return;
+      }
+      close();
+      if (completed) showSavedNote(pane, completed, position);
+    };
+    resize();
+    window.visualViewport?.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("scroll", resize);
+    window.addEventListener("beforeunload", warn);
+    dialog.showModal();
+    field.focus();
+  };
+  cancel.onclick = () => history.back();
+  dialog.oncancel = (e) => {
+    e.preventDefault();
+    if (!save.disabled) history.back();
+  };
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    if (save.disabled) return;
+    if (!field.value.trim()) {
+      error.textContent = "Write a note first.";
+      field.focus();
+      return;
+    }
+    save.disabled = cancel.disabled = field.readOnly = true;
+    error.textContent = "";
+    try {
+      const response = await send("/note", {
+        Text: field.value,
+        Key: requestKey,
+      });
+      const doc = new DOMParser().parseFromString(
+        await response.text(),
+        "text/html",
+      );
+      completed = one("main[data-mode=detail]", doc);
+      if (!completed) throw new Error("Could not confirm the save. Try again.");
+      completed.title = doc.title;
+      history.back();
+    } catch (err) {
+      error.textContent =
+        err instanceof TypeError
+          ? "Check your connection and try again."
+          : err.message;
+      save.disabled = cancel.disabled = field.readOnly = false;
+    }
+  };
+}
+function showSavedNote(previous, next, y) {
+  const ticks = all(".tick", previous),
+    folds = all(".fold", previous);
+  invalidateLists();
+  previous.replaceWith(next);
+  current = next;
+  document.title = next.title;
+  prepare(next);
+  markSection();
+  for (const [i, tick] of all(".tick", next).entries()) {
+    const old = ticks[i];
+    if (
+      old?.getAttribute("aria-pressed") === "true" &&
+      old.getAttribute("aria-label") === tick.getAttribute("aria-label")
+    )
+      setTick(tick, true);
+  }
+  for (const [i, box] of all(".fold", next).entries())
+    box.open = !!folds[i]?.open;
+  for (const [i, button] of all(".expand", next).entries()) {
+    if (all(".expand", previous)[i]?.getAttribute("aria-expanded") === "true")
+      button.click();
+  }
+  const status = one(".phone-actions [role=status]", next);
+  if (status) {
+    status.textContent = "Note added";
+    setTimeout(() => (status.textContent = ""), 3000);
+  }
+  one("#add-note", next)?.focus({ preventScroll: true });
+  scrollTo(0, y);
+}
+
 function initialize(pane) {
+  bindNotes(pane);
   syncView(pane);
   setupShelf(pane);
   wrapCommands(pane);
@@ -676,6 +874,13 @@ function savedEntry(root, target) {
 function prepare(pane) {
   pane.key = pathKey(new URL(location.href));
   pane.url = location.href;
+  if (pane.dataset.setup) {
+    const protect = () => {
+      if (!layout.phone.matches) pane.dataset.started = "true";
+    };
+    for (const name of ["input", "change", "drop"])
+      pane.addEventListener(name, protect, true);
+  }
   pane.title = document.title;
   sections.set(pane.key, pane);
   initialize(pane);
@@ -683,6 +888,16 @@ function prepare(pane) {
   if (mode === "editor" || mode === "scan") {
     const mount = () => {
       if (sections.get(pane.key) !== pane) return;
+      if (pane.dataset.setup && layout.phone.matches && !pane.dataset.started) {
+        const resume = () => {
+          if (!layout.phone.matches) {
+            layout.phone.removeEventListener("change", resume);
+            mount();
+          }
+        };
+        layout.phone.addEventListener("change", resume);
+        return;
+      }
       if (mode === "editor") mountEditor(pane);
       else mountScan(pane);
     };
@@ -717,12 +932,22 @@ function markSection() {
   }
 }
 async function visit(url, tab = false, replace = false, back = false) {
+  if (
+    layout.phone.matches &&
+    url.pathname === "/" &&
+    url.searchParams.has("notes")
+  )
+    url = new URL("/", location.origin);
   const request = ++navigation;
   let next = sections.get(pathKey(url));
   if (
     next &&
     !tab &&
     next.url !== url.href &&
+    !(
+      next.dataset.list &&
+      new URL(next.dataset.list, location.origin).href === url.href
+    ) &&
     ["list", "detail"].includes(next.dataset.mode)
   )
     next = null;
@@ -774,11 +999,21 @@ async function visit(url, tab = false, replace = false, back = false) {
   )
     scrollTo(0, next.savedScroll || 0);
 }
+const redirectReview =
+  layout.phone.matches && current.dataset.review && location.pathname === "/";
 prepare(current);
 if (one(".signed")) {
   markSection();
   history.scrollRestoration = "manual";
+  if (redirectReview) {
+    sections.delete(current.key);
+    visit(new URL("/", location.origin), false, true);
+  }
   window.addEventListener("popstate", (event) => {
+    if (current.noteBack) {
+      current.noteBack();
+      return;
+    }
     const prior = new URL(current.url);
     const url = new URL(location.href);
     if (

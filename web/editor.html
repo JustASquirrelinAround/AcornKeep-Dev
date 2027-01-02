@@ -1,5 +1,6 @@
 {{define "editor"}}
 <h1>{{if .Entry.ID}}Edit entry{{else}}New Entry{{end}}</h1>
+{{template "pending" .}}
 <noscript>Turn on JavaScript to edit and save entries.</noscript>
 <div id="editor" data-entry="{{json .Entry}}" data-csrf="{{.CSRF}}"
   data-options="{{json .EditorOptions}}"

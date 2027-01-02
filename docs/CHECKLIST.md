@@ -73,6 +73,9 @@ See [the plan](PLAN.md) for acceptance criteria and [test notes](TESTING.md) for
 - [x] Add the machine shelf, grouped search, All entries, artwork choices and schema 5 migration.
 - [x] Keep the shelf continuous, compact phone rows, refine machine and squirrel drawings, and support keyboard navigation and search history.
 - [x] Add Notebook and Command views, separate phone and desktop preferences, and expandable steps and files.
+- [x] Simplify the touch layout, keep Edit and Add note visible and preserve phone drafts.
+- [x] Append notes transactionally and support desktop review across machines with schema 6.
+- [x] Clarify ticks, resolve the view before paint, restore list position, space headings and preserve automatic machine styles.
 - [x] Test artwork selection, command wrapping, machine navigation and saved pictures.
 - [ ] Owner review of the revised Milestone 2 build before Milestone 3.
 

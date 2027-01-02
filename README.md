@@ -16,7 +16,7 @@ Switch between **Entries**, **Archive**, **Scan** and **New Entry** in the same 
 
 ## Upgrade an earlier development build
 
-Stop AcornKeep and copy the entire data directory to a safe place. Replace only the executable. AcornKeep takes a snapshot before upgrading to schema version 5, which adds optional machine drawings and entry pictures. Older builds cannot open the upgraded database. Use test data during development. All entries use the same sentence layout. Permanent deletion clears the live record. Older snapshots and backups can still contain it.
+Stop AcornKeep and copy the entire data directory to a safe place. Replace only the executable. AcornKeep takes a snapshot before upgrading to schema version 6, which adds a table for pending phone notes. Older builds cannot open the upgraded database. Use test data during development. All entries use the same sentence layout. Permanent deletion clears the live record. Older snapshots and backups can still contain it.
 
 ## Start on Linux without Go
 
@@ -97,7 +97,11 @@ Plain HTTP exposes passwords, session cookies and saved text to anyone who can i
 
 On phones, open **Machine options** beside Search for the shelf controls. Select a machine on the shelf to see its entries. Each acorn represents an entry, up to 15. The heading shows the exact count. Use **Find machine** to find a machine by name, or **All entries** to browse groups of eight machines at a time. Entries without a machine appear under **No machine set**. This browser remembers your selection.
 
-Select the pencil beside the machine name to choose a drawing and color. In the editor, use **Change picture** under the title to choose a job picture. You can return either choice to automatic. Drawings are labels. AcornKeep never checks whether a machine is online.
+On a phone, open an entry and tap **Add note**. Save appends the text to Notes. Tap **Edit** to review the whole entry and choose what to change. Open **Machine options** beside Search to reach Archive or switch views.
+
+On a computer, choose **Review notes** in Entries to see updates across all machines. Open an entry and choose **Mark reviewed** to clear its reminder. The text stays in Notes. Use a computer to create, duplicate, archive or restore entries, change drawings and run scans.
+
+On a computer, select the pencil beside the machine name to choose a drawing and color. In the editor, use **Change picture** under the title to choose a job picture. You can return either choice to automatic. Drawings are labels. AcornKeep never checks whether a machine is online.
 
 Swipe along the shelf or use the arrows. In Command view, choose **Show full command** to read a long command. **Copy** always copies the full command.
 

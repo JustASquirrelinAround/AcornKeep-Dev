@@ -41,7 +41,9 @@ const idFor = (key) =>
 
 function Editor({ root, original, duplicate, editing, options }) {
   const [entry, setEntry] = useState(original);
-  const [step, setStep] = useState(initialStep(original, duplicate));
+  const [step, setStep] = useState(
+    initialStep(original, duplicate, window.akView.phone.matches),
+  );
   const [note, setNote] = useState(
     !original.Command && !original.CommandDescription && !!original.Notes,
   );
@@ -254,7 +256,11 @@ function Editor({ root, original, duplicate, editing, options }) {
     const active = {};
     for (const [key, fn] of Object.entries(handlers)) {
       active[key] = (ev) => {
-        if (root.isConnected || key === "beforeunload") fn(ev);
+        if (
+          (root.isConnected && root.getClientRects().length) ||
+          key === "beforeunload"
+        )
+          fn(ev);
       };
       window.addEventListener(key, active[key]);
     }

@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 from import_review import review
 from scan_page import scan_page
 from shelf import shelf
+from phone import phone
 
 shots = Path(os.environ.get("SCREENSHOTS", "/tmp/acornkeep-review"))
 shots.mkdir(exist_ok=True)
@@ -709,7 +710,7 @@ systemctl list-timers photos.timer"""
         p.goto(base + "/entry?id=" + eid)
         assert p.locator(".tick").count() == 0
         if eid == note:
-            assert p.locator("h2").inner_text() == "Remember"
+            assert p.locator(".phase h2").inner_text() == "Remember"
     original = "echo  one\n  two"
     runbook = seed(
         Title="Run book",
@@ -878,11 +879,14 @@ systemctl list-timers photos.timer"""
     plain = context.new_page()
     plain.route("**/*.js", lambda r: r.abort())
     plain.goto(base + "/?q=Group+test")
+    target = plain.locator(".more").first.get_attribute("href")
     plain.locator(".more").first.click()
+    plain.wait_for_url(base + target)
     assert plain.locator(".machine").first.locator(".result").count() == 11
     plain.close()
     p.locator(".views [data-view=notebook]").click()
     shelf(p, base)
+    phone(browser, base, context.storage_state(), shots)
     assert not errors, errors
     context.close()
 

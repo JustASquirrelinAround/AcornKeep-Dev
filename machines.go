@@ -35,6 +35,8 @@ func validKey(key string) bool {
 }
 
 type Browse struct {
+	Review                                   bool
+	Waiting                                  int
 	Selected                                 string
 	Shelf                                    []*Machine
 	Total                                    int
@@ -65,6 +67,9 @@ func expanded(values []string) map[string]int {
 
 func (p Page) link(path string, id int64, page int, open map[string]int) string {
 	q := url.Values{"q": {p.Q}, "page": {strconv.Itoa(page)}}
+	if p.Review {
+		q.Set("notes", "1")
+	}
 	if p.Selected != "" {
 		q.Set("machine", p.Selected)
 	}
@@ -84,11 +89,11 @@ func (p Page) LastMachine() int  { return p.Page*machinesPerPage + len(p.Groups)
 func (p Page) Clear() string     { p.Q = ""; p.Page = 0; p.Open = nil; return p.ListLink() }
 func (p Page) AllLink() string   { p.Selected = "all"; return p.Clear() }
 func (p Page) MachineLink(key string, page int) string {
-	if p.Q == "" {
+	if p.Q == "" && !p.Review {
 		p.Selected = key
 	}
 	link := p.link("/", 0, page, nil)
-	if p.Q != "" {
+	if p.Q != "" || p.Review {
 		link += "#machine-" + key
 	}
 	return link
@@ -131,7 +136,7 @@ func natural(a, b string) int {
 	return original
 }
 
-func machines(tx *sql.Tx, q string, archive bool) ([]*Machine, error) {
+func machines(tx *sql.Tx, q string, archive, review bool) ([]*Machine, error) {
 	query := "SELECT entries.id,coalesce(s.name,''),coalesce(s.id,0),"
 	args := []any{}
 	words := strings.Fields(q)
@@ -143,6 +148,9 @@ func machines(tx *sql.Tx, q string, archive bool) ([]*Machine, error) {
 	}
 	query += " FROM entries LEFT JOIN entry_systems l ON entries.id=l.entry_id LEFT JOIN systems s ON s.id=l.system_id WHERE archived=?"
 	args = append(args, archive)
+	if review {
+		query += " AND EXISTS (SELECT 1 FROM phone_notes WHERE entry_id=entries.id)"
+	}
 	if len(words) > 0 {
 		query += " AND instr(searchable,?)>0"
 		args = append(args, words[0])
@@ -212,7 +220,15 @@ func (p *Page) browse(db *sql.DB) error {
 	}
 	defer tx.Rollback()
 	q := normalized(p.Q)
-	groups, err := machines(tx, q, p.Archive)
+	if p.Review {
+		p.Selected = "all"
+	}
+	if !p.Archive {
+		if err = tx.QueryRow("SELECT count(DISTINCT entry_id) FROM phone_notes JOIN entries ON entries.id=entry_id WHERE archived=0").Scan(&p.Waiting); err != nil {
+			return err
+		}
+	}
+	groups, err := machines(tx, q, p.Archive, p.Review)
 	if err != nil {
 		return err
 	}
@@ -273,7 +289,7 @@ func (p *Page) browse(db *sql.DB) error {
 			p.Open[m.Key] = n
 		}
 	}
-	stmt, err := tx.Prepare("SELECT body FROM entries WHERE id=?")
+	stmt, err := tx.Prepare("SELECT body, EXISTS(SELECT 1 FROM phone_notes WHERE entry_id=entries.id) FROM entries WHERE id=?")
 	if err != nil {
 		return err
 	}
@@ -306,19 +322,23 @@ func (p *Page) browse(db *sql.DB) error {
 		for _, id := range m.ids[:n] {
 			var raw []byte
 			var e Entry
-			if err := stmt.QueryRow(id).Scan(&raw); err != nil {
+			var waiting bool
+			if err := stmt.QueryRow(id).Scan(&raw, &waiting); err != nil {
 				return err
 			}
 			if err := json.Unmarshal(raw, &e); err != nil {
 				return err
 			}
-			m.Results = append(m.Results, result(id, e, q))
+			r := result(id, e, q)
+			r.Waiting = waiting && !p.Archive
+			m.Results = append(m.Results, r)
 		}
 	}
 	return tx.Commit()
 }
 
 type Result struct {
+	Waiting                                           bool
 	Icon                                              string
 	SetupCount, FileCount                             int
 	Summary                                           string

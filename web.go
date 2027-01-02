@@ -31,10 +31,12 @@ type Page struct {
 	CSRF, Mode, Error, Q, ScanScheme string
 	Expired, Signed, Archive         bool
 	Browse
-	Entry   Entry
-	Servers []string
-	Systems []SystemArt
-	Device  SystemArt
+	Entry       Entry
+	Servers     []string
+	Systems     []SystemArt
+	Device      SystemArt
+	Pending     []phoneNote
+	DuplicateID int64
 
 	ArchivedID, ArchivedVersion int64
 }
@@ -98,7 +100,13 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 		return
 	}
 	id, _ := strconv.ParseInt(q.Get("id"), 10, 64)
-	if r.Method == "POST" {
+	if r.Method == "POST" && (path == "/note" || path == "/note-done") {
+		if !a.noteAction(w, r, id) {
+			return
+		}
+		// Render the authoritative entry, including any concurrent desktop edits.
+		path = "/entry"
+	} else if r.Method == "POST" {
 		v := r.PostForm.Get("version")
 		var err error
 		switch path {
@@ -154,6 +162,7 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 		return
 	}
 	p.Archive = q.Get("archive") == "1"
+	p.Review = q.Get("notes") == "1" && !p.Archive
 	p.Q = q.Get("q")
 	if len(p.Q) > 4096 {
 		p.Q = ""
@@ -202,7 +211,7 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 		p.Mode = "editor"
 		p.Entry.Type = "General"
 	case "/entry", "/edit", "/duplicate", "/download":
-		e, err := get(a.db, id)
+		e, pending, err := entryWithNotes(a.db, id)
 		if errors.Is(err, sql.ErrNoRows) {
 			p.problem(w, 404, "This page or entry could not be found.")
 			return
@@ -231,7 +240,11 @@ func (a *app) entries(w http.ResponseWriter, r *http.Request, p Page) {
 			io.WriteString(w, f.Contents)
 			return
 		}
+		if !e.Archived && path != "/duplicate" {
+			p.Pending = pending
+		}
 		if path == "/duplicate" {
+			p.DuplicateID = id
 			e.ID = 0
 			e.Version = 0
 			e.Archived = false

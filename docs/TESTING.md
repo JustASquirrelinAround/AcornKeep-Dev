@@ -199,3 +199,9 @@ Verify that all nine machines are on one shelf while the first page lists eight 
 ## Milestone 2 notebook view
 
 Check Entries and Archive on both sides of the 720 pixel breakpoint. Switch views in a search, reload and open the same entry. Confirm that phone and desktop choices are independent. In Notebook, expand a setup command, copy it and check the tick. Resize and confirm the tick survives. Expand a file and verify the contents. Check that possible secrets and search matches are visible without opening a disclosure. On phones, open Machine options and try Find machine.
+
+## Milestone 2 phone updates
+
+Run the Go tests for the schema 5 upgrade, request retries, stale edits, stale review, pruning, archive and deletion. The browser suite calls tests/phone.py using Chromium touch emulation in portrait and landscape. It checks the initial view with app.js blocked, scroll restoration, switching views, copy and ticks, file downloads, note cancellation, interrupted saves, repeat taps, desktop review, compact navigation and draft retention. The shelf tests check independent drawing and color choices.
+
+On a physical phone, check the keyboard and safe area with a long note. Rotate while typing, close the keyboard, save, and check that the entry returns to the same place. Repeat in both themes.

@@ -52,6 +52,8 @@ func TestAccess(t *testing.T) {
 	}
 	token := digest("csrf" + session.Value)
 	request("/machine?id=1", "drawing=nas", "", 403)
+	request("/note?id=1", "{}", "", 403)
+	request("/note-done?id=1", "{}", "", 403)
 	request("/machine?id=1", "drawing=unknown&csrf="+token, "", 422)
 	request("/machine?id=999", "drawing=nas&csrf="+token, "", 404)
 	request("/save", `{"Type":"General","Title":"x","Notes":"test","Picture":"unknown"}`, token, 422)

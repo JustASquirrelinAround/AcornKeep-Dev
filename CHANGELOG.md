@@ -6,6 +6,13 @@
 
 - Update golang.org/x/crypto to v0.62.0 and require Go 1.27.5 or newer. Rebuild existing binaries and Docker images to apply the fixes. See the [dependency review](docs/TESTING.md#milestone-1-dependency-review).
 
+### Milestone 2 phone updates
+
+- Open entries in a compact phone layout with Add note and Edit at the bottom. Find Archive and Command view in Machine options.
+- Append notes from a phone and review them on a computer. Back up the data directory before upgrading to database version 6.
+- Make ticks easier to recognize, apply the saved view before first paint, restore list position and separate headings from the shelf.
+- Keep the automatic drawing when changing only the color, and vice versa.
+
 ### Milestone 2 notebook view
 
 - Keep focus in the paste destination when a repeated clipboard write finishes. Clear the previous confirmation as soon as copying starts.

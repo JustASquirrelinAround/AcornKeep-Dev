@@ -17,7 +17,8 @@ export const content = (e) =>
   [e.Command, e.Purpose, e.Notes, e.CommandDescription].some(filled) ||
   e.Files.some(hasText) ||
   e.Steps.some((group) => group.some(hasText));
-export function initialStep(e, duplicate) {
+export function initialStep(e, duplicate, phone = false) {
+  if (phone && e.ID && !duplicate) return 3;
   if (duplicate) return 2;
   if (!e.ID || e.Command || e.CommandDescription || e.Steps?.[0]?.length)
     return 1;

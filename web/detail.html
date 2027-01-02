@@ -12,6 +12,7 @@
 {{if or $typed .Server .Platforms}}
 <div class="meta">{{if $typed}}{{.Type}}{{if or .Server .Platforms}}. {{end}}{{end}}{{if .Server}}Runs on {{.Server}}{{if .Platforms}} ({{join .Platforms ", "}}){{end}}{{else}}{{join .Platforms ", "}}{{end}}</div>
 {{end}}
+{{template "pending" $}}
 <div class="guide">
 {{with index .Steps 0}}<section class="phase" id="setup"><h2 data-reading="Setup steps">First</h2>{{template "stepList" .}}</section>{{end}}
 {{if or .Command .CommandDescription}}
@@ -47,6 +48,22 @@
   <pre class="preview" id="preview-{{$i}}"><code>{{.Contents}}</code></pre>
   <button type="button" class="expand" aria-controls="preview-{{$i}}" aria-expanded="false" hidden>Show all</button>
 </section>{{end}}</div></section>{{end}}
+{{if not .Archived}}
+<div class="phone-actions on-phone">
+ <span role="status"></span>
+ <button class="primary" id="add-note" aria-haspopup="dialog">Add note</button>
+ <a class="button" href="{{$.EditLink}}">Edit</a>
+</div>
+<dialog id="note-dialog" aria-labelledby="note-title">
+ <form>
+  <h2 id="note-title">Add note</h2>
+  <p>{{.Title}}</p>
+  <label for="note-body">Note</label>
+  <textarea id="note-body" name="note" rows="5" autofocus required></textarea>
+  <div role="alert"></div>
+  <div class="actions"><button class="primary">Save</button><button type="button">Cancel</button></div>
+ </form>
+</dialog>{{end}}
 <form method="post" class="actions end" action="{{if .Archived}}/restore{{else}}/archive{{end}}?id={{.ID}}">
   {{template "csrf" $}}<input type="hidden" name="version" value="{{.Version}}">
   <a class="button" href="/duplicate?id={{.ID}}">Duplicate</a>
@@ -62,3 +79,12 @@
 {{define "notes"}}
 <div class="notes standalone"><p class="plain">{{.}}</p>{{template "copy" .}}</div>
 {{end}}
+
+{{define "pending"}}{{if .Pending}}
+<section class="pending"><h2>Added from a phone</h2>
+{{range .Pending}}<p>{{.Text}}</p>{{end}}
+{{if eq .Mode "detail"}}<div class="actions">
+<a class="button primary" href="{{.EditLink}}">Edit entry</a>
+<button id="reviewed" data-version="{{.Entry.Version}}">Mark reviewed</button></div>
+<div role="alert"></div>{{end}}
+</section>{{end}}{{end}}

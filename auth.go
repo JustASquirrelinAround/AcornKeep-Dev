@@ -161,7 +161,8 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method == "POST" {
 		r.Body = http.MaxBytesReader(w, r.Body, 8<<20)
 		csrf := r.Header.Get("X-CSRF-Token")
-		if path != "/save" && path != "/scan/import" {
+		jsonRequest := path == "/save" || path == "/scan/import" || path == "/note" || path == "/note-done"
+		if !jsonRequest {
 			if r.ParseForm() != nil {
 				http.Error(w, "Check the form size.", 400)
 				return
@@ -169,7 +170,7 @@ func (a *app) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			csrf = r.PostForm.Get("csrf")
 		}
 		if !active && path != "/setup" && (path != "/login" || subtle.ConstantTimeCompare([]byte(csrf), []byte(p.CSRF)) != 1) {
-			if path == "/save" || path == "/scan/import" {
+			if jsonRequest {
 				http.Error(w, "Session expired.", 403)
 				return
 			}

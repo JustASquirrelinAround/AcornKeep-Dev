@@ -20,6 +20,19 @@ def shelf(p, base):
     p.press(".drawing .cancel", "Enter")
     assert p.get_attribute(".slot[aria-current] use", "href") == start
     p.press(".change-drawing", "Enter")
+    p.press(".drawing [value=cream]", "Space")
+    p.press(".drawing .primary", "Enter")
+    p.wait_for_selector(".change-drawing:focus")
+    assert p.get_attribute(".drawing", "data-drawing") == ""
+    assert p.get_attribute(".drawing", "data-color") == "cream"
+    p.press(".change-drawing", "Enter")
+    p.press(".drawing .auto", "Enter")
+    p.press(".drawing [value=cloud]", "Space")
+    p.press(".drawing .primary", "Enter")
+    p.wait_for_selector(".change-drawing:focus")
+    assert p.get_attribute(".drawing", "data-color") == ""
+    assert p.get_attribute(".drawing", "data-drawing") == "cloud"
+    p.press(".change-drawing", "Enter")
     p.press(".drawing [value=cloud]", "Space")
     p.press(".drawing [value=cream]", "Space")
     p.press(".drawing .primary", "Enter")

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import * as model from "./model.js";
 const empty = model.draft({ Steps: [null, null, null], Type: "General" });
 test("initial step and minimum content", () => {
+  assert.equal(model.initialStep({ ID: 1, Command: "date" }, false, true), 3);
   assert.deepEqual(
     [
       model.initialStep(empty),

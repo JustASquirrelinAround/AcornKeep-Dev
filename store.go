@@ -33,6 +33,10 @@ CREATE INDEX recent ON entries(archived,modified DESC);
 	CREATE INDEX system_entries ON entry_systems(system_id);`,
 	`ALTER TABLE systems ADD COLUMN drawing TEXT NOT NULL DEFAULT '';
  ALTER TABLE systems ADD COLUMN color TEXT NOT NULL DEFAULT '';`,
+	`CREATE TABLE phone_notes(
+ id INTEGER PRIMARY KEY, entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+ text TEXT NOT NULL, request_key TEXT NOT NULL, UNIQUE(entry_id,request_key));
+ CREATE INDEX phone_notes_order ON phone_notes(entry_id,id);`,
 }
 
 func normalized(text string) string {
@@ -259,6 +263,11 @@ func saveTx(tx *sql.Tx, e Entry) (int64, error) {
 	if e.newStyle != (Style{}) && normalized(e.Server) != "" {
 		name := strings.Join(strings.Fields(e.Server), " ")
 		if _, err := tx.Exec("INSERT INTO systems(name,normalized,drawing,color) VALUES(?,?,?,?) ON CONFLICT(normalized) DO NOTHING", name, normalized(name), e.newStyle.Drawing, e.newStyle.Color); err != nil {
+			return 0, err
+		}
+	}
+	if v > 0 {
+		if err := pruneNotes(tx, id, e.Notes); err != nil {
 			return 0, err
 		}
 	}

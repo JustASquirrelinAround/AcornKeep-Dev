@@ -39,7 +39,13 @@
         </form>{{end}}</div>
     </div></header>
     {{if .Signed}}<div aria-live="polite"><a id="scanReady" href="/scan"></a></div>{{end}}
-    <main id="content" data-mode="{{.Mode}}" data-archive="{{.Archive}}" tabindex="-1">
+    <main id="content" {{if eq .Mode "list"}}data-list="{{.ListLink}}"{{end}} {{if .Review}}data-review="true"{{end}} {{if or (eq .Mode "scan") (and (eq .Mode "editor") (not .Entry.ID))}}data-setup="true"{{end}} data-mode="{{.Mode}}" data-archive="{{.Archive}}" tabindex="-1">
+      {{if or (eq .Mode "scan") (and (eq .Mode "editor") (not .Entry.ID))}}
+      <section class="computer-message">
+       <h1>{{if eq .Mode "scan"}}Scan a machine{{else if .DuplicateID}}Duplicate entry{{else}}New Entry{{end}}</h1>
+       <p>Open AcornKeep on a computer to do this.</p>
+       {{if .DuplicateID}}<a href="/entry?id={{.DuplicateID}}">Back to entry</a>{{else}}<a href="/">Back to entries</a>{{end}}
+      </section>{{end}}
       {{if not .Signed}}
       <div class="band">{{template "squirrel" .}}</div>
       <form method="post" class="access" {{if .Expired}}action="/login"{{end}}>{{template "csrf" .}}
@@ -69,6 +75,8 @@
         <span role="status">Entry archived.</span><button>Undo</button>
       </form>{{end}}
       {{template "shelf" .}}
+      {{if .Review}}<div class="review-line">{{if .Waiting}}Entries with phone notes{{else}}No notes to review.{{end}} <a href="/">Back to entries</a></div>
+      {{else if .Waiting}}<div class="review-line">{{.Waiting}} {{if eq .Waiting 1}}entry has{{else}}entries have{{end}} new phone notes. <a href="/?notes=1">Review notes</a></div>{{end}}
       {{if .Groups}}
       {{if or .Q (eq .Selected "all")}}{{template "viewSwitch" .}}{{end}}
       {{range .Groups}}
@@ -82,7 +90,7 @@
         {{range .Results}}
           <div class="listing">
             <a class="result" href="{{$.EntryLink .ID}}">
-              {{template "job" .Icon}}<strong>{{.Title}}</strong>
+              {{template "job" .Icon}}<strong><span class="entry-title">{{.Title}}</span>{{if .Waiting}}<span class="new-note">New note</span>{{end}}</strong>
               <span class="reading">
                 {{if .Summary}}<small>{{.Summary}}</small>{{end}}
                 {{if or .SetupCount .FileCount}}<span class="counts">{{if .SetupCount}}{{.SetupCount}} setup step{{if ne .SetupCount 1}}s{{end}}{{end}}{{if and .SetupCount .FileCount}} · {{end}}{{if .FileCount}}{{.FileCount}} file{{if ne .FileCount 1}}s{{end}}{{end}}</span>{{end}}
@@ -102,13 +110,13 @@
       {{end}}
       {{template "pages" .}}
       {{else}}
-      <section class="empty">{{if or .Q .Page}}
+      {{if or (not .Review) .Waiting}}<section class="empty">{{if or .Q .Page}}
         <h2>No matches</h2>Try another search.{{else if .Archive}}
         <h2>No archived entries.</h2>{{else}}
         <h2>No entries yet.</h2>
-        <p>Save a command or keep a script with its setup instructions.</p><a href="/new" class="button primary">New Entry</a>{{end}}</section>{{end}}
+        <div class="computer-new"><p>Save a command or keep a script with its setup instructions.</p><a href="/new" class="button primary">New Entry</a></div><p class="on-phone">Add entries from a computer.</p>{{end}}</section>{{end}}{{end}}
       {{else}}
-      <a class="back" href="{{.ListLink}}">← {{if .Q}}Search results{{else if .Archive}}Archive{{else if and .Entry.Server .Selected (ne .Selected "all")}}Back to {{.Entry.Server}}{{else}}All entries{{end}}</a>
+      <a class="back" href="{{.ListLink}}">← {{if .Review}}Review notes{{else if .Q}}Search results{{else if .Archive}}Archive{{else if and .Entry.Server .Selected (ne .Selected "all")}}Back to {{.Entry.Server}}{{else}}All entries{{end}}</a>
       {{if eq .Mode "editor"}}{{template "editor" .}}{{else}}{{template "detail" .}}{{end}}
       {{end}}</main></body></html>
 {{define "viewSwitch"}}

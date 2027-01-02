@@ -5,22 +5,26 @@
 <div class="band" data-selected="{{.Selected}}">
  <div class="tools">
  <form class="search">{{if .Archive}}<input type="hidden" name="archive" value="1">{{end}}
+ {{if .Review}}<input type="hidden" name="notes" value="1">{{end}}
  {{if .Selected}}<input type="hidden" name="machine" value="{{.Selected}}">{{end}}
  <label>{{template "icon" "search"}}<input name="q" type="search" placeholder="{{if .Archive}}Search archive{{else}}Search all entries{{end}}…" aria-label="{{if .Archive}}Search archive{{else}}Search all entries{{end}}" autocomplete="off" value="{{.Q}}"></label><button>Search</button>
  </form>
- {{if .Shelf}}
- {{if not .Q}}<button class="shelf-menu" aria-label="Machine options" aria-expanded="false" aria-controls="shelf-tools" title="Machine options">
+ <button class="shelf-menu{{if or .Q (not .Shelf)}} on-phone{{end}}" aria-label="Machine options" aria-expanded="false" aria-controls="shelf-tools" title="Machine options">
    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
- </button>{{end}}
+ </button>
  <div class="shelf-tools" id="shelf-tools">
-   <button id="chooseMachine" aria-haspopup="dialog">Find machine</button>
+   <div class="on-phone phone-menu">
+    {{if .Archive}}<a href="/">Entries</a>{{else}}<a href="/?archive=1">Archive</a>{{end}}
+    {{if .Shelf}}<button type="button" id="switch-view">Command view</button>{{end}}
+   </div>
+   {{if .Shelf}}<button id="chooseMachine" aria-haspopup="dialog">Find machine</button>
    {{if .Q}}<a href="{{.Clear}}">Clear search</a>{{else}}<a href="{{.AllLink}}" {{if eq .Selected "all"}}aria-current="true"{{end}}>All entries</a>{{end}}
    <div class="arrows" hidden>
      <button type="button" aria-label="Scroll shelf left" aria-controls="stand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
      <button type="button" aria-label="Scroll shelf right" aria-controls="stand"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
-   </div>
+   </div>{{end}}
  </div>
- {{end}}</div>
+ </div>
  {{if .Shelf}}
  <nav class="stand" id="stand" aria-label="Machines">
  {{range .Shelf}}
@@ -56,7 +60,7 @@
 {{end}}
 {{end}}
 {{define "drawing"}}
-<form class="drawing" hidden method="post" action="/machine?id={{(index .Groups 0).ID}}&archive={{if .Archive}}1{{end}}">
+<form class="drawing" data-drawing="{{(index .Groups 0).Drawing}}" data-color="{{(index .Groups 0).Color}}" hidden method="post" action="/machine?id={{(index .Groups 0).ID}}&archive={{if .Archive}}1{{end}}">
 {{template "csrf" .}}
 {{$s := index .Groups 0}}
 <fieldset class="tiles"><legend>Machine drawing</legend>

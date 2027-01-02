@@ -2,6 +2,12 @@
 
 The project follows the [plan](PLAN.md).
 
+## Phone notes
+
+Schema 6 adds phone_notes. Each row points to an entry and stores pending text and a request key. A single transaction appends to Notes, updates search and entry version, and records the reminder. A retry with the same key while pending leaves the original append intact. Mark reviewed checks the version and deletes only reminder rows. Editing prunes reminders whose text no longer appears, ignoring line ending differences. Identical text elsewhere in Notes can keep a reminder until manual review. Archiving hides reminders until restore. Deleting an entry removes them.
+
+The phone layout uses a coarse pointer plus compact width or short landscape dimensions. A narrow mouse window retains the full controls. Compact touch devices get their own view preference. This is a layout choice. Authentication and write checks apply to every device.
+
 ## Mobile notebook
 
 Both views share the same routes, search results and editor. Summaries use the first available purpose, command description or note that differs from the title. A filename or a short command can stand in when those fields are empty. No generated description is stored. The browser saves only a view name per layout. If JavaScript is disabled, Command stays available and the detail page shows all steps and files.
