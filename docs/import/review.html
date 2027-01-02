@@ -447,6 +447,45 @@
         font-size: 14px;
       }
     }
+
+    #pane h2 {
+      display: block;
+      scroll-margin-top: 14px;
+    }
+    #skips h3 {
+      margin: 8px 0;
+    }
+    #empty {
+      padding: 16px 12px;
+    }
+    #return:not(:focus) {
+      position: absolute;
+      clip-path: inset(50%);
+      height: 1px;
+      width: 1px;
+      overflow: hidden;
+      padding: 0;
+      min-height: 0;
+    }
+    @media (min-width: 811px) {
+      #pane {
+        position: sticky;
+        top: 0;
+        max-height: calc(100dvh - var(--dock, 90px));
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding-right: 12px;
+        scroll-padding: 12px;
+      }
+      #return:focus {
+        margin: 6px;
+      }
+    }
+    @media (max-width: 810px) {
+      #return {
+        display: none;
+      }
+    }
   </style>
   <body class="signed">
     <a class="skip" href="#review">Skip to review</a>
@@ -560,16 +599,19 @@
             <h2 class="lead">Suggested entries</h2>
             <button class="bare" id="all">Select all</button>
           </div>
+          <p hidden id="empty">No entries found in this scan.</p>
           <div id="rows"></div>
           <details id="skips">
             <summary>
-              3 skipped files<svg aria-hidden="true"><use href="#arrow" /></svg>
+              <span id="skip-count"></span
+              ><svg aria-hidden="true"><use href="#arrow" /></svg>
             </summary>
           </details>
         </div>
         <div id="desktop">
           <section id="pane" aria-labelledby="title">
-            <h2 id="title"></h2>
+            <h2 tabindex="-1" id="title"></h2>
+            <button id="return" class="bare">Back to list</button>
             <p class="muted" id="meta"></p>
             <label
               >What is this for? <span class="muted">(optional)</span>
@@ -799,9 +841,10 @@
         else $("#desktop").append(pane);
       }
       function inspect(i) {
-        current = i;
+        current = items.length ? i : -1;
         position();
-        if (i < 0) return;
+        if (current < 0) return;
+        pane.scrollTop = 0;
         const item = items[i];
         $("#title").textContent = item.title;
         $("#meta").textContent = item.type + " on " + scan.machine.platform;
@@ -819,7 +862,12 @@
           icon("arrow", line);
           make(
             "small",
-            "Owner " + file.owner + " · Permissions " + file.mode,
+            [
+              file.owner && "Owner " + file.owner,
+              file.mode && "Permissions " + file.mode,
+            ]
+              .filter(Boolean)
+              .join(" · ") || "Owner and permissions unknown",
             detail,
           );
           if (file.package === "unknown")
@@ -856,23 +904,60 @@
         );
         if (item.files.includes("sync")) warn(text, "Possible token");
         icon("arrow", btn);
-        btn.onclick = () => {
+        btn.onclick = (event) => {
           inspect(narrow.matches && current === i ? -1 : i);
-          row.scrollIntoView({ block: "nearest" });
+          if (narrow.matches && current === i)
+            row.scrollIntoView({ block: "start" });
+          else if (!narrow.matches && event.detail === 0)
+            $("#title").focus({ preventScroll: true });
         };
       });
-      for (const issue of scan.issues) {
-        const line = make("p", "", $("#skips"));
-        make("code", issue.path, line);
-        make(
-          "small",
-          {
-            binary: "Binary file",
-            unreadable: "Permission denied",
-            packaged: "Installed by a package",
-          }[issue.reason],
-          line,
+      $("#return").onclick = () =>
+        rows[current].querySelector("button").focus();
+      new ResizeObserver(([entry]) => {
+        document.documentElement.style.setProperty(
+          "--dock",
+          entry.target.offsetHeight + "px",
         );
+      }).observe($("footer"));
+      const reasons = {
+        unreadable: "Permission denied. Run the scan with sudo to include it.",
+        unclear: "Could not tell which file this command runs.",
+        too_large: "Over the 1 MiB limit.",
+        limit: "Left out because the scan reached a limit.",
+        link: "A link to another file. Not followed.",
+        binary: "Not a text file.",
+        packaged: "Installed by a package.",
+      };
+      const skips = $("#skips");
+      const attention = scan.issues.filter((x) => x.reason !== "packaged");
+      skips.hidden = !scan.issues.length;
+      skips.open = !items.length;
+      $("#all").hidden = !items.length;
+      $("#empty").hidden = !!items.length;
+      $("#skip-count").textContent =
+        scan.issues.length +
+        " skipped" +
+        (attention.length
+          ? ", " +
+            attention.length +
+            (attention.length === 1 ? " needs" : " need") +
+            " attention"
+          : "");
+      for (const [name, group] of [
+        ["Needs attention", attention],
+        [
+          "No action needed",
+          scan.issues.filter((x) => x.reason === "packaged"),
+        ],
+      ]) {
+        if (!group.length) continue;
+        make("h3", name, skips);
+        for (const issue of group) {
+          const line = make("p", "", skips);
+          make("code", issue.path, line);
+          make("small", reasons[issue.reason], line);
+        }
       }
       narrow.onchange = () => inspect(current < 0 ? 0 : current);
       function ask(cancel) {
